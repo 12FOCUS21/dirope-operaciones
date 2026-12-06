@@ -6,7 +6,7 @@ const { resolve, extname, relative, isAbsolute } = require("node:path");
 const motores = require("../../web/node_modules/playwright");
 
 const raiz = resolve(__dirname, "../../build/web");
-const prefijo = "/DIROPE_APP/";
+const prefijo = "/dirope-operaciones/";
 const tipos = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm" };
 let bloquear = false;
 let esperaMotor;

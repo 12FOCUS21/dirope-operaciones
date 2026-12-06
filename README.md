@@ -2,13 +2,15 @@
 
 Calculadora de productividad y dirección de operaciones, en el navegador o en el escritorio.
 
-> **[Abrir DIROPE Calc en el navegador](https://12focus21.github.io/DIROPE_APP/)** · **[↓ Descargar ZIP de escritorio](https://github.com/12FOCUS21/DIROPE_APP/releases/latest/download/DIROPE-Calc.zip)**
+> **[Abrir DIROPE Calc en el navegador](https://12focus21.github.io/dirope-operaciones/)** · **[↓ Descargar ZIP de escritorio](https://github.com/12FOCUS21/dirope-operaciones/releases/latest/download/DIROPE-Calc.zip)**
 >
 > En la web no necesitas ejecutar un `.bat` ni instalar Python. Si prefieres usar la aplicación sin internet, descarga y extrae el ZIP; esa edición sí requiere Python con Tkinter.
 
+**Contexto:** proyecto universitario de Dirección de Operaciones, desarrollado como aplicación web y de escritorio para practicar cálculos de productividad y capacidad.
+
 ### 📌 Práctica a desarrollar
 
-[Abre los ejercicios fijados al inicio de DIROPE Calc](https://12focus21.github.io/DIROPE_APP/#practica). La edición de escritorio también los muestra en **Inicio → Práctica a desarrollar**. Cada acceso abre una copia editable del ejercicio.
+[Abre los ejercicios fijados al inicio de DIROPE Calc](https://12focus21.github.io/dirope-operaciones/#practica). La edición de escritorio también los muestra en **Inicio → Práctica a desarrollar**. Cada acceso abre una copia editable del ejercicio.
 
 | Ejercicio en `DIROPE.01.docx` | Tema | Problema del libro |
 |---|---|---|
@@ -22,7 +24,7 @@ Calculadora de productividad y dirección de operaciones, en el navegador o en e
 
 En **Ejercicios complementarios**, fuera del Word del curso, están **8A: Placas — calidad y productividad laboral**, **8B: Placas — costos y productividad multifactor** y **9: Mesa de ayuda — conformidad**. El banco generado mantiene su propia numeración por método.
 
-**Recursos:** [Guía para empezar](docs/INICIO_RAPIDO.md) · [Versiones publicadas](https://github.com/12FOCUS21/DIROPE_APP/releases) · [Índice de documentación](docs/README.md) · [Contribuir](CONTRIBUTING.md)
+**Recursos:** [Guía para empezar](docs/INICIO_RAPIDO.md) · [Versiones publicadas](https://github.com/12FOCUS21/dirope-operaciones/releases) · [Índice de documentación](docs/README.md) · [Contribuir](CONTRIBUTING.md)
 
 ## Inicio rápido
 

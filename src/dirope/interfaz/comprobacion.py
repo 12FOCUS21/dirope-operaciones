@@ -334,9 +334,7 @@ def _comprobar_biblioteca(app, identificador):
     lista = next(c for c in controles if isinstance(c, ttk.Treeview))
     assert len(lista.get_children()) == 2
     entrada = next(
-        c
-        for c in controles
-        if isinstance(c, ttk.Entry) and not isinstance(c, ttk.Combobox)
+        c for c in controles if isinstance(c, ttk.Entry) and not isinstance(c, ttk.Combobox)
     )
     entrada.insert(0, "sin coincidencias")
     assert not lista.get_children()
@@ -362,13 +360,9 @@ def _comprobar_temas(app, biblioteca):
     for p in app.paneles:
         grupos = list(grupos_datos(p.modulo.clave, p.objetivo.get()))
         assert {
-            nombre
-            for nombre, control in p.encabezados_datos.items()
-            if control.winfo_manager()
+            nombre for nombre, control in p.encabezados_datos.items() if control.winfo_manager()
         } == {nombre for nombre, _ in grupos}
-        assert p.entradas == [
-            p.marcos[clave][1] for _, campos in grupos for clave in campos
-        ]
+        assert p.entradas == [p.marcos[clave][1] for _, campos in grupos for clave in campos]
     muestra = Formula(panel_formula.metodo, text="P = Q / I")
     muestra.pack(fill="x")
     assert any(muestra.type(trazo) == "line" for trazo in muestra.find_all())
@@ -378,26 +372,16 @@ def _comprobar_temas(app, biblioteca):
         assert app.cambiar_tema()
         app.update()
         colores = PALETAS[tema]
-        assert (
-            ttk.Style(app).layout("Panel.TFrame")[0][0] == f"Dirope.{tema}.Panel.TFrame"
-        )
-        assert (
-            ttk.Style(app).layout("Header.TCombobox")[0][0]
-            == f"Dirope.{tema}.Header.TCombobox"
-        )
-        assert (
-            ttk.Style(app).lookup("Header.TFrame", "background") == colores["cabecera"]
-        )
+        assert ttk.Style(app).layout("Panel.TFrame")[0][0] == f"Dirope.{tema}.Panel.TFrame"
+        assert ttk.Style(app).layout("Header.TCombobox")[0][0] == f"Dirope.{tema}.Header.TCombobox"
+        assert ttk.Style(app).lookup("Header.TFrame", "background") == colores["cabecera"]
         assert muestra.cget("background") == colores["superficie"]
         assert all(
-            muestra.itemcget(trazo, "fill") == colores["texto"]
-            for trazo in muestra.find_all()
+            muestra.itemcget(trazo, "fill") == colores["texto"] for trazo in muestra.find_all()
         )
         for boton in app.botones_nav.values():
             assert boton.cget("image") and boton.cget("text")
-        assert (
-            ttk.Style(app).lookup("TEntry", "fieldbackground") == colores["superficie"]
-        )
+        assert ttk.Style(app).lookup("TEntry", "fieldbackground") == colores["superficie"]
         assert ttk.Style(app).lookup("Treeview", "foreground") == colores["texto"]
         for p in app.paneles:
             assert p.enunciado.cget("background") == colores["suave"]

@@ -109,6 +109,8 @@ async function probar(tipo, local) {
     await listo(page);
     assert.equal(await page.locator("#metodo option").count(), 10);
     const oficiales = await page.locator("#casos-practica button").allTextContents();
+    assert.equal(await page.locator("#casos-practica .numero-caso").count(), 7);
+    assert.equal(await page.locator("#casos-practica .referencia-caso").count(), 7);
     assert.deepEqual(
       oficiales.map((nombre) => nombre.split(" · ")[0]),
       ["1", "2", "3", "4", "5", "6", "7"],
@@ -129,6 +131,21 @@ async function probar(tipo, local) {
     const origen = new URL(process.env.DIROPE_URL || local).origin;
     assert.ok(solicitudes.every((url) => url.startsWith(`${origen}/`)));
     const numeroSolicitudes = solicitudes.length;
+
+    // Corregir un dato no debe ocultar los demás avisos mientras se escribe.
+    await page.locator("#calcular").click();
+    await page.locator("#entrada-antes-error").waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator("#entrada-antes").evaluate((entrada) => {
+        entrada.value = "120";
+        entrada.dispatchEvent(new Event("input", { bubbles: true }));
+        return !document.getElementById("entrada-despues-error").hidden;
+      }),
+      true,
+      "La edición debe conservar el aviso del campo siguiente",
+    );
+    await page.locator("#entrada-antes-error").waitFor({ state: "hidden" });
+    assert.match(await page.locator("#validacion").textContent(), /Revisa/);
 
     for (let indice = 0; indice < 10; indice++) {
       await page.locator("#metodo").selectOption({ index: indice });
@@ -201,8 +218,22 @@ async function probar(tipo, local) {
 
     await page.locator("#metodo").selectOption({ label: "Comparar alternativas" });
     await page.locator("#cargar").click();
+    const primeraFila = await page.locator("#filas fieldset").first().elementHandle();
     await page.locator("#agregar").click();
     const filas = page.locator("#filas fieldset");
+    assert.equal(await primeraFila.evaluate((fila) => fila.isConnected), true);
+    assert.equal(
+      await filas
+        .last()
+        .locator('input[id$="-nombre"]')
+        .evaluate((el) => el === document.activeElement),
+      true,
+    );
+    const cantidadFilas = await filas.count();
+    await filas.last().locator(".quitar").click();
+    assert.equal(await filas.count(), cantidadFilas - 1);
+    await page.locator("#agregar").click();
+    assert.equal(await filas.count(), cantidadFilas);
     await filas.last().getByLabel("Escenario", { exact: true }).selectOption("Alternativa 2");
     await page.locator("#calcular").click();
     await page.locator("#entrada-produccion_otra-error").waitFor({ state: "visible" });

@@ -10,7 +10,7 @@
     100%/1.55 system-ui,
     sans-serif;
   color: var(--tinta);
-  background: #eef4fb;
+  background: #f2f5fa;
 }
 * {
   box-sizing: border-box;
@@ -20,17 +20,18 @@
 }
 body {
   margin: 0;
-  background: linear-gradient(133deg, #e9e3ff, #ddf4f8 36rem, #f4f7fc 60rem);
+  background: #f2f5fa;
 }
 
 /* Cabecera y distribución de la página */
 .contenedor {
-  width: min(calc(100% - 2rem), 68rem);
+  width: min(calc(100% - 2rem), 74rem);
   margin-inline: auto;
 }
 .cabecera {
-  background: var(--marino);
-  color: #fff;
+  background: #fff;
+  color: var(--marino);
+  border-bottom: 1px solid #d4ddeb;
 }
 .franja {
   display: flex;
@@ -54,15 +55,83 @@ body {
   width: 2rem;
   height: 2rem;
   border-radius: 0.55rem;
-  background: #dce9ff;
-  color: var(--marino);
+  background: var(--azul);
+  color: white;
 }
 .enlace-cabecera {
-  color: #e0edff;
+  color: var(--azul);
+  font-weight: 600;
   text-underline-offset: 0.18em;
 }
 .portada {
-  padding: clamp(1.8rem, 6vw, 4rem) 0 1rem;
+  position: relative;
+  margin-block: 1.5rem 1rem;
+  padding: clamp(1.25rem, 3.6vw, 2.7rem);
+  background: linear-gradient(110deg, #102746, #123b72);
+  color: white;
+  border-radius: 1rem;
+}
+.ilustracion {
+  position: absolute;
+  width: 30%;
+  right: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+@media (min-width: 60rem) {
+  .portada {
+    padding-right: 35%;
+  }
+}
+@media (max-width: 59.99rem) {
+  .ilustracion {
+    display: none;
+  }
+}
+.portada .rotulo {
+  color: #8be6dc;
+}
+.portada .privacidad {
+  color: #cedff5;
+  margin: 0;
+}
+.portada .boton {
+  background: white;
+  color: #13396c;
+  border-color: white;
+}
+.portada .secundario {
+  color: white;
+  background: transparent;
+  border-color: #96b4dc;
+}
+.portada .boton:hover {
+  background: #d5edff;
+  color: #102746;
+}
+.portada .acciones {
+  margin: 1.15rem 0 0.85rem;
+}
+.privacidad {
+  font-size: 0.93rem;
+}
+.volver {
+  color: var(--azul);
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+}
+[tabindex="-1"], input, textarea, select {
+  scroll-margin-block: 1.5rem;
+}
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.tarjeta > p, .portada > p {
+  max-width: 72ch;
 }
 h1,
 h2,
@@ -71,9 +140,9 @@ p {
   margin: 0 0 0.7rem;
 }
 h1 {
-  font-size: clamp(1.95rem, 5.5vw, 3.4rem);
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
   line-height: 1.09;
-  max-width: 21ch;
+  max-width: 28ch;
   letter-spacing: -0.035em;
 }
 h2 {
@@ -192,7 +261,14 @@ textarea {
   flex: none;
 }
 small {
-  font-size: 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+input, .respuesta strong {
+  font-variant-numeric: tabular-nums;
+}
+.campo:focus-within > label {
+  color: var(--azul);
 }
 .error {
   color: var(--error);
@@ -200,6 +276,7 @@ small {
 }
 [aria-invalid="true"] {
   border-color: var(--error) !important;
+  background-color: #fff7f6 !important;
 }
 .ejemplos {
   align-items: end;
@@ -272,7 +349,7 @@ select:disabled {
   outline: 3px solid #2467db;
   outline-offset: 3px;
 }
-.cabecera :focus-visible {
+.portada :focus-visible {
   outline-color: #bcd5ff;
 }
 
@@ -286,11 +363,12 @@ select:disabled {
   margin-bottom: 0.7rem;
 }
 .respuesta strong {
-  font-size: 1.55rem;
+  font-size: clamp(1.35rem, 4vw, 2rem);
+  line-height: 1.25;
+  margin-bottom: 0.28rem;
 }
 .practica {
-  border-color: #aaabc9;
-  background: #f4f1ff;
+  border-color: #c3d1e4;
 }
 .lista-casos {
   list-style: none;
@@ -302,9 +380,36 @@ select:disabled {
   height: 100%;
   justify-content: start;
   text-align: left;
+  gap: 0.8rem;
+  padding: 0.9rem;
+  line-height: 1.35;
+  border-color: #c8d6e9;
+  background: #f8faff;
+  color: #1a365a;
+  font-weight: 650;
 }
-.practica button:not(:hover) {
-  background: #fff;
+.numero-caso {
+  flex: 0 0 2.35rem;
+  display: grid;
+  place-items: center;
+  height: 2.35rem;
+  color: #164897;
+  background: #e4edff;
+  border-radius: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.separador {
+  display: none;
+}
+.referencia-caso {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  font-weight: 450;
+  color: var(--suave);
+}
+.lista-casos button:hover .referencia-caso {
+  color: #e1ecff;
 }
 #resultado .acciones {
   margin: 0.9rem 0 0.55rem;
@@ -326,4 +431,21 @@ iframe {
 }
 .pie a {
   color: #214c84;
+}
+@media (max-width: 36rem) {
+  .portada .acciones, #resultado .acciones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+  .franja {
+    font-size: 0.92rem;
+    gap: 0.5rem;
+  }
+  .resolver button, .ejemplos button {
+    width: 100%;
+  }
+  .grupo, .fila {
+    padding: 0.65rem;
+  }
 }

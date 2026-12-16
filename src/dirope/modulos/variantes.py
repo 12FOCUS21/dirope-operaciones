@@ -220,7 +220,7 @@ def comparar_conformidad(datos, salida, recurso):
 
 def fraccion_decimal(valor):
     """Representa exactamente una entrada numérica ya validada."""
-    decimal = n.decimal_exacto(valor, "Dato de capacidad")
+    decimal = n.decimal_exacto(valor, "Dato numérico")
     return Fraction(decimal) if float(decimal) else Fraction(0)
 
 
@@ -238,11 +238,14 @@ def mostrar_exacto(fraccion):
 
 def valor_aproximado(fraccion):
     try:
-        return float(fraccion)
+        resultado = float(fraccion)
     except OverflowError:
         raise ValueError(
             "Los valores son demasiado grandes para calcular. Reduce su magnitud."
         ) from None
+    if fraccion and not resultado:
+        raise ValueError("El resultado es demasiado pequeño para representarlo sin perder su valor.")
+    return resultado
 
 
 def capacidad_flexible(datos):
@@ -484,12 +487,15 @@ def multifactor_flexible(datos):
         if not recursos:
             raise ValueError(f"Añade insumos al escenario {escenario}.")
         partidas, horas, costo_laboral = [], [], []
+        total_exacto = Fraction(0)
         for fila in recursos:
             nombre = texto(fila, "nombre", "el nombre del recurso")
             moneda_fila = str(fila.get("moneda", "")).strip()
             if moneda_fila and moneda_fila.casefold() != moneda.casefold():
                 raise ValueError(f"{nombre}: usa la moneda común {moneda}.")
-            costo, sustitucion = costo_fila(fila)
+            costo_exacto, sustitucion = _costo_fila_exacto(fila)
+            total_exacto += costo_exacto
+            costo = valor_aproximado(costo_exacto)
             partidas.append((nombre, costo))
             directo = bool(str(fila.get("directo", "")).strip())
             formula = "Cᵢ = directo" if directo else "Cᵢ = cantidad × precio unitario"
@@ -522,13 +528,14 @@ def multifactor_flexible(datos):
                 horas.append(
                     n.validar_numero(fila.get("cantidad", ""), f"Horas-persona de {nombre}")
                 )
-                costo_laboral.append(costo)
-        total = n.finito(sum(costo for _, costo in partidas))
+                costo_laboral.append(costo_exacto)
+        total = valor_aproximado(total_exacto)
         if total <= 0:
             raise ValueError(
                 f"{escenario}: el costo total es 0. Revisa que al menos un insumo tenga un costo mayor que 0."
             )
-        productividad = n.productividad(q, total)
+        # Mantén los importes decimales exactos hasta obtener el indicador de cada opción.
+        productividad = valor_aproximado(fraccion_decimal(datos[campo]) / total_exacto)
         costos.append(total)
         productividades.append(productividad)
         pasos.append(
@@ -583,7 +590,7 @@ def multifactor_flexible(datos):
                 (
                     "Productividad por costo laboral",
                     "PL por costo = Q / costo laboral",
-                    sum(costo_laboral),
+                    valor_aproximado(sum(costo_laboral)),
                     unidad_cociente(salida, moneda),
                     False,
                 ),
@@ -652,6 +659,12 @@ def multifactor_flexible(datos):
 
 
 def costo_fila(fila):
+    """Entrega a la vista previa el mismo costo utilizado en el detalle."""
+    costo, sustitucion = _costo_fila_exacto(fila)
+    return valor_aproximado(costo), sustitucion
+
+
+def _costo_fila_exacto(fila):
     directo = str(fila.get("directo", "")).strip()
     if directo:
         if str(fila.get("precio", "")).strip():
@@ -659,7 +672,8 @@ def costo_fila(fila):
         if str(fila.get("cantidad", "")).strip():
             n.validar_numero(fila["cantidad"], "Cantidad")
         costo = n.validar_numero(directo, "Costo directo")
-        return costo, numero(costo, 8)
+        return fraccion_decimal(directo), numero(costo, 8)
     cantidad = n.validar_numero(fila.get("cantidad", ""), "Cantidad")
     precio = n.validar_numero(fila.get("precio", ""), "Costo unitario")
-    return n.finito(cantidad * precio), f"{numero(cantidad, 8)} × {numero(precio, 8)}"
+    costo = fraccion_decimal(fila["cantidad"]) * fraccion_decimal(fila["precio"])
+    return costo, f"{numero(cantidad, 8)} × {numero(precio, 8)}"

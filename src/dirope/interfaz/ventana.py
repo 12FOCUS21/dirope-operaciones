@@ -28,7 +28,7 @@ from .iconos import vincular_icono
 from .opciones import MenuRedondeado, SelectorRedondeado, cerrar_opciones
 from .redondeado import SuperficieCanvas
 from .tokens import ALTURAS
-from .fondos import FondoAmbiental, LienzoAmbiental
+from .fondos import FondoAmbiental
 
 
 MODULOS_POR_CLAVE = {modulo.clave: modulo for modulo in MODULOS}
@@ -73,10 +73,10 @@ class Aplicacion(tk.Tk):
         self.cabecera.pack(fill="x")
         identidad = ttk.Frame(self.cabecera, style="Header.TFrame")
         self.cabecera.create_window(24, ALTURAS["cabecera"] // 2, window=identidad, anchor="w")
-        marca = ttk.Label(identidad, text="  DIROPE", compound="left", style="HeaderTitle.TLabel")
+        marca = ttk.Label(identidad, text="  DIROPE Calc", compound="left", style="HeaderTitle.TLabel")
         vincular_icono(marca, "un_factor", "acento")
         marca.pack(side="left")
-        ttk.Label(identidad, text="Calc / Operaciones", style="HeaderMuted.TLabel").pack(
+        ttk.Label(identidad, text="Operaciones", style="HeaderMuted.TLabel").pack(
             side="left", padx=16
         )
         cuerpo = ttk.Frame(self)
@@ -216,91 +216,72 @@ class Aplicacion(tk.Tk):
     def construir_inicio(self):
         contenedor, pagina, lienzo = pagina_desplazable(self.contenido)
         pagina.configure(padding=(28, 24, 28, 24))
-        acento = tk.Frame(pagina, width=58, height=5)
-        vincular_colores(acento, background="acento").pack(anchor="w", pady=(0, 12))
-        LienzoAmbiental(pagina, titulo="Inicio", height=50, width=1).pack(fill="x", pady=(0, 18))
+        encabezado = ttk.Frame(pagina)
+        encabezado.pack(fill="x", pady=(0, 16))
+        ttk.Button(
+            encabezado, text="Mi biblioteca", style="Primary.TButton", command=self.administrar
+        ).pack(side="right")
+        ttk.Button(
+            encabezado, text="Banco de práctica", command=self.abrir_banco
+        ).pack(side="right", padx=10)
+        ttk.Label(encabezado, text="Nuevo cálculo", style="Title.TLabel").pack(side="left")
+        tarjetas = ttk.Frame(pagina)
+        tarjetas.pack(fill="x", pady=(0, 20))
+        for indice, (clave, nombre) in enumerate((
+            ("un_factor", "Un factor"),
+            ("multifactor", "Multifactor"),
+            ("capacidad", "Capacidad y personal"),
+        )):
+            tarjeta = ttk.Frame(tarjetas, style="Panel.TFrame", padding=(16, 14))
+            tarjeta.grid(row=0, column=indice, sticky="nsew", padx=(0, 12 if indice < 2 else 0))
+            tarjetas.columnconfigure(indice, weight=1, uniform="tarjetas")
+            descripcion = ttk.Label(
+                tarjeta, text=DESCRIPCIONES[clave][1], style="CardMuted.TLabel",
+                compound="left", anchor="w",
+            )
+            vincular_icono(descripcion, clave, "acento", 22)
+            descripcion.pack(fill="x", pady=(0, 12))
+            ttk.Button(
+                tarjeta, text=nombre, style="Card.TButton", command=lambda c=clave: self.mostrar(c)
+            ).pack(fill="x", side="bottom")
         self.botones_practica = self.construir_lista_casos(
             pagina,
-            "Práctica a desarrollar",
-            "Ejercicios 1 al 7 en el orden de DIROPE.01. Entre paréntesis figura el número del problema en el libro.",
+            "Práctica del curso",
+            "Abre un ejercicio para editar una copia. El número entre paréntesis corresponde al libro.",
             casos_practica(),
-            destacada=True,
         )
         self.botones_complementarios = self.construir_lista_casos(
             pagina,
             "Ejercicios complementarios",
-            "Casos de práctica fuera del Word del curso.",
+            "Practica con otros casos. El ejercicio 8 se divide en dos partes.",
             casos_complementarios(),
         )
-        tarjetas = ttk.Frame(pagina)
-        tarjetas.pack(fill="x")
-        for indice, modulo in enumerate(MODULOS):
-            titulo, descripcion = DESCRIPCIONES[modulo.clave]
-            tarjeta = ttk.Frame(tarjetas, style="Panel.TFrame", padding=(16, 18))
-            tarjeta.grid(row=0, column=indice, sticky="nsew", padx=(0, 10 if indice < 2 else 0))
-            tarjetas.columnconfigure(indice, weight=1, uniform="tarjetas")
-            encabezado_tarjeta = ttk.Frame(tarjeta, style="Card.TFrame")
-            encabezado_tarjeta.pack(fill="x")
-            insignia = ttk.Label(encabezado_tarjeta, style="ModuleIcon.TLabel", padding=(8, 6))
-            vincular_icono(insignia, modulo.clave, "acento", 26)
-            insignia.pack(side="left", anchor="n")
-            textos = ttk.Frame(encabezado_tarjeta, style="Card.TFrame")
-            textos.pack(side="left", fill="x", expand=True, padx=(12, 0))
-            nombre = ttk.Label(textos, text=titulo, style="CardTitle.TLabel", wraplength=185)
-            nombre.pack(anchor="w")
-            subtitulo = ttk.Label(
-                textos, text=descripcion, style="CardMuted.TLabel", wraplength=185
-            )
-            subtitulo.pack(anchor="w", pady=(3, 0))
-
-            def ajustar_textos(evento, etiquetas=(nombre, subtitulo)):
-                for etiqueta in etiquetas:
-                    etiqueta.configure(wraplength=max(90, evento.width))
-
-            textos.bind("<Configure>", ajustar_textos)
-            ttk.Button(
-                tarjeta,
-                text="Abrir →",
-                style="Card.TButton",
-                command=lambda c=modulo.clave: self.mostrar(c),
-            ).pack(side="bottom", anchor="e", pady=(14, 0))
         bloque = ttk.Frame(pagina, style="Panel.TFrame", padding=16)
-        bloque.pack(fill="x", pady=(22, 0))
-        cabecera = ttk.Frame(bloque, style="Card.TFrame")
-        cabecera.pack(fill="x")
-        ttk.Label(cabecera, text="Mi biblioteca de ejercicios", style="CardTitle.TLabel").pack(
-            side="left"
-        )
-        ttk.Button(
-            cabecera, text="Ver todos / Buscar →", style="Card.TButton", command=self.administrar
-        ).pack(side="right")
-        ttk.Button(
-            cabecera, text="Banco de práctica", style="Card.TButton", command=self.abrir_banco
-        ).pack(side="right", padx=8)
+        bloque.pack(fill="x")
+        ttk.Label(bloque, text="Ejercicios recientes", style="CardTitle.TLabel").pack(anchor="w")
         ttk.Label(
             bloque,
-            text="Guardado automático al desarrollar o ver resultados. Al editar se actualiza el mismo ejercicio.",
+            text="Al desarrollar o ver resultados, los cambios se guardan en este equipo.",
             style="CardMuted.TLabel",
-            wraplength=650,
-        ).pack(anchor="w", pady=(8, 0))
+        ).pack(anchor="w", pady=(4, 0))
         self.recientes = ttk.Frame(bloque, style="Card.TFrame")
         self.recientes.pack(fill="x", pady=(8, 0))
         self.lienzo_inicio = lienzo
         habilitar_desplazamiento(contenedor, lienzo)
         return contenedor
 
-    def construir_lista_casos(self, pagina, titulo, descripcion, casos, *, destacada=False):
+    def construir_lista_casos(self, pagina, titulo, descripcion, casos):
         bloque = ttk.Frame(
-            pagina, style="Note.TFrame" if destacada else "Panel.TFrame", padding=(16, 12)
+            pagina, style="Panel.TFrame", padding=(16, 12)
         )
         bloque.pack(fill="x", pady=(0, 18))
         ttk.Label(
-            bloque, text=titulo, style="NoteTitle.TLabel" if destacada else "CardTitle.TLabel"
+            bloque, text=titulo, style="CardTitle.TLabel"
         ).grid(row=0, column=0, columnspan=3, sticky="w")
         ttk.Label(
             bloque,
             text=descripcion,
-            style="Note.TLabel" if destacada else "CardMuted.TLabel",
+            style="CardMuted.TLabel",
             wraplength=650,
         ).grid(row=1, column=0, columnspan=3, sticky="w", pady=(4, 8))
         botones = []
@@ -427,8 +408,9 @@ class Aplicacion(tk.Tk):
         filtros.pack(fill="x")
         busqueda = tk.StringVar()
         tipo = tk.StringVar(value="Todos")
-        ttk.Label(filtros, text="Buscar:").pack(side="left")
-        ttk.Entry(filtros, textvariable=busqueda).pack(side="left", fill="x", expand=True, padx=8)
+        ttk.Label(filtros, text="Buscar").pack(side="left")
+        campo_busqueda = ttk.Entry(filtros, textvariable=busqueda)
+        campo_busqueda.pack(side="left", fill="x", expand=True, padx=8)
         tipos = {"Todos": "", **{m.nombre: m.clave for m in MODULOS}}
         SelectorRedondeado(
             filtros, textvariable=tipo, values=list(tipos), state="readonly", width=24
@@ -458,21 +440,38 @@ class Aplicacion(tk.Tk):
         acciones = ttk.Frame(marco)
         acciones.grid(row=2, column=0, sticky="w", pady=(8, 0))
 
-        def actualizar():
-            for fila in lista.get_children():
-                lista.delete(fila)
-            registros, errores = self.listar_calculos(busqueda.get(), tipos[tipo.get()])
-            for r in registros:
+        indice = []
+        errores = 0
+
+        def filtrar(*_):
+            termino = busqueda.get().strip().casefold()
+            modulo = tipos[tipo.get()]
+            filas = lista.get_children()
+            if filas:
+                lista.delete(*filas)
+            for r, texto in indice:
+                if (modulo and r["modulo"] != modulo) or termino not in texto:
+                    continue
                 fecha = (
                     datetime.fromisoformat(r["modificado"]).astimezone().strftime("%d/%m/%Y %H:%M")
                 )
                 lista.insert(
                     "", "end", iid=r["id"], values=(r["nombre"], r["datos"].get("modo", ""), fecha)
                 )
-            aviso.configure(
-                text=f"{len(registros)} ejercicio(s)."
-                + (f" {errores} registro(s) no se pudieron leer." if errores else "")
-            )
+            total = len(lista.get_children())
+            if not total:
+                resumen = "Sin coincidencias. Prueba con otro filtro." if indice else "Biblioteca vacía."
+            else:
+                resumen = "1 ejercicio" if total == 1 else f"{total} ejercicios"
+            if errores:
+                resumen += f" · Archivos que no se pudieron leer: {errores}"
+            aviso.configure(text=resumen)
+
+        def actualizar():
+            nonlocal indice, errores
+            registros, errores = self.listar_calculos()
+            indice = [(r, self.historial.texto_busqueda(r)) for r in registros]
+            filtrar()
 
         def ver_informe():
             if not lista.selection():
@@ -482,7 +481,7 @@ class Aplicacion(tk.Tk):
             except (OSError, ValueError) as error:
                 messagebox.showerror("No se pudo leer", str(error), parent=ventana)
                 return
-            informe = registro.get("resolucion", {}).get("informe")
+            informe = (registro.get("resolucion") or {}).get("informe")
             if not informe:
                 messagebox.showinfo(
                     "Ejercicio antiguo",
@@ -525,8 +524,20 @@ class Aplicacion(tk.Tk):
         )
         lista.bind("<Double-1>", lambda _: abrir())
         lista.bind("<Return>", lambda _: abrir())
-        busqueda.trace_add("write", lambda *_: actualizar())
-        tipo.trace_add("write", lambda *_: actualizar())
+        ttk.Button(filtros, text="Actualizar", command=actualizar).pack(side="left", padx=(8, 0))
+        busqueda.trace_add("write", filtrar)
+        tipo.trace_add("write", filtrar)
+
+        def abrir_coincidencia(_):
+            filas = lista.get_children()
+            if filas:
+                lista.selection_set(filas[0])
+                abrir()
+            return "break"
+
+        campo_busqueda.bind("<Return>", abrir_coincidencia)
+        ventana.bind("<Escape>", lambda _: ventana.destroy())
+        campo_busqueda.focus_set()
         actualizar()
         return ventana
 

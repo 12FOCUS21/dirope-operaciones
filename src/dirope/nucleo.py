@@ -73,7 +73,11 @@ def finito(valor: float) -> float:
 
 def productividad(salida: float, insumo: float) -> float:
     """Divide la producción entre un recurso estrictamente positivo."""
-    return finito(validar_numero(salida, "Producción") / validar_numero(insumo, "Insumo", True))
+    produccion = validar_numero(salida, "Producción")
+    resultado = finito(produccion / validar_numero(insumo, "Insumo", True))
+    if produccion and not resultado:
+        raise ValueError("El cociente es demasiado pequeño para representarlo sin perder su valor.")
+    return resultado
 
 
 def cambio_pct(antes: float, despues: float) -> float:

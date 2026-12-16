@@ -19,6 +19,30 @@ def color_ambiental(x, y, esquinas):
     return "#%02x%02x%02x" % tuple(canales)
 
 
+def malla_ambiental(xs, ys, esquinas):
+    """Genera los píxeles RGB sin convertir cada muestra a texto hexadecimal."""
+    superior_izq, superior_der, inferior_izq, inferior_der = (
+        bytes.fromhex(color[1:]) for color in esquinas
+    )
+    columnas = [max(0, min(1, x)) for x in xs]
+    datos = bytearray()
+    for y in ys:
+        y = max(0, min(1, y))
+        izquierda = [
+            a + (b - a) * y for a, b in zip(superior_izq, inferior_izq)
+        ]
+        derecha = [
+            a + (b - a) * y for a, b in zip(superior_der, inferior_der)
+        ]
+        r, g, b = izquierda
+        dr, dg, db = derecha[0] - r, derecha[1] - g, derecha[2] - b
+        for x in columnas:
+            datos.append(round(r + x * dr))
+            datos.append(round(g + x * dg))
+            datos.append(round(b + x * db))
+    return bytes(datos)
+
+
 class LienzoAmbiental(tk.Canvas):
     """Fondo de baja resolución interpolado; guarda una sola imagen por superficie."""
 
@@ -80,15 +104,11 @@ class LienzoAmbiental(tk.Canvas):
         if esquinas:
             # Una malla pequeña evita calcular millones de píxeles en Python al redimensionar.
             columnas, filas = min(96, ancho), min(64, alto)
-            datos = bytearray()
-            for fila in range(filas):
-                y = (origen_y + fila / max(1, filas - 1) * (alto - 1)) / total_y
-                for columna in range(columnas):
-                    x = (origen_x + columna / max(1, columnas - 1) * (ancho - 1)) / total_x
-                    color = color_ambiental(x, y, esquinas)
-                    datos.extend(bytes.fromhex(color[1:]))
+            xs = [(origen_x + i / (columnas - 1) * (ancho - 1)) / total_x for i in range(columnas)]
+            ys = [(origen_y + j / (filas - 1) * (alto - 1)) / total_y for j in range(filas)]
+            datos = malla_ambiental(xs, ys, esquinas)
             if motor:
-                imagen = redondeado.Image.frombytes("RGB", (columnas, filas), bytes(datos))
+                imagen = redondeado.Image.frombytes("RGB", (columnas, filas), datos)
                 imagen = imagen.resize((ancho, alto), redondeado.Image.Resampling.BILINEAR)
                 self.imagen = redondeado.ImageTk.PhotoImage(imagen, master=self)
             else:

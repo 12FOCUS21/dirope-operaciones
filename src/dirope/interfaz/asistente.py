@@ -1391,10 +1391,12 @@ class Panel(FondoAmbiental):
 
     def ver_informe_completo(self):
         if self.resultado is not None and self.etapa == 4:
-            return mostrar_informe(self, "Informe completo", self.informe_completo(), self.copiar)
+            informe = self.informe_completo()
+            return mostrar_informe(self, "Informe completo", informe, lambda: self.copiar(informe))
 
-    def copiar(self):
-        informe = self.informe_completo()
+    def copiar(self, informe=None):
+        if informe is None:
+            informe = self.informe_completo()
         if informe:
             self.clipboard_clear()
             self.clipboard_append(informe)

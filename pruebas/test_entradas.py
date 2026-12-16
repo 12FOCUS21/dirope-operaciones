@@ -180,6 +180,8 @@ class EntradasInterfaz(unittest.TestCase):
             self.skipTest(f"Tk no disponible: {error}")
         self.addCleanup(self.app.destroy)
         self.app.withdraw()
+        # Deja que Tk procese el cambio de tema incluso en pruebas que no abren la ventana.
+        self.app.update_idletasks()
         self.errores = []
         self.app.report_callback_exception = lambda tipo, error, traza: self.errores.append(error)
 

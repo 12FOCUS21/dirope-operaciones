@@ -105,20 +105,15 @@ function arrancar() {
   }
 }
 
-function limpiarErrores() {
-  $("validacion").textContent = "";
-  $("validacion").classList.remove("error");
-  $("insumos-error").hidden = true;
-  $("insumos-error").textContent = "";
-  for (const { entrada, error } of erroresVisibles.values()) {
-    entrada.removeAttribute("aria-invalid");
-    error.hidden = true;
-    error.textContent = "";
-  }
-  erroresVisibles.clear();
+function retirarError(clave) {
+  const { entrada, error } = erroresVisibles.get(clave);
+  entrada.removeAttribute("aria-invalid");
+  error.hidden = true;
+  error.textContent = "";
+  erroresVisibles.delete(clave);
 }
 
-function invalidar() {
+function invalidar({ conservarErrores = false } = {}) {
   clearTimeout(demorar);
   clearTimeout(esperaCalculo);
   revision = null;
@@ -132,7 +127,15 @@ function invalidar() {
     URL.revokeObjectURL(informeURL);
     informeURL = undefined;
   }
-  limpiarErrores();
+  if (!conservarErrores) {
+    for (const clave of erroresVisibles.keys()) retirarError(clave);
+    $("insumos-error").hidden = true;
+    $("insumos-error").textContent = "";
+  }
+  if (!erroresVisibles.size && $("insumos-error").hidden) {
+    $("validacion").textContent = "";
+    $("validacion").classList.remove("error");
+  }
 }
 
 function campo(def, clave, valor) {
@@ -187,33 +190,33 @@ function leerFilas() {
   );
 }
 
+function crearFila(valores, indice) {
+  const tabla = modos[activo].tabla;
+  const fila = nodo("fieldset", "fila");
+  const grilla = nodo("div", "grilla");
+  for (const def of tabla.campos)
+    grilla.append(campo(def, `insumos.${indice}.${def.clave}`, valores[def.clave]));
+  const quitar = nodo("button", "secundario quitar", "Quitar fila");
+  quitar.type = "button";
+  quitar.setAttribute("aria-label", `Quitar fila ${indice + 1}`);
+  quitar.onclick = () => {
+    const actuales = leerFilas();
+    actuales.splice(indice, 1);
+    renderizarFilas(actuales);
+    invalidar();
+    editado = true;
+    revisarFilasDeNuevo();
+    revisar();
+    $("agregar").focus();
+  };
+  fila.append(nodo("legend", "", `Fila ${indice + 1}`), grilla, quitar);
+  return fila;
+}
+
 function renderizarFilas(filas) {
   for (const clave of controles.keys()) if (clave.startsWith("insumos.")) controles.delete(clave);
-  const tabla = modos[activo].tabla;
-  const fragmento = document.createDocumentFragment();
-  if (!tabla) return $("filas").replaceChildren();
-  filas.forEach((valores, indice) => {
-    const fila = nodo("fieldset", "fila");
-    const grilla = nodo("div", "grilla");
-    for (const def of tabla.campos)
-      grilla.append(campo(def, `insumos.${indice}.${def.clave}`, valores[def.clave]));
-    const quitar = nodo("button", "secundario quitar", "Quitar fila");
-    quitar.type = "button";
-    quitar.setAttribute("aria-label", `Quitar fila ${indice + 1}`);
-    quitar.onclick = () => {
-      const actuales = leerFilas();
-      actuales.splice(indice, 1);
-      renderizarFilas(actuales);
-      invalidar();
-      editado = true;
-      revisarFilasDeNuevo();
-      revisar();
-      $("agregar").focus();
-    };
-    fila.append(nodo("legend", "", `Fila ${indice + 1}`), grilla, quitar);
-    fragmento.append(fila);
-  });
-  $("filas").replaceChildren(fragmento);
+  if (!modos[activo].tabla) return $("filas").replaceChildren();
+  $("filas").replaceChildren(...filas.map(crearFila));
 }
 
 function leerEjercicio() {
@@ -257,7 +260,16 @@ function mostrarCasos(lista, casos) {
   $(lista).replaceChildren(
     ...casos.map((caso) => {
       const item = nodo("li");
-      const boton = nodo("button", "secundario", caso.nombre);
+      const boton = nodo("button", "secundario");
+      const [numero, ...partes] = caso.nombre.split(" · ");
+      const referencia = partes.at(-1)?.startsWith("Problema ") ? partes.pop() : "";
+      boton.setAttribute("aria-label", caso.nombre);
+      boton.append(nodo("span", "numero-caso", numero), nodo("span", "separador", " · "));
+      const detalle = nodo("span", "detalle-caso", partes.join(" · "));
+      if (referencia) {
+        detalle.append(nodo("span", "separador", " · "), nodo("span", "referencia-caso", referencia));
+      }
+      boton.append(detalle);
       boton.type = "button";
       boton.onclick = () => {
         const destino = modos.findIndex(
@@ -320,7 +332,7 @@ function revisarFilasDeNuevo() {
 }
 
 function revisar() {
-  if (!listo || pendiente !== null || (revisados.size === 0 && !mostrarTodo)) return;
+  if (!listo || informeURL || pendiente !== null || (revisados.size === 0 && !mostrarTodo)) return;
   clearTimeout(demorar);
   revision = ++secuencia;
   demorar = setTimeout(
@@ -330,27 +342,39 @@ function revisar() {
 }
 
 function mostrarErrores(errores, enfocar, mensaje) {
-  limpiarErrores();
+  // Mantener en su sitio los avisos que siguen vigentes evita saltos al escribir.
+  const habiaAvisos = erroresVisibles.size > 0 || !$("insumos-error").hidden;
+  for (const clave of erroresVisibles.keys()) {
+    if (!errores[clave]) retirarError(clave);
+  }
   let primero;
   for (const [clave, mensajeCampo] of Object.entries(errores)) {
     const control = controles.get(clave);
     if (!control || !(mostrarTodo || revisados.has(clave))) continue;
-    control.entrada.setAttribute("aria-invalid", "true");
-    control.error.textContent = mensajeCampo;
-    control.error.hidden = false;
-    erroresVisibles.set(clave, control);
+    if (control.error.textContent !== mensajeCampo) {
+      control.entrada.setAttribute("aria-invalid", "true");
+      control.error.textContent = mensajeCampo;
+      control.error.hidden = false;
+      erroresVisibles.set(clave, control);
+    }
     primero ??= control.entrada;
   }
   if (mostrarTodo && errores.insumos) {
     $("insumos-error").hidden = false;
-    $("insumos-error").textContent = errores.insumos;
+    if ($("insumos-error").textContent !== errores.insumos)
+      $("insumos-error").textContent = errores.insumos;
     primero ??= $("agregar");
+  } else {
+    $("insumos-error").hidden = true;
+    $("insumos-error").textContent = "";
   }
-  if (enfocar) {
-    $("validacion").classList.add("error");
-    $("validacion").textContent = mensaje || errores.modo || "Revisa los avisos junto a los datos.";
-    (primero || $("calcular")).focus();
+  if (mostrarTodo && (primero || enfocar || habiaAvisos)) {
+    const resumen =
+      mensaje || errores.modo || (primero ? "Revisa los avisos junto a los datos." : "");
+    $("validacion").classList.toggle("error", Boolean(resumen));
+    if ($("validacion").textContent !== resumen) $("validacion").textContent = resumen;
   }
+  if (enfocar) (primero || $("calcular")).focus();
 }
 
 function presentar(resultado) {
@@ -387,16 +411,16 @@ $("cargar").addEventListener("click", () => {
   mostrarCampos({ ...ejemplo, titulo: ejemplo.nombre, abrir: true });
 });
 $("agregar").addEventListener("click", () => {
-  const filas = leerFilas();
-  renderizarFilas([...filas, {}]);
-  invalidar();
+  const indice = $("filas").childElementCount;
+  $("filas").append(crearFila({}, indice));
+  invalidar({ conservarErrores: true });
   editado = true;
   revisar();
-  controles.get(`insumos.${filas.length}.nombre`).entrada.focus();
+  controles.get(`insumos.${indice}.nombre`).entrada.focus();
 });
 form.addEventListener("input", ({ target }) => {
   if (target === metodo || target === $("ejemplo")) return;
-  invalidar();
+  invalidar({ conservarErrores: true });
   editado = true;
   if (target.id === "entrada-medida_calidad") actualizarCalidad();
   revisar();

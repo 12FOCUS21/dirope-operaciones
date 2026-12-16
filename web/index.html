@@ -11,27 +11,44 @@
   <body>
     <header class="cabecera">
       <div class="contenedor franja">
-        <a class="marca" href="./"><span class="sigla" aria-hidden="true">D</span> DIROPE Calc</a>
+        <a class="marca" href="#titulo"><span class="sigla" aria-hidden="true">D</span> DIROPE Calc</a>
         <a
           class="enlace-cabecera"
           href="https://github.com/12FOCUS21/dirope-operaciones/releases/latest/download/DIROPE-Calc.zip"
         >
-          Descargar ZIP de escritorio
+          Descargar para escritorio
         </a>
       </div>
     </header>
     <main class="contenedor">
       <section class="portada" aria-labelledby="titulo">
-        <p class="rotulo">Dirección de operaciones · Edición web</p>
-        <h1 id="titulo">Calculadora de productividad y capacidad</h1>
-        <p>
-          ¿Es tu primera vez? Elige un método, pulsa <strong>Cargar ejemplo</strong> y luego
-          <strong>Calcular</strong>. Después puedes cambiar los números y ver qué pasa.
-        </p>
-        <p class="privacidad">
-          Tus datos se procesan en este dispositivo. No se guardan al cerrar la página: descarga el
-          informe si quieres conservarlo.
-        </p>
+        <p class="rotulo">Dirección de operaciones</p>
+        <h1 id="titulo" tabindex="-1">Calculadora de productividad y capacidad</h1>
+        <p>Usa tus datos o abre un ejercicio del curso para ver el cálculo paso a paso.</p>
+        <nav class="acciones" aria-label="Accesos rápidos">
+          <a class="boton" href="#h-metodo">Ir a la calculadora</a>
+          <a class="boton secundario" href="#practica">Ver ejercicios</a>
+        </nav>
+        <p class="privacidad">Procesamiento local. Descarga el informe antes de cerrar la página.</p>
+        <svg class="ilustracion" viewBox="0 0 320 220" aria-hidden="true" fill="none">
+          <defs>
+            <pattern id="reticula" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#aacdfd" opacity=".34"/>
+            </pattern>
+            <g id="unidad">
+              <path d="M0 0 43-23 86 0 43 23Z" fill="#c4e7ff"/>
+              <path d="M0 0 43 23V65L0 42Z" fill="#528ce0"/>
+              <path d="M43 23 86 0V42L43 65Z" fill="#2964b4"/>
+            </g>
+          </defs>
+          <rect width="320" height="220" fill="url(#reticula)"/>
+          <path d="m20 139 140-75 140 75-140 75Z" stroke="#719bd3" stroke-dasharray="4 5"/>
+          <use href="#unidad" x="68" y="105"/>
+          <use href="#unidad" x="164" y="105"/>
+          <use href="#unidad" x="116" y="131"/>
+          <use href="#unidad" x="116" y="73"/>
+          <path d="m116 51 43-23 43 23-43 23Z" stroke="#65e3d5" stroke-width="2"/>
+        </svg>
       </section>
 
       <noscript>
@@ -45,12 +62,11 @@
         <button id="reintentar" type="button" class="secundario" hidden>Reintentar</button>
       </div>
 
-      <section id="practica" class="tarjeta practica" aria-labelledby="h-practica">
-        <p class="rotulo">Fijada al inicio · DIROPE.01</p>
-        <h2 id="h-practica">Práctica a desarrollar</h2>
+      <section id="practica" class="tarjeta practica" aria-labelledby="h-practica" tabindex="-1">
+        <p class="rotulo">Curso · DIROPE.01</p>
+        <h2 id="h-practica">Práctica del curso</h2>
         <p>
-          Ejercicios 1 al 7 en el orden del Word del curso. Cada uno indica también su número de
-          problema en el libro. Abre el que quieras para editar una copia de sus datos.
+          Abre un ejercicio para editar una copia. Cada título incluye el número del problema en el libro.
         </p>
         <ul id="casos-practica" class="grilla lista-casos">
           <li>Cargando ejercicios…</li>
@@ -59,7 +75,7 @@
 
       <section id="complementarios" class="tarjeta" aria-labelledby="h-complementarios" hidden>
         <h2 id="h-complementarios">Ejercicios complementarios</h2>
-        <p>Casos de práctica fuera del Word del curso. El ejercicio 8 se divide en dos cálculos.</p>
+        <p>Practica con otros casos. El ejercicio 8 se divide en dos partes.</p>
         <ul id="casos-complementarios" class="grilla lista-casos"></ul>
       </section>
 
@@ -67,7 +83,8 @@
         <fieldset id="controles" disabled>
           <section class="tarjeta" aria-labelledby="h-metodo">
             <p class="rotulo">01 · Método</p>
-            <h2 id="h-metodo">¿Qué quieres calcular?</h2>
+            <h2 id="h-metodo" tabindex="-1">¿Qué quieres calcular?</h2>
+            <p class="muted">Elige un método. Si quieres probarlo primero, pulsa <strong>Cargar ejemplo</strong>.</p>
             <div class="campo">
               <label for="metodo">Método de cálculo</label>
               <select id="metodo" aria-describedby="objetivo">
@@ -93,8 +110,7 @@
                 <label for="enunciado">Enunciado</label>
                 <textarea id="enunciado" rows="3" aria-describedby="ayuda-enunciado"></textarea>
                 <small id="ayuda-enunciado">
-                  Cuenta el problema con tus palabras. Escribe los números en Datos: el texto no se
-                  usa para calcular.
+                  Describe el problema aquí. Para calcular, escribe los valores en Datos del ejercicio.
                 </small>
               </div>
             </details>
@@ -106,7 +122,7 @@
 
           <section class="tarjeta" aria-labelledby="h-datos">
             <p class="rotulo">02 · Entradas</p>
-            <h2 id="h-datos">Datos del ejercicio</h2>
+            <h2 id="h-datos" tabindex="-1">Datos del ejercicio</h2>
             <p id="formato" class="muted"></p>
             <div id="campos"></div>
             <section id="insumos" hidden aria-labelledby="insumos-titulo">
@@ -135,6 +151,7 @@
         <div class="acciones">
           <a id="abrir-informe" class="boton" target="_blank" rel="noopener">Abrir informe para imprimir</a>
           <a id="descargar-informe" class="boton secundario" download="DIROPE-informe.html">Descargar HTML</a>
+          <a href="#h-datos" class="volver">Editar datos</a>
         </div>
         <p class="muted">
           Para guardar un PDF, abre el informe y elige Imprimir → Guardar como PDF si tu navegador

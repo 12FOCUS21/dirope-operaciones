@@ -100,21 +100,22 @@ class Historial:
             raise ValueError("La resolución guardada no tiene un formato válido.")
         json.dumps(registro, allow_nan=False)
 
+    @staticmethod
+    def texto_busqueda(registro):
+        return " ".join((
+            registro["nombre"], registro["enunciado"],
+            json.dumps(registro["datos"], ensure_ascii=False),
+        )).casefold()
+
     def listar(self, busqueda="", modulo=""):
         registros, errores = [], 0
+        termino = busqueda.strip().casefold()
         for ruta in self.carpeta.glob("*.json"):
             try:
                 registro = self.abrir(ruta.stem)
-                texto = " ".join(
-                    (
-                        registro["nombre"],
-                        registro["enunciado"],
-                        json.dumps(registro["datos"], ensure_ascii=False),
-                    )
-                ).casefold()
-                if (
-                    not modulo or registro["modulo"] == modulo
-                ) and busqueda.strip().casefold() in texto:
+                if (not modulo or registro["modulo"] == modulo) and (
+                    not termino or termino in self.texto_busqueda(registro)
+                ):
                     registros.append(registro)
             except (OSError, ValueError, RecursionError):
                 errores += 1

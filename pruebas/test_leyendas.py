@@ -14,7 +14,13 @@ from dirope.banco import generar_banco
 from dirope.informe import informe_html, secciones_informe, grupos_explicacion, panel_formula_html
 from dirope.analisis import PERFILES, analizar_datos
 from dirope.informe import informe_pdf
-from dirope.leyendas import ELEMENTOS, elementos_formula, leyenda_formula, leyenda_sustitucion, operadores_expresion
+from dirope.leyendas import (
+    ELEMENTOS,
+    elementos_formula,
+    leyenda_formula,
+    leyenda_sustitucion,
+    operadores_expresion,
+)
 from dirope.modulos import MODULOS
 from dirope.practica_inicial import casos_practica, resolver_caso
 
@@ -22,8 +28,10 @@ from dirope.practica_inicial import casos_practica, resolver_caso
 class Leyendas(unittest.TestCase):
     def test_productividad_en_orden_sin_repetir(self):
         self.assertEqual([k for k, _ in elementos_formula("P = Q / I")], ["P", "Q", "I"])
-        self.assertEqual([k for k, _ in elementos_formula("Δ% = (final − inicial) / inicial × 100")],
-                         ["Δ%", "final", "inicial", "100"])
+        self.assertEqual(
+            [k for k, _ in elementos_formula("Δ% = (final − inicial) / inicial × 100")],
+            ["Δ%", "final", "inicial", "100"],
+        )
 
     def test_no_confunde_simbolos_compuestos(self):
         for formula, claves in (
@@ -53,9 +61,19 @@ class Leyendas(unittest.TestCase):
         caso = generar_banco(1)[0]
         modulo = next(m for m in MODULOS if m.clave == caso["modulo"])
         resultado = modulo.calcular(caso["datos"])
-        analisis = SimpleNamespace(grupos=(), perfil=SimpleNamespace(
-            objetivo="Prueba", tipo="Productividad", criterio="Prueba", supuestos=(), formulas=("P = Q / I",)))
-        texto = "\n".join(linea for _, lineas in secciones_informe("", analisis, resultado, 6) for linea in lineas)
+        analisis = SimpleNamespace(
+            grupos=(),
+            perfil=SimpleNamespace(
+                objetivo="Prueba",
+                tipo="Productividad",
+                criterio="Prueba",
+                supuestos=(),
+                formulas=("P = Q / I",),
+            ),
+        )
+        texto = "\n".join(
+            linea for _, lineas in secciones_informe("", analisis, resultado, 6) for linea in lineas
+        )
         html = informe_html("Prueba", "", analisis, resultado, 6)
         for contenido in (texto, html):
             self.assertIn("Elementos de la fórmula", contenido)
@@ -81,8 +99,11 @@ class Leyendas(unittest.TestCase):
         resultados = [modulos[c["modulo"]].calcular(c["datos"]) for c in generar_banco()]
         resultados.extend(m.calcular(datos) for m in MODULOS for datos in m.ejemplos.values())
         formulas.update(p.formula for r in resultados for p in r.pasos)
-        patron = re.compile(r"(?<![\w$])(?:" + "|".join(
-            re.escape(c) for c in sorted(ELEMENTOS, key=len, reverse=True)) + r")(?![\w$])")
+        patron = re.compile(
+            r"(?<![\w$])(?:"
+            + "|".join(re.escape(c) for c in sorted(ELEMENTOS, key=len, reverse=True))
+            + r")(?![\w$])"
+        )
         for formula in formulas:
             with self.subTest(formula=formula):
                 resto = patron.sub("", formula)
@@ -92,8 +113,9 @@ class Leyendas(unittest.TestCase):
                 self.assertEqual(resto, "", "Hay elementos sin explicar")
 
     def test_operadores_y_sustituciones_no_confunden_cifras_con_constantes(self):
-        self.assertEqual([k for k, _ in operadores_expresion("(12 + 3) / 5 = 3")],
-                         ["(…)", "+", "/", "="])
+        self.assertEqual(
+            [k for k, _ in operadores_expresion("(12 + 3) / 5 = 3")], ["(…)", "+", "/", "="]
+        )
         self.assertIn("techo:", leyenda_sustitucion("techo(100 / 3)"))
         self.assertNotIn("100:", leyenda_sustitucion("techo(100 / 3)"))
         self.assertNotIn("1:", leyenda_sustitucion("1 × 40"))
@@ -103,9 +125,14 @@ class Leyendas(unittest.TestCase):
         self.assertIn("horas por persona:", leyenda_formula("N = H / horas por persona"))
 
     def test_calidad_distingue_cantidad_y_porcentaje(self):
-        self.assertEqual(dict(elementos_formula("Q conforme = Q − defectos"))["defectos"],
-                         "Cantidad de unidades no conformes.")
-        self.assertIn("Porcentaje", dict(elementos_formula("Q conforme = Q × (1 − defectos / 100)"))["defectos"])
+        self.assertEqual(
+            dict(elementos_formula("Q conforme = Q − defectos"))["defectos"],
+            "Cantidad de unidades no conformes.",
+        )
+        self.assertIn(
+            "Porcentaje",
+            dict(elementos_formula("Q conforme = Q × (1 − defectos / 100)"))["defectos"],
+        )
 
     def test_practica_inicial_contiene_leyendas(self):
         for caso in casos_practica():
@@ -123,7 +150,10 @@ class Leyendas(unittest.TestCase):
         modulo = next(m for m in MODULOS if m.clave == caso["modulo"])
         resultado = modulo.calcular(caso["datos"])
         analisis = analizar_datos(caso["modulo"], caso["datos"], resultado=resultado)
-        with TemporaryDirectory() as carpeta, patch("reportlab.platypus.Paragraph", wraps=Paragraph) as parrafo:
+        with (
+            TemporaryDirectory() as carpeta,
+            patch("reportlab.platypus.Paragraph", wraps=Paragraph) as parrafo,
+        ):
             ruta = Path(carpeta) / "leyendas.pdf"
             informe_pdf(ruta, "Prueba", caso["enunciado"], analisis, resultado, 6)
             self.assertTrue(ruta.read_bytes().startswith(b"%PDF"))
@@ -139,7 +169,9 @@ class Leyendas(unittest.TestCase):
         modulos = {m.clave: m for m in MODULOS}
         casos = [(c["modulo"], c["datos"]) for c in generar_banco(1)]
         casos.extend((m.clave, datos) for m in MODULOS for datos in m.ejemplos.values())
-        self.assertEqual(len({(clave, datos["modo"]) for clave, datos in casos if "modo" in datos}), 10)
+        self.assertEqual(
+            len({(clave, datos["modo"]) for clave, datos in casos if "modo" in datos}), 10
+        )
         with TemporaryDirectory() as carpeta:
             for indice, (clave, datos) in enumerate(casos):
                 with self.subTest(modulo=clave, modo=datos.get("modo", "Original")):
@@ -164,7 +196,10 @@ class Leyendas(unittest.TestCase):
         modulo = next(m for m in MODULOS if m.clave == caso["modulo"])
         resultado = modulo.calcular(caso["datos"])
         analisis = analizar_datos(caso["modulo"], caso["datos"], resultado=resultado)
-        with TemporaryDirectory() as carpeta, patch.dict(ELEMENTOS, {"Q": "Cantidad producida. " * 300}):
+        with (
+            TemporaryDirectory() as carpeta,
+            patch.dict(ELEMENTOS, {"Q": "Cantidad producida. " * 300}),
+        ):
             ruta = Path(carpeta) / "explicacion_extensa.pdf"
             informe_pdf(ruta, "Prueba extensa", "", analisis, resultado, 6)
             self.assertTrue(ruta.read_bytes().rstrip().endswith(b"%%EOF"))

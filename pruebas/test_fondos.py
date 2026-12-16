@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
-sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(RAIZ / "herramientas"))
 
 from dirope.interfaz.componentes import configurar_estilos
 from dirope.interfaz.fondos import color_ambiental, FondoAmbiental, LienzoAmbiental
@@ -22,8 +22,14 @@ from verificar_contraste import contraste
 class ColorAmbiental(unittest.TestCase):
     def test_esquinas_centro_y_limites(self):
         esquinas = ("#000000", "#FF0000", "#00FF00", "#0000FF")
-        for x, y, esperado in ((0, 0, esquinas[0]), (1, 0, esquinas[1]), (0, 1, esquinas[2]),
-                               (1, 1, esquinas[3]), (.5, .5, "#404040"), (-2, 4, esquinas[2])):
+        for x, y, esperado in (
+            (0, 0, esquinas[0]),
+            (1, 0, esquinas[1]),
+            (0, 1, esquinas[2]),
+            (1, 1, esquinas[3]),
+            (0.5, 0.5, "#404040"),
+            (-2, 4, esquinas[2]),
+        ):
             self.assertEqual(color_ambiental(x, y, esquinas).upper(), esperado)
 
     def test_contraste_en_toda_la_malla_no_solo_los_extremos(self):

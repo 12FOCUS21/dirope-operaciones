@@ -43,25 +43,44 @@ def generar_banco(cantidad=100, semilla=20261125):
                 i1 = Fraction(azar.randint(1, 10000), 10)
                 salida = ("cajas", "placas", "kg", "servicios")[indice % 4]
                 recurso = ("h-persona", "kWh", "kg", "h-máquina")[indice % 4]
-                datos = dict(modo=modo, unidad_salida=salida, unidad_recurso=recurso, recurso="Recurso de producción")
+                datos = dict(
+                    modo=modo,
+                    unidad_salida=salida,
+                    unidad_recurso=recurso,
+                    recurso="Recurso de producción",
+                )
                 esperado = {}
                 if modulo == "un_factor":
                     if indice % 10 == 0:
                         q = Fraction(0)
-                    datos.update(antes=float(q), despues=float(q1), insumo_antes=float(i), insumo_despues=float(i1))
+                    datos.update(
+                        antes=float(q),
+                        despues=float(q1),
+                        insumo_antes=float(i),
+                        insumo_despues=float(i1),
+                    )
                     if modo == "Comparar escenarios":
                         if indice % 10 == 0:
                             q = Fraction(0)
                             datos["antes"] = 0
                         p0, p1 = q / i, q1 / i1
-                        esperado.update({"Productividad · Inicial": p0, "Productividad · Final": p1,
-                                         "Diferencia de productividad": p1 - p0})
+                        esperado.update(
+                            {
+                                "Productividad · Inicial": p0,
+                                "Productividad · Final": p1,
+                                "Diferencia de productividad": p1 - p0,
+                            }
+                        )
                         if p0:
                             esperado["Cambio de productividad"] = (p1 / p0 - 1) * 100
                     elif modo == "Productividad individual":
                         esperado["Productividad · Único"] = q / i
                     elif modo == "Producción requerida":
-                        ritmo = Fraction(0) if indice % 10 == 0 else Fraction(azar.randint(0, 10000), 100)
+                        ritmo = (
+                            Fraction(0)
+                            if indice % 10 == 0
+                            else Fraction(azar.randint(0, 10000), 100)
+                        )
                         datos["ritmo"] = float(ritmo)
                         esperado[modo] = ritmo * i
                     elif modo == "Recurso requerido":
@@ -72,17 +91,36 @@ def generar_banco(cantidad=100, semilla=20261125):
                         porcentajes = indice % 2 == 0
                         # Producciones enteras cuando el defecto se cuenta por unidades.
                         q, q1 = Fraction(azar.randint(1, 2000)), Fraction(azar.randint(1, 2000))
-                        d0 = azar.choice((0, 100, azar.randint(1, 99))) if porcentajes else azar.randint(0, int(q))
-                        d1 = azar.choice((0, 100, azar.randint(1, 99))) if porcentajes else azar.randint(0, int(q1))
-                        datos.update(antes=int(q), despues=int(q1), medida_calidad="%" if porcentajes else "Cantidad",
-                                     defecto_antes=d0, defecto_despues=d1)
+                        d0 = (
+                            azar.choice((0, 100, azar.randint(1, 99)))
+                            if porcentajes
+                            else azar.randint(0, int(q))
+                        )
+                        d1 = (
+                            azar.choice((0, 100, azar.randint(1, 99)))
+                            if porcentajes
+                            else azar.randint(0, int(q1))
+                        )
+                        datos.update(
+                            antes=int(q),
+                            despues=int(q1),
+                            medida_calidad="%" if porcentajes else "Cantidad",
+                            defecto_antes=d0,
+                            defecto_despues=d1,
+                        )
                         buenas0 = q * (1 - Fraction(d0, 100)) if porcentajes else q - d0
                         buenas1 = q1 * (1 - Fraction(d1, 100)) if porcentajes else q1 - d1
                         p0, p1 = buenas0 / i, buenas1 / i1
-                        esperado.update({"Producción conforme · Inicial": buenas0, "Producción conforme · Final": buenas1,
-                                         "Productividad conforme · Inicial": p0, "Productividad conforme · Final": p1,
-                                         "Cambio de conformidad": (buenas1 / q1 - buenas0 / q) * 100,
-                                         "Diferencia de productividad conforme": p1 - p0})
+                        esperado.update(
+                            {
+                                "Producción conforme · Inicial": buenas0,
+                                "Producción conforme · Final": buenas1,
+                                "Productividad conforme · Inicial": p0,
+                                "Productividad conforme · Final": p1,
+                                "Cambio de conformidad": (buenas1 / q1 - buenas0 / q) * 100,
+                                "Diferencia de productividad conforme": p1 - p0,
+                            }
+                        )
                         if p0:
                             esperado["Cambio de productividad conforme"] = (p1 / p0 - 1) * 100
                 elif modulo == "multifactor":
@@ -92,14 +130,25 @@ def generar_banco(cantidad=100, semilla=20261125):
                         for fila in range(1 + indice % 8):
                             cantidad_fila = 0 if indice % 10 == 0 else azar.randint(0, 2000)
                             precio = Fraction(azar.randint(0, 50000), 100)
-                            datos["insumos"].append(dict(nombre=f"Categoría {fila + 1}", cantidad=cantidad_fila, precio=float(precio)))
+                            datos["insumos"].append(
+                                dict(
+                                    nombre=f"Categoría {fila + 1}",
+                                    cantidad=cantidad_fila,
+                                    precio=float(precio),
+                                )
+                            )
                             total += cantidad_fila * precio
                         datos["horas_calidad"] = float(i)
-                        esperado.update({"Valor total": total, "Productividad económica": total / i})
+                        esperado.update(
+                            {"Valor total": total, "Productividad económica": total / i}
+                        )
                     else:
                         datos["produccion"] = 0 if indice % 10 == 0 else float(q)
-                        escenarios = [("Base", "produccion")] if modo == "Escenario individual" else [
-                            ("Inicial", "produccion"), ("Alternativa", "produccion_final")]
+                        escenarios = (
+                            [("Base", "produccion")]
+                            if modo == "Escenario individual"
+                            else [("Inicial", "produccion"), ("Alternativa", "produccion_final")]
+                        )
                         if modo == "Comparar alternativas":
                             datos["produccion_final"] = float(q1)
                             if indice % 2:
@@ -113,13 +162,20 @@ def generar_banco(cantidad=100, semilla=20261125):
                                 cantidad_fila = azar.randint(1, 1000)
                                 precio = Fraction(azar.randint(1, 10000), 100)
                                 costo = cantidad_fila * precio
-                                entrada = dict(nombre=f"Insumo {fila + 1}", escenario="Inicial" if escenario == "Base" else escenario)
+                                entrada = dict(
+                                    nombre=f"Insumo {fila + 1}",
+                                    escenario="Inicial" if escenario == "Base" else escenario,
+                                )
                                 laboral = fila == 0 and indice % 3 == 0
                                 if (indice + fila) % 2 and not laboral:
                                     entrada["directo"] = float(costo)
                                 else:
-                                    entrada.update(cantidad=cantidad_fila, precio=float(precio),
-                                                   unidad="h-persona" if laboral else "kg", es_laboral=laboral)
+                                    entrada.update(
+                                        cantidad=cantidad_fila,
+                                        precio=float(precio),
+                                        unidad="h-persona" if laboral else "kg",
+                                        es_laboral=laboral,
+                                    )
                                 if laboral:
                                     horas_laborales += cantidad_fila
                                     costo_laboral += costo
@@ -127,22 +183,44 @@ def generar_banco(cantidad=100, semilla=20261125):
                                 total += costo
                             produccion = Fraction(str(datos[campo]))
                             productividad = produccion / total
-                            esperado.update({f"Costo total · {escenario}": total, f"Productividad · {escenario}": productividad})
+                            esperado.update(
+                                {
+                                    f"Costo total · {escenario}": total,
+                                    f"Productividad · {escenario}": productividad,
+                                }
+                            )
                             if horas_laborales:
-                                esperado.update({f"Productividad laboral por hora · {escenario}": produccion / horas_laborales,
-                                                 f"Productividad por costo laboral · {escenario}": produccion / costo_laboral})
+                                esperado.update(
+                                    {
+                                        f"Productividad laboral por hora · {escenario}": produccion
+                                        / horas_laborales,
+                                        f"Productividad por costo laboral · {escenario}": produccion
+                                        / costo_laboral,
+                                    }
+                                )
                             productividades.append(productividad)
                         for posicion, (escenario, _) in enumerate(escenarios[1:], 1):
                             if productividades[0]:
-                                esperado[f"Cambio de productividad · {escenario}"] = (productividades[posicion] / productividades[0] - 1) * 100
+                                esperado[f"Cambio de productividad · {escenario}"] = (
+                                    productividades[posicion] / productividades[0] - 1
+                                ) * 100
                 else:
                     p = Fraction(azar.randint(1, 10000), 100)
                     jornada = Fraction(azar.choice((1, 8, 40, 160, 192)))
                     actual = Fraction(azar.randint(0, 100000), 10)
                     crecimiento = azar.choice((-100, -50, 0, 25, 100, 250))
-                    meta = actual * (1 + Fraction(crecimiento, 100)) if modo == "Crecimiento porcentual" else q
-                    datos.update(unidad_salida=salida, periodo=("día", "semana", "mes")[indice % 3],
-                                 actual=float(actual), productividad=float(p), horas=int(jornada))
+                    meta = (
+                        actual * (1 + Fraction(crecimiento, 100))
+                        if modo == "Crecimiento porcentual"
+                        else q
+                    )
+                    datos.update(
+                        unidad_salida=salida,
+                        periodo=("día", "semana", "mes")[indice % 3],
+                        actual=float(actual),
+                        productividad=float(p),
+                        horas=int(jornada),
+                    )
                     if modo == "Crecimiento porcentual":
                         datos["crecimiento"] = crecimiento
                     else:
@@ -150,18 +228,35 @@ def generar_banco(cantidad=100, semilla=20261125):
                         if indice % 5 == 0:
                             datos["actual"] = ""
                     necesarios = ceil(meta / p / jornada)
-                    esperado.update({"Meta de producción": meta, "Horas-persona requeridas": meta / p, "Personal necesario": necesarios})
+                    esperado.update(
+                        {
+                            "Meta de producción": meta,
+                            "Horas-persona requeridas": meta / p,
+                            "Personal necesario": necesarios,
+                        }
+                    )
                     if indice % 2:
                         plantilla = azar.randint(0, 100)
                         datos["plantilla"] = plantilla
                         esperado["Personal adicional (+) o excedente (−)"] = necesarios - plantilla
                     elif str(datos["actual"]).strip():
-                        esperado["Personal adicional (+) o excedente (−)"] = ceil((meta - actual) / p / jornada)
+                        esperado["Personal adicional (+) o excedente (−)"] = ceil(
+                            (meta - actual) / p / jornada
+                        )
                 # Solo campos visibles: permite verificar guardado y reapertura sin datos ocultos.
                 datos = {k: str(datos.get(k, "")) for k in MODOS[modulo][modo]} | {
-                    "modo": modo, **({"insumos": datos["insumos"]} if "insumos" in datos else {})}
+                    "modo": modo,
+                    **({"insumos": datos["insumos"]} if "insumos" in datos else {}),
+                }
                 nombre = f"{modo} · Caso {indice + 1:03}"
                 enunciado = f"{CONTEXTOS[salida]} {TAREAS[modo]}"
-                casos.append(dict(modulo=modulo, nombre=nombre, enunciado=enunciado, datos=datos,
-                                  esperados={k: float(v) for k, v in esperado.items()}))
+                casos.append(
+                    dict(
+                        modulo=modulo,
+                        nombre=nombre,
+                        enunciado=enunciado,
+                        datos=datos,
+                        esperados={k: float(v) for k, v in esperado.items()},
+                    )
+                )
     return casos

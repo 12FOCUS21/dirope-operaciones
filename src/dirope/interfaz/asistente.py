@@ -6,18 +6,41 @@ from tkinter import filedialog, messagebox, ttk
 from .temas import vincular_colores
 from .formula_explicada import FormulaExplicada
 from .fondos import FondoAmbiental, LienzoAmbiental
-from ..entradas import ESCENARIOS, ayuda_campo, ayuda_insumo, errores_entrada, FORMATO, NOTA_NO_CONFORMES
+from ..entradas import (
+    ESCENARIOS,
+    ayuda_campo,
+    ayuda_insumo,
+    errores_entrada,
+    FORMATO,
+    NOTA_NO_CONFORMES,
+)
 from ..banco import TAREAS, generar_banco
 from .opciones import MenuRedondeado, SelectorRedondeado, cerrar_opciones
 
 from ..analisis import analizar_datos, describir_ejemplo
 from ..formato import numero
-from ..informe import PDFNoDisponible, guardar_informe_html, informe_html, informe_pdf, secciones_informe, valor_paso
+from ..informe import (
+    PDFNoDisponible,
+    guardar_informe_html,
+    informe_html,
+    informe_pdf,
+    secciones_informe,
+    valor_paso,
+)
 from ..modulos.variantes import costo_fila
 from ..modulos.campos import CAMPOS_COMUNES, MODOS, GRUPOS_DATOS, grupos_datos
 from .componentes import (
-    BORDE, FONDO, PRIMARIO, SUPERFICIE, TEXTO,
-    GraficoBarras, Indicadores, TransicionPaginas, habilitar_desplazamiento, resumen_resultado, mostrar_informe,
+    BORDE,
+    FONDO,
+    PRIMARIO,
+    SUPERFICIE,
+    TEXTO,
+    GraficoBarras,
+    Indicadores,
+    TransicionPaginas,
+    habilitar_desplazamiento,
+    resumen_resultado,
+    mostrar_informe,
 )
 
 ETAPAS = ("Planteamiento", "Datos", "Identificación", "Desarrollo", "Resultados")
@@ -51,6 +74,8 @@ def pagina_desplazable(padre):
 
 
 class Panel(FondoAmbiental):
+    """Mantiene las cinco etapas y los datos en edición de un módulo."""
+
     def __init__(self, padre, modulo, decimales, movimiento):
         super().__init__(padre, padding=(24, 4, 24, 16))
         self.modulo, self.decimales, self.movimiento = modulo, decimales, movimiento
@@ -88,8 +113,12 @@ class Panel(FondoAmbiental):
         navegacion.pack(fill="x")
         self.botones_etapas = []
         for indice, nombre in enumerate(ETAPAS):
-            boton = ttk.Button(navegacion, text=nombre, style="Step.TButton",
-                               command=lambda i=indice: self.mostrar_etapa(i))
+            boton = ttk.Button(
+                navegacion,
+                text=nombre,
+                style="Step.TButton",
+                command=lambda i=indice: self.mostrar_etapa(i),
+            )
             boton.grid(row=0, column=indice, sticky="ew", padx=(0, 4))
             navegacion.columnconfigure(indice, weight=1, uniform="etapas")
             self.botones_etapas.append(boton)
@@ -110,7 +139,9 @@ class Panel(FondoAmbiental):
 
         pie = FondoAmbiental(self)
         pie.pack(fill="x", pady=(12, 0))
-        self.aviso = ttk.Label(pie, textvariable=self.estado, style="Muted.TLabel", wraplength=650, padding=(8, 4))
+        self.aviso = ttk.Label(
+            pie, textvariable=self.estado, style="Muted.TLabel", wraplength=650, padding=(8, 4)
+        )
         self.aviso.pack(anchor="w", pady=(0, 10))
         self.anterior = ttk.Button(pie, text="← Anterior", command=self.retroceder)
         self.anterior.pack(side="left")
@@ -139,46 +170,95 @@ class Panel(FondoAmbiental):
         pagina = ttk.Frame(zona, style="Panel.TFrame", padding=20)
         pagina.pack(fill="x")
         ttk.Label(pagina, text="Lee el planteamiento", style="CardTitle.TLabel").pack(anchor="w")
-        ttk.Label(pagina, text="¿Es tu primera vez? Elige qué calcular y pulsa Cargar ejemplo. Luego abre Datos para ver qué va en cada recuadro.",
-                   style="CardMuted.TLabel", wraplength=490).pack(anchor="w", pady=(4, 14))
-        ttk.Label(pagina, text="Título del caso (opcional)", style="CardSection.TLabel").pack(anchor="w")
+        ttk.Label(
+            pagina,
+            text="¿Es tu primera vez? Elige qué calcular y pulsa Cargar ejemplo. Luego abre Datos para ver qué va en cada recuadro.",
+            style="CardMuted.TLabel",
+            wraplength=490,
+        ).pack(anchor="w", pady=(4, 14))
+        ttk.Label(pagina, text="Título del caso (opcional)", style="CardSection.TLabel").pack(
+            anchor="w"
+        )
         self.entrada_titulo = ttk.Entry(pagina, textvariable=self.titulo)
         self.entrada_titulo.pack(fill="x", pady=(6, 3))
         self.entrada_titulo.bind("<Map>", self.enfocar_al_mapear, add="+")
-        ttk.Label(pagina, text="Ponle un nombre. Ejemplo: Las cajas del lunes.", style="InputHint.TLabel").pack(anchor="w", pady=(0, 10))
+        ttk.Label(
+            pagina, text="Ponle un nombre. Ejemplo: Las cajas del lunes.", style="InputHint.TLabel"
+        ).pack(anchor="w", pady=(0, 10))
         ttk.Label(pagina, text="Enunciado (opcional)", style="CardSection.TLabel").pack(anchor="w")
         bloque_enunciado = ttk.Frame(pagina, style="DataBlock.TFrame", padding=(10, 7))
         bloque_enunciado.pack(fill="x", pady=(6, 3))
-        self.enunciado = tk.Text(bloque_enunciado, height=6, width=18, wrap="word", font=("Segoe UI", 12), relief="flat",
-                                 spacing2=3, spacing3=6,
-                                 background=SUPERFICIE, foreground=TEXTO, insertbackground=PRIMARIO,
-                                 padx=8, pady=5, highlightthickness=0, highlightbackground=BORDE,
-                                 highlightcolor=PRIMARIO)
+        self.enunciado = tk.Text(
+            bloque_enunciado,
+            height=6,
+            width=18,
+            wrap="word",
+            font=("Segoe UI", 12),
+            relief="flat",
+            spacing2=3,
+            spacing3=6,
+            background=SUPERFICIE,
+            foreground=TEXTO,
+            insertbackground=PRIMARIO,
+            padx=8,
+            pady=5,
+            highlightthickness=0,
+            highlightbackground=BORDE,
+            highlightcolor=PRIMARIO,
+        )
         self.enunciado.pack(fill="x")
-        vincular_colores(self.enunciado, background="suave", foreground="texto", insertbackground="texto",
-                         highlightbackground="borde", highlightcolor="primario", selectbackground="primario")
+        vincular_colores(
+            self.enunciado,
+            background="suave",
+            foreground="texto",
+            insertbackground="texto",
+            highlightbackground="borde",
+            highlightcolor="primario",
+            selectbackground="primario",
+        )
         vincular_colores(self.enunciado, **self.enunciado.colores_tema, selectforeground="blanco")
         self.enunciado.bind("<<Modified>>", self.enunciado_modificado)
-        ttk.Label(pagina, text="Cuenta el problema. Escribe las cifras en Datos: el texto no se usa para calcular.",
-                  style="InputHint.TLabel", wraplength=490).pack(anchor="w", pady=(0, 10))
+        ttk.Label(
+            pagina,
+            text="Cuenta el problema. Escribe las cifras en Datos: el texto no se usa para calcular.",
+            style="InputHint.TLabel",
+            wraplength=490,
+        ).pack(anchor="w", pady=(0, 10))
         ttk.Label(pagina, text="¿Qué calcular?", style="CardSection.TLabel").pack(anchor="w")
-        selector = self.selector_modo = SelectorRedondeado(pagina, textvariable=self.objetivo, state="readonly",
-                                values=list(self.modos), width=16)
+        selector = self.selector_modo = SelectorRedondeado(
+            pagina, textvariable=self.objetivo, state="readonly", values=list(self.modos), width=16
+        )
         selector.pack(fill="x", pady=(6, 3))
         selector.bind("<<ComboboxSelected>>", self.cambiar_modo)
-        self.guia_metodo = ttk.Label(pagina, style="InputHint.TLabel", width=1, wraplength=490, justify="left")
+        self.guia_metodo = ttk.Label(
+            pagina, style="InputHint.TLabel", width=1, wraplength=490, justify="left"
+        )
         self.guia_metodo.pack(fill="x", pady=(0, 10))
         pagina.bind("<Configure>", lambda e: self.ajustar_ayuda(e, self.guia_metodo), add="+")
         self.nota_metodo_calidad = ttk.Frame(pagina, style="Note.TFrame", padding=12)
-        ttk.Label(self.nota_metodo_calidad, text="¿Qué significa «No conformes»?", style="NoteTitle.TLabel").pack(anchor="w")
-        detalle = ttk.Label(self.nota_metodo_calidad, text=NOTA_NO_CONFORMES, style="Note.TLabel",
-                            justify="left", wraplength=600, width=1)
+        ttk.Label(
+            self.nota_metodo_calidad,
+            text="¿Qué significa «No conformes»?",
+            style="NoteTitle.TLabel",
+        ).pack(anchor="w")
+        detalle = ttk.Label(
+            self.nota_metodo_calidad,
+            text=NOTA_NO_CONFORMES,
+            style="Note.TLabel",
+            justify="left",
+            wraplength=600,
+            width=1,
+        )
         detalle.pack(fill="x", pady=(6, 0))
-        self.nota_metodo_calidad.bind("<Configure>", lambda e: self.ajustar_ayuda(e, detalle), add="+")
+        self.nota_metodo_calidad.bind(
+            "<Configure>", lambda e: self.ajustar_ayuda(e, detalle), add="+"
+        )
         ttk.Label(pagina, text="Ejemplo", style="CardSection.TLabel").pack(anchor="w")
         ejemplo = ttk.Frame(pagina, style="Card.TFrame")
         ejemplo.pack(fill="x", pady=(6, 0))
-        self.ejemplo = SelectorRedondeado(ejemplo, state="readonly", values=list(self.ejemplos), width=12)
+        self.ejemplo = SelectorRedondeado(
+            ejemplo, state="readonly", values=list(self.ejemplos), width=12
+        )
         self.ejemplo.current(0)
         self.ejemplo.pack(side="left", fill="x", expand=True)
         self.boton_ejemplo = ttk.Button(ejemplo, text="Cargar ejemplo", command=self.cargar_ejemplo)
@@ -192,18 +272,38 @@ class Panel(FondoAmbiental):
         self.formulario = ttk.Frame(editor, style="Panel.TFrame", padding=16)
         self.formulario.pack(fill="x")
         ttk.Label(self.formulario, text="Datos del ejercicio", style="CardTitle.TLabel").grid(
-            row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
-        formato = ttk.Label(self.formulario, text=FORMATO, style="InputHint.TLabel", justify="left", width=1, wraplength=500)
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 4)
+        )
+        formato = ttk.Label(
+            self.formulario,
+            text=FORMATO,
+            style="InputHint.TLabel",
+            justify="left",
+            width=1,
+            wraplength=500,
+        )
         formato.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 6))
         self.formulario.bind("<Configure>", lambda e: self.ajustar_ayuda(e, formato), add="+")
-        self.encabezados_datos = {titulo: ttk.Label(self.formulario, text=titulo, style="CardSection.TLabel")
-                                  for titulo, _ in GRUPOS_DATOS}
+        self.encabezados_datos = {
+            titulo: ttk.Label(self.formulario, text=titulo, style="CardSection.TLabel")
+            for titulo, _ in GRUPOS_DATOS
+        }
         self.nota_calidad = ttk.Frame(self.formulario, style="Note.TFrame", padding=12)
-        ttk.Label(self.nota_calidad, text="Cómo completar los no conformes", style="NoteTitle.TLabel").pack(anchor="w")
-        self.texto_nota_calidad = ttk.Label(self.nota_calidad, text=NOTA_NO_CONFORMES, style="Note.TLabel",
-                                           justify="left", wraplength=600, width=1)
+        ttk.Label(
+            self.nota_calidad, text="Cómo completar los no conformes", style="NoteTitle.TLabel"
+        ).pack(anchor="w")
+        self.texto_nota_calidad = ttk.Label(
+            self.nota_calidad,
+            text=NOTA_NO_CONFORMES,
+            style="Note.TLabel",
+            justify="left",
+            wraplength=600,
+            width=1,
+        )
         self.texto_nota_calidad.pack(fill="x", pady=(6, 0))
-        self.nota_calidad.bind("<Configure>", lambda e: self.ajustar_ayuda(e, self.texto_nota_calidad), add="+")
+        self.nota_calidad.bind(
+            "<Configure>", lambda e: self.ajustar_ayuda(e, self.texto_nota_calidad), add="+"
+        )
         activas = {clave for campos in self.modos.values() for clave in campos}
         claves = (clave for _, campos in GRUPOS_DATOS for clave in campos if clave in activas)
         self.marcos = {}
@@ -219,17 +319,30 @@ class Panel(FondoAmbiental):
             variable = tk.StringVar(value=campo.valor)
             self.variables[clave] = variable
             if clave == "medida_calidad":
-                entrada = SelectorRedondeado(marco, textvariable=variable, state="readonly",
-                                        values=("Cantidad", "%"), width=14)
+                entrada = SelectorRedondeado(
+                    marco,
+                    textvariable=variable,
+                    state="readonly",
+                    values=("Cantidad", "%"),
+                    width=14,
+                )
             else:
                 entrada = ttk.Entry(marco, textvariable=variable, width=14)
             entrada.pack(fill="x", pady=(5, 0))
             entrada.bind("<Map>", self.enfocar_al_mapear, add="+")
-            ayuda = ttk.Label(marco, style="InputHint.TLabel", wraplength=220, justify="left", width=1)
+            ayuda = ttk.Label(
+                marco, style="InputHint.TLabel", wraplength=220, justify="left", width=1
+            )
             ayuda.pack(fill="x", pady=(5, 0))
             self.ayudas_campos[clave] = ayuda
-            entrada.bind("<FocusOut>", lambda evento, campo=clave: self.revisar_campo(campo), add="+")
-            marco.bind("<Configure>", lambda evento, control=ayuda: self.ajustar_ayuda(evento, control), add="+")
+            entrada.bind(
+                "<FocusOut>", lambda evento, campo=clave: self.revisar_campo(campo), add="+"
+            )
+            marco.bind(
+                "<Configure>",
+                lambda evento, control=ayuda: self.ajustar_ayuda(evento, control),
+                add="+",
+            )
             variable.trace_add("write", self.datos_modificados)
             self.marcos[clave] = (marco, entrada)
         for columna in range(2):
@@ -241,27 +354,44 @@ class Panel(FondoAmbiental):
             cabecera.pack(fill="x", pady=(0, 10))
             self.titulo_tabla = ttk.Label(cabecera, text="Insumos", style="CardTitle.TLabel")
             self.titulo_tabla.pack(side="left")
-            self.guia_tabla = ttk.Label(zona, style="InputHint.TLabel", wraplength=550, justify="left", width=1)
+            self.guia_tabla = ttk.Label(
+                zona, style="InputHint.TLabel", wraplength=550, justify="left", width=1
+            )
             self.guia_tabla.pack(fill="x", pady=(0, 6))
-            self.guia_columna = ttk.Label(zona, style="InputHint.TLabel", wraplength=550, justify="left", width=1)
+            self.guia_columna = ttk.Label(
+                zona, style="InputHint.TLabel", wraplength=550, justify="left", width=1
+            )
             self.guia_columna.pack(fill="x", pady=(0, 6))
-            self.error_tabla = ttk.Label(zona, style="InputError.TLabel", wraplength=550, justify="left", width=1)
+            self.error_tabla = ttk.Label(
+                zona, style="InputError.TLabel", wraplength=550, justify="left", width=1
+            )
             for nota in (self.guia_tabla, self.guia_columna, self.error_tabla):
-                zona.bind("<Configure>", lambda e, control=nota: self.ajustar_ayuda(e, control), add="+")
+                zona.bind(
+                    "<Configure>", lambda e, control=nota: self.ajustar_ayuda(e, control), add="+"
+                )
             ttk.Button(cabecera, text="+ Añadir fila", command=self.agregar_fila).pack(side="right")
-            self.duplicar = ttk.Button(cabecera, text="Duplicar inicial", command=self.duplicar_escenario)
+            self.duplicar = ttk.Button(
+                cabecera, text="Duplicar inicial", command=self.duplicar_escenario
+            )
             self.escenario = tk.StringVar(value="Inicial")
-            self.selector_escenario = SelectorRedondeado(cabecera, textvariable=self.escenario, state="readonly",
-                                                     values=ESCENARIOS, width=13)
+            self.selector_escenario = SelectorRedondeado(
+                cabecera, textvariable=self.escenario, state="readonly", values=ESCENARIOS, width=13
+            )
             self.selector_escenario.bind("<<ComboboxSelected>>", lambda _: self.organizar_tabla())
-            self.selector_escenario.bind("<FocusIn>", lambda _: self.mostrar_ayuda_insumo("escenario"), add="+")
+            self.selector_escenario.bind(
+                "<FocusIn>", lambda _: self.mostrar_ayuda_insumo("escenario"), add="+"
+            )
             self.lienzo_tabla = tk.Canvas(zona, background=SUPERFICIE, highlightthickness=0)
             vincular_colores(self.lienzo_tabla, background="superficie")
             self.lienzo_tabla.pack(fill="x")
-            self.barra_tabla = ttk.Scrollbar(zona, orient="horizontal", command=self.lienzo_tabla.xview)
+            self.barra_tabla = ttk.Scrollbar(
+                zona, orient="horizontal", command=self.lienzo_tabla.xview
+            )
             self.lienzo_tabla.configure(xscrollcommand=self.barra_tabla.set)
             self.tabla = ttk.Frame(self.lienzo_tabla, style="Card.TFrame")
-            self.ventana_tabla = self.lienzo_tabla.create_window(0, 0, window=self.tabla, anchor="nw")
+            self.ventana_tabla = self.lienzo_tabla.create_window(
+                0, 0, window=self.tabla, anchor="nw"
+            )
             self.tabla.bind("<Configure>", self.ajustar_tabla)
             self.lienzo_tabla.bind("<Configure>", self.ajustar_tabla)
             self.tabla.columnconfigure(0, weight=1)
@@ -298,6 +428,7 @@ class Panel(FondoAmbiental):
             self.lienzo_tabla.xview_moveto((self.lienzo_tabla.canvasx(0) + ajuste) / max(1, ancho))
 
     def obtener_resultado(self):
+        """Reutiliza el cálculo o su error mientras las entradas sigan iguales."""
         datos = self.recoger_datos()
         if datos != self.datos_calculados:
             self.datos_calculados = datos
@@ -343,12 +474,18 @@ class Panel(FondoAmbiental):
         primero = None
         for clave, (marco, entrada) in self.marcos.items():
             activo = clave in self.modos[self.objetivo.get()]
-            visible = mostrar_todos or clave in self.campos_revisados or bool(str(datos.get(clave, "")).strip())
+            visible = (
+                mostrar_todos
+                or clave in self.campos_revisados
+                or bool(str(datos.get(clave, "")).strip())
+            )
             error = errores.get(clave) if activo and visible else None
             entrada.state(["invalid"] if error else ["!invalid"])
             guia = ayuda_campo(clave, datos)
-            self.ayudas_campos[clave].configure(text=(f"Revisa: {error}\n{guia}" if error else guia),
-                                              style="InputError.TLabel" if error else "InputHint.TLabel")
+            self.ayudas_campos[clave].configure(
+                text=(f"Revisa: {error}\n{guia}" if error else guia),
+                style="InputError.TLabel" if error else "InputHint.TLabel",
+            )
             if error and primero is None:
                 primero = entrada
         if self.modulo.tabla_insumos:
@@ -359,8 +496,15 @@ class Panel(FondoAmbiental):
             else:
                 self.error_tabla.pack_forget()
             calidad = datos["modo"] == "Valor por calidad"
-            filas = [registro for registro in self.filas if registro[3] == calidad and
-                     (datos["modo"] != "Escenario individual" or registro[1]["escenario"].get() == "Inicial")]
+            filas = [
+                registro
+                for registro in self.filas
+                if registro[3] == calidad
+                and (
+                    datos["modo"] != "Escenario individual"
+                    or registro[1]["escenario"].get() == "Inicial"
+                )
+            ]
             for indice, (_, variables, controles, _) in enumerate(filas):
                 mensajes = []
                 for clave in ("nombre", "cantidad", "precio", "directo", "unidad"):
@@ -386,7 +530,9 @@ class Panel(FondoAmbiental):
     def preparar(self):
         resultado = self.obtener_resultado()
         if self.analisis is None:
-            self.analisis = analizar_datos(self.modulo.clave, self.datos_calculados, resultado=resultado)
+            self.analisis = analizar_datos(
+                self.modulo.clave, self.datos_calculados, resultado=resultado
+            )
             self.actualizar_identificacion()
         return resultado
 
@@ -426,8 +572,9 @@ class Panel(FondoAmbiental):
             return
         self.directo.configure(state="normal" if self.etapa != 4 else "disabled")
         indicadores, serie, unidad, _ = resumen_resultado(self.modulo.clave, resultado)
-        self.vista_datos.configure(text="\n\n".join(
-            f"{paso.titulo}\n{self.valor_mostrado(paso)}" for paso in indicadores))
+        self.vista_datos.configure(
+            text="\n\n".join(f"{paso.titulo}\n{self.valor_mostrado(paso)}" for paso in indicadores)
+        )
         if serie:
             self.vista_grafico.pack(fill="x", pady=(8, 0))
         else:
@@ -443,8 +590,12 @@ class Panel(FondoAmbiental):
         if evento is not None and self.modo_actual and nuevo != self.modo_actual:
             anterior = self.modo_actual
             self.borradores_modo[anterior] = (
-                self.titulo.get(), self.texto_enunciado(), self.datos_del_modo(anterior),
-                self.identificador, self.borrador)
+                self.titulo.get(),
+                self.texto_enunciado(),
+                self.datos_del_modo(anterior),
+                self.identificador,
+                self.borrador,
+            )
             guardado = self.borradores_modo.pop(nuevo, None)
             if guardado is None:
                 datos = {clave: CAMPOS_COMUNES[clave].valor for clave in self.modos[nuevo]}
@@ -453,7 +604,9 @@ class Panel(FondoAmbiental):
             titulo, enunciado, datos, identificador, borrador = guardado
             self.cargar_datos(titulo, enunciado, datos, identificador)
             self.borrador = borrador
-            self.estado.set("Método cambiado. Cada opción conserva su propio borrador durante esta sesión.")
+            self.estado.set(
+                "Método cambiado. Cada opción conserva su propio borrador durante esta sesión."
+            )
             return True
         self.modo_actual = nuevo
         self.guia_metodo.configure(text=TAREAS[nuevo])
@@ -472,7 +625,9 @@ class Panel(FondoAmbiental):
             self.nota_calidad.grid(row=fila, column=0, columnspan=2, sticky="ew", pady=(8, 12))
             fila += 1
         for titulo, campos in grupos_datos(self.modulo.clave, nuevo):
-            self.encabezados_datos[titulo].grid(row=fila, column=0, columnspan=2, sticky="w", pady=(8, 6))
+            self.encabezados_datos[titulo].grid(
+                row=fila, column=0, columnspan=2, sticky="w", pady=(8, 6)
+            )
             for indice, clave in enumerate(campos):
                 marco, entrada = self.marcos[clave]
                 marco.grid(row=fila + 1 + indice // 2, column=indice % 2, sticky="ew")
@@ -486,13 +641,18 @@ class Panel(FondoAmbiental):
         if self.modulo.tabla_insumos:
             calidad = self.objetivo.get() == "Valor por calidad"
             self.titulo_tabla.configure(text="Categorías de calidad" if calidad else "Insumos")
-            guia = ("Añade una fila por categoría. Por ejemplo: Primera calidad · 12 piezas · valor de 2.5 por pieza."
-                    if calidad else "Añade una fila por recurso. Por ejemplo: Madera · 12 kg · costo de 2.5 por kg. "
-                    "Si solo sabes el costo total (30), escribe 30 en Costo directo y deja vacío Costo unitario.")
+            guia = (
+                "Añade una fila por categoría. Por ejemplo: Primera calidad · 12 piezas · valor de 2.5 por pieza."
+                if calidad
+                else "Añade una fila por recurso. Por ejemplo: Madera · 12 kg · costo de 2.5 por kg. "
+                "Si solo sabes el costo total (30), escribe 30 en Costo directo y deja vacío Costo unitario."
+            )
             if nuevo == "Comparar alternativas":
                 guia += " Cambia el selector de escenario para añadir insumos de cada opción."
             self.guia_tabla.configure(text=guia)
-            self.guia_columna.configure(text="Entra en una casilla de la tabla para ver su ejemplo.")
+            self.guia_columna.configure(
+                text="Entra en una casilla de la tabla para ver su ejemplo."
+            )
             if self.objetivo.get() == "Comparar alternativas":
                 self.selector_escenario.pack(side="left", padx=10)
                 self.duplicar.pack(side="right", padx=8)
@@ -500,8 +660,11 @@ class Panel(FondoAmbiental):
                 self.selector_escenario.pack_forget()
                 self.duplicar.pack_forget()
             self.organizar_tabla()
-        ejemplos = [nombre for nombre, datos in self.ejemplos.items()
-                    if datos.get("modo", next(iter(self.modos))) == nuevo]
+        ejemplos = [
+            nombre
+            for nombre, datos in self.ejemplos.items()
+            if datos.get("modo", next(iter(self.modos))) == nuevo
+        ]
         self.ejemplo.configure(values=ejemplos)
         if self.ejemplo.get() not in ejemplos:
             self.ejemplo.set(ejemplos[0] if ejemplos else "")
@@ -526,18 +689,26 @@ class Panel(FondoAmbiental):
         self.tarjeta_paso.pack(fill="x")
         self.titulo_paso = ttk.Label(self.tarjeta_paso, style="CardTitle.TLabel", wraplength=560)
         self.titulo_paso.pack(anchor="w", pady=(0, 6))
-        self.explicacion_paso = ttk.Label(self.tarjeta_paso, style="CardMuted.TLabel", wraplength=560)
+        self.explicacion_paso = ttk.Label(
+            self.tarjeta_paso, style="CardMuted.TLabel", wraplength=560
+        )
         self.explicacion_paso.pack(anchor="w", pady=(0, 18))
         self.leyendas_paso = ttk.Frame(self.tarjeta_paso, style="Card.TFrame")
         self.formula_paso = FormulaExplicada(self.tarjeta_paso, zona_leyenda=self.leyendas_paso)
         self.formula_paso.pack(fill="x", pady=(0, 7))
-        self.sustitucion_paso = FormulaExplicada(self.tarjeta_paso, sustitucion=True, zona_leyenda=self.leyendas_paso)
+        self.sustitucion_paso = FormulaExplicada(
+            self.tarjeta_paso, sustitucion=True, zona_leyenda=self.leyendas_paso
+        )
         self.sustitucion_paso.pack(fill="x", pady=(0, 7))
         self.valor_paso = ttk.Label(self.tarjeta_paso, style="Kpi.TLabel", wraplength=560)
         self.valor_paso.pack(anchor="w")
-        self.tarjeta_paso.bind("<Configure>", lambda e: self.ajustar_ayuda(e, self.valor_paso), add="+")
+        self.tarjeta_paso.bind(
+            "<Configure>", lambda e: self.ajustar_ayuda(e, self.valor_paso), add="+"
+        )
         self.leyendas_paso.pack(fill="x", pady=(12, 0))
-        self.boton_detalle = ttk.Button(pagina, text="Detalle del cálculo", command=self.mostrar_detalle)
+        self.boton_detalle = ttk.Button(
+            pagina, text="Detalle del cálculo", command=self.mostrar_detalle
+        )
         self.boton_detalle.pack(anchor="w", pady=8)
         self.detalle = ttk.Frame(pagina, style="Panel.TFrame", padding=12)
         self.salto_detalle = False
@@ -565,15 +736,24 @@ class Panel(FondoAmbiental):
     def renderizar_detalle(self):
         for hijo in self.detalle.winfo_children():
             hijo.destroy()
-        ttk.Label(self.detalle, text="Cálculos adicionales", style="CardTitle.TLabel").pack(anchor="w")
+        ttk.Label(self.detalle, text="Cálculos adicionales", style="CardTitle.TLabel").pack(
+            anchor="w"
+        )
         for paso in self.resultado.detalles:
-            ttk.Label(self.detalle, text=paso.titulo, style="CardSection.TLabel").pack(anchor="w", pady=(12, 6))
+            ttk.Label(self.detalle, text=paso.titulo, style="CardSection.TLabel").pack(
+                anchor="w", pady=(12, 6)
+            )
             FormulaExplicada(self.detalle, paso.formula).pack(fill="x", pady=(0, 12))
-            FormulaExplicada(self.detalle, paso.sustitucion, sustitucion=True).pack(fill="x", pady=(0, 8))
-            ttk.Label(self.detalle, text=f"Resultado · {self.valor_mostrado(paso)}",
-                      style="Card.TLabel").pack(anchor="w", pady=(0, 12))
+            FormulaExplicada(self.detalle, paso.sustitucion, sustitucion=True).pack(
+                fill="x", pady=(0, 8)
+            )
+            ttk.Label(
+                self.detalle, text=f"Resultado · {self.valor_mostrado(paso)}", style="Card.TLabel"
+            ).pack(anchor="w", pady=(0, 12))
             if paso.explicacion:
-                ttk.Label(self.detalle, text=paso.explicacion, style="CardMuted.TLabel", wraplength=520).pack(anchor="w")
+                ttk.Label(
+                    self.detalle, text=paso.explicacion, style="CardMuted.TLabel", wraplength=520
+                ).pack(anchor="w")
         habilitar_desplazamiento(self.detalle, self.lienzos[3])
 
     def construir_resultados(self):
@@ -583,7 +763,9 @@ class Panel(FondoAmbiental):
         self.resumen = ttk.Frame(pagina)
         self.resumen.pack(fill="x")
         self.principal = ttk.Frame(self.resumen, style="Result.TFrame", padding=(16, 12))
-        self.titulo_principal = ttk.Label(self.principal, style="ResultTitle.TLabel", wraplength=540)
+        self.titulo_principal = ttk.Label(
+            self.principal, style="ResultTitle.TLabel", wraplength=540
+        )
         self.titulo_principal.pack(anchor="w")
         self.valor_principal = ttk.Label(self.principal, style="ResultValue.TLabel", wraplength=540)
         self.valor_principal.pack(anchor="w")
@@ -591,28 +773,60 @@ class Panel(FondoAmbiental):
         self.kpis.pack(fill="x")
         nota = ttk.Frame(self.resumen, style="Note.TFrame", padding=18)
         nota.pack(fill="x", pady=12)
-        ttk.Label(nota, text="Interpretación", style="NoteTitle.TLabel").pack(anchor="w", pady=(0, 4))
+        ttk.Label(nota, text="Interpretación", style="NoteTitle.TLabel").pack(
+            anchor="w", pady=(0, 4)
+        )
         self.interpretacion = ttk.Label(nota, style="Note.TLabel", wraplength=560)
         self.interpretacion.pack(fill="x")
         self.tarjeta_grafico = ttk.Frame(self.resumen, style="Rounded.TFrame", padding=14)
-        self.titulo_grafico = ttk.Label(self.tarjeta_grafico, style="CardTitle.TLabel", wraplength=560)
+        self.titulo_grafico = ttk.Label(
+            self.tarjeta_grafico, style="CardTitle.TLabel", wraplength=560
+        )
         self.titulo_grafico.pack(fill="x")
         self.grafico = GraficoBarras(self.tarjeta_grafico, self.movimiento)
         self.grafico.pack(fill="x")
         acciones = ttk.Frame(pagina, style="Panel.TFrame", padding=18)
         acciones.pack(fill="x", pady=(16, 4))
         ttk.Label(acciones, text="Informe completo", style="CardTitle.TLabel").pack(anchor="w")
-        ttk.Label(acciones, text="Del planteamiento a los resultados, con el desarrollo paso a paso.",
-                  style="CardMuted.TLabel", wraplength=490).pack(anchor="w", pady=(2, 10))
-        ttk.Button(acciones, text="Leer informe completo", style="CardPrimary.TButton", command=self.ver_informe_completo).pack(anchor="w")
+        ttk.Label(
+            acciones,
+            text="Del planteamiento a los resultados, con el desarrollo paso a paso.",
+            style="CardMuted.TLabel",
+            wraplength=490,
+        ).pack(anchor="w", pady=(2, 10))
+        ttk.Button(
+            acciones,
+            text="Leer informe completo",
+            style="CardPrimary.TButton",
+            command=self.ver_informe_completo,
+        ).pack(anchor="w")
         fila = ttk.Frame(acciones, style="Card.TFrame")
         fila.pack(fill="x", pady=(12, 0))
-        for columna, (titulo, opciones) in enumerate((
-            ("Exportar", (("Exportar PDF", self.exportar_pdf), ("Exportar HTML", self.exportar))),
-            ("Biblioteca", (("Guardar cálculo", lambda: self.winfo_toplevel().guardar_calculo(self)),
-                            ("Guardar copia", lambda: self.winfo_toplevel().guardar_calculo(self, copia=True)))),
-            ("Más opciones", (("Volver al desarrollo", lambda: self.mostrar_etapa(3)), ("Copiar informe", self.copiar))),
-        )):
+        for columna, (titulo, opciones) in enumerate(
+            (
+                (
+                    "Exportar",
+                    (("Exportar PDF", self.exportar_pdf), ("Exportar HTML", self.exportar)),
+                ),
+                (
+                    "Biblioteca",
+                    (
+                        ("Guardar cálculo", lambda: self.winfo_toplevel().guardar_calculo(self)),
+                        (
+                            "Guardar copia",
+                            lambda: self.winfo_toplevel().guardar_calculo(self, copia=True),
+                        ),
+                    ),
+                ),
+                (
+                    "Más opciones",
+                    (
+                        ("Volver al desarrollo", lambda: self.mostrar_etapa(3)),
+                        ("Copiar informe", self.copiar),
+                    ),
+                ),
+            )
+        ):
             menu = MenuRedondeado(fila, titulo, opciones, style="ReportMenu.TButton")
             menu.grid(row=0, column=columna, sticky="ew", padx=(0, 8))
             fila.columnconfigure(columna, weight=1)
@@ -632,6 +846,7 @@ class Panel(FondoAmbiental):
         self.invalidar(1)
 
     def invalidar(self, desde):
+        """Descarta el resultado anterior y limita la navegación a las etapas aún válidas."""
         if self.actualizando:
             return
         self.borrador = True
@@ -655,21 +870,47 @@ class Panel(FondoAmbiental):
         valores = valores or {}
         marco = ttk.Frame(self.tabla, style="Card.TFrame")
         calidad = self.objetivo.get() == "Valor por calidad"
-        variables = {clave: tk.StringVar(value=str(valores.get(clave, defecto))) for clave, defecto in (
-            ("nombre", ""), ("cantidad", ""), ("unidad", ""), ("precio", ""),
-            ("directo", ""), ("escenario", self.escenario.get() if self.objetivo.get() == "Comparar alternativas" else "Inicial"),
-        )}
+        variables = {
+            clave: tk.StringVar(value=str(valores.get(clave, defecto)))
+            for clave, defecto in (
+                ("nombre", ""),
+                ("cantidad", ""),
+                ("unidad", ""),
+                ("precio", ""),
+                ("directo", ""),
+                (
+                    "escenario",
+                    self.escenario.get()
+                    if self.objetivo.get() == "Comparar alternativas"
+                    else "Inicial",
+                ),
+            )
+        }
         variables["es_laboral"] = tk.BooleanVar(value=valores.get("es_laboral", False))
         controles = {
             clave: ttk.Entry(marco, textvariable=variables[clave], width=ancho)
-            for clave, ancho in (("nombre", 8), ("cantidad", 5), ("unidad", 5), ("precio", 6), ("directo", 6))
+            for clave, ancho in (
+                ("nombre", 8),
+                ("cantidad", 5),
+                ("unidad", 5),
+                ("precio", 6),
+                ("directo", 6),
+            )
         }
-        controles["es_laboral"] = ttk.Checkbutton(marco, variable=variables["es_laboral"], text="Horas")
+        controles["es_laboral"] = ttk.Checkbutton(
+            marco, variable=variables["es_laboral"], text="Horas"
+        )
         controles["total"] = ttk.Label(marco, style="Card.TLabel", width=8)
-        controles["aviso"] = ttk.Label(marco, style="InputError.TLabel", wraplength=650, justify="left", width=1)
+        controles["aviso"] = ttk.Label(
+            marco, style="InputError.TLabel", wraplength=650, justify="left", width=1
+        )
         registro = (marco, variables, controles, calidad)
-        controles["quitar"] = ttk.Button(marco, text="Quitar", style="Compact.TButton",
-                                        command=lambda: self.quitar_fila(registro))
+        controles["quitar"] = ttk.Button(
+            marco,
+            text="Quitar",
+            style="Compact.TButton",
+            command=lambda: self.quitar_fila(registro),
+        )
         for variable in variables.values():
             variable.trace_add("write", lambda *_: self.fila_modificada(registro))
         self.filas.append(registro)
@@ -683,11 +924,15 @@ class Panel(FondoAmbiental):
             controles[clave].bind("<FocusOut>", self.revisar_fila, add="+")
             controles[clave].bind("<Map>", self.enfocar_al_mapear, add="+")
         for clave in ("nombre", "cantidad", "precio", "directo", "unidad", "es_laboral"):
-            controles[clave].bind("<FocusIn>", lambda _, c=clave: self.mostrar_ayuda_insumo(c), add="+")
+            controles[clave].bind(
+                "<FocusIn>", lambda _, c=clave: self.mostrar_ayuda_insumo(c), add="+"
+            )
         self.datos_modificados()
 
     def mostrar_ayuda_insumo(self, clave):
-        self.guia_columna.configure(text=ayuda_insumo(clave, calidad=self.objetivo.get() == "Valor por calidad"))
+        self.guia_columna.configure(
+            text=ayuda_insumo(clave, calidad=self.objetivo.get() == "Valor por calidad")
+        )
 
     def organizar_tabla(self):
         calidad = self.objetivo.get() == "Valor por calidad"
@@ -708,12 +953,16 @@ class Panel(FondoAmbiental):
             self.cabecera_tabla.columnconfigure(columna, weight=0, minsize=0)
         anchos = []
         for columna, (clave, etiqueta) in enumerate(columnas):
-            encabezado = ttk.Label(self.cabecera_tabla, text=etiqueta, style="Table.TLabel", padding=(4, 5))
+            encabezado = ttk.Label(
+                self.cabecera_tabla, text=etiqueta, style="Table.TLabel", padding=(4, 5)
+            )
             encabezado.grid(row=0, column=columna, sticky="ew")
             ancho_control = self.filas[0][2][clave].winfo_reqwidth() + 4 if self.filas else 0
             ancho = max(encabezado.winfo_reqwidth(), ancho_control)
             anchos.append(ancho)
-            self.cabecera_tabla.columnconfigure(columna, weight=int(clave == "nombre"), minsize=ancho)
+            self.cabecera_tabla.columnconfigure(
+                columna, weight=int(clave == "nombre"), minsize=ancho
+            )
         presentes = 0
         for marco, variables, controles, es_calidad in self.filas:
             marco.grid_remove()
@@ -732,7 +981,9 @@ class Panel(FondoAmbiental):
                 control = controles[clave]
                 marco.columnconfigure(columna, weight=int(clave == "nombre"), minsize=ancho)
                 control.grid(row=0, column=columna, sticky="ew", padx=(0, 4))
-            controles["aviso"].grid(row=1, column=0, columnspan=len(columnas), sticky="ew", pady=(2, 4))
+            controles["aviso"].grid(
+                row=1, column=0, columnspan=len(columnas), sticky="ew", pady=(2, 4)
+            )
 
     def fila_modificada(self, registro):
         self.actualizar_costo(registro)
@@ -777,7 +1028,10 @@ class Panel(FondoAmbiental):
         cerrar_opciones(self)
         self.enunciado_modificado()
         return not self.borrador or messagebox.askyesno(
-            "Reemplazar cálculo", "¿Descartar los datos del cálculo actual?", parent=padre or self.winfo_toplevel())
+            "Reemplazar cálculo",
+            "¿Descartar los datos del cálculo actual?",
+            parent=padre or self.winfo_toplevel(),
+        )
 
     @property
     def tiene_borradores(self):
@@ -827,14 +1081,21 @@ class Panel(FondoAmbiental):
 
     def estado_sesion(self):
         """Conserva las entradas tal como se escribieron, aunque todavía no sean válidas."""
-        return dict(titulo=self.titulo.get(), enunciado=self.enunciado.get("1.0", "end-1c"),
-                    datos=self.datos_del_modo(self.modo_actual), identificador=self.identificador,
-                    borrador=self.borrador or bool(self.enunciado.edit_modified()),
-                    borradores=self.borradores_modo.copy(), etapa=min(self.etapa, 1),
-                    escenario=self.escenario.get() if self.modulo.tabla_insumos else None)
+        return dict(
+            titulo=self.titulo.get(),
+            enunciado=self.enunciado.get("1.0", "end-1c"),
+            datos=self.datos_del_modo(self.modo_actual),
+            identificador=self.identificador,
+            borrador=self.borrador or bool(self.enunciado.edit_modified()),
+            borradores=self.borradores_modo.copy(),
+            etapa=min(self.etapa, 1),
+            escenario=self.escenario.get() if self.modulo.tabla_insumos else None,
+        )
 
     def restaurar_sesion(self, estado):
-        self.cargar_datos(estado["titulo"], estado["enunciado"], estado["datos"], estado["identificador"])
+        self.cargar_datos(
+            estado["titulo"], estado["enunciado"], estado["datos"], estado["identificador"]
+        )
         self.borrador = estado["borrador"]
         self.borradores_modo = estado["borradores"]
         if self.modo_actual == "Comparar alternativas":
@@ -855,7 +1116,8 @@ class Panel(FondoAmbiental):
             datos["insumos"] = [
                 {clave: variable.get() for clave, variable in variables.items()}
                 for _, variables, _, es_calidad in self.filas
-                if es_calidad == calidad and (modo != "Escenario individual" or variables["escenario"].get() == "Inicial")
+                if es_calidad == calidad
+                and (modo != "Escenario individual" or variables["escenario"].get() == "Inicial")
             ]
         return datos
 
@@ -868,14 +1130,21 @@ class Panel(FondoAmbiental):
         for formula in perfil.formulas:
             FormulaExplicada(self.metodo, formula).pack(fill="x", pady=(16, 12))
         for supuesto in perfil.supuestos:
-            ttk.Label(self.metodo, text=supuesto, style="Assumption.TLabel", wraplength=510).pack(anchor="w", pady=(6, 0))
+            ttk.Label(self.metodo, text=supuesto, style="Assumption.TLabel", wraplength=510).pack(
+                anchor="w", pady=(6, 0)
+            )
         habilitar_desplazamiento(self.metodo, self.lienzos[2])
         ttk.Label(self.revision, text="Datos utilizados", style="CardTitle.TLabel").pack(anchor="w")
         cantidad = len(self.analisis.datos)
-        ttk.Label(self.revision, text=f"{cantidad} {'entrada' if cantidad == 1 else 'entradas'} del cálculo, agrupadas por sección",
-                  style="CardMuted.TLabel").pack(anchor="w", pady=(3, 10))
+        ttk.Label(
+            self.revision,
+            text=f"{cantidad} {'entrada' if cantidad == 1 else 'entradas'} del cálculo, agrupadas por sección",
+            style="CardMuted.TLabel",
+        ).pack(anchor="w", pady=(3, 10))
         for nombre, filas in self.analisis.grupos:
-            ttk.Label(self.revision, text=nombre, style="CardSection.TLabel").pack(anchor="w", pady=(10, 4))
+            ttk.Label(self.revision, text=nombre, style="CardSection.TLabel").pack(
+                anchor="w", pady=(10, 4)
+            )
             for etiqueta, valor in filas:
                 fila = ttk.Frame(self.revision, style="DataBlock.TFrame", padding=(10, 6))
                 fila.pack(fill="x", pady=2)
@@ -885,11 +1154,13 @@ class Panel(FondoAmbiental):
                 v = ttk.Label(fila, text=valor, style="DataValue.TLabel", wraplength=235)
                 k.grid(row=0, column=0, sticky="nw", padx=(0, 6))
                 v.grid(row=0, column=1, sticky="nw")
+
                 def ajustar(evento, clave=k, dato=v):
-                    for control, fraccion in ((clave, .4), (dato, .6)):
+                    for control, fraccion in ((clave, 0.4), (dato, 0.6)):
                         ancho = max(60, int((evento.width - 32) * fraccion))
                         if int(control.cget("wraplength")) != ancho:
                             control.configure(wraplength=ancho)
+
                 fila.bind("<Configure>", ajustar)
         habilitar_desplazamiento(self.revision, self.lienzos[2])
 
@@ -911,8 +1182,14 @@ class Panel(FondoAmbiental):
         if etapa == 0:
             self.enfocar(self.entrada_titulo)
         elif etapa == 1:
-            entrada = next((c for c in self.entradas if not c.instate(("readonly",)) and
-                            not c.instate(("disabled",))), self.siguiente)
+            entrada = next(
+                (
+                    c
+                    for c in self.entradas
+                    if not c.instate(("readonly",)) and not c.instate(("disabled",))
+                ),
+                self.siguiente,
+            )
             self.enfocar(entrada)
             if self.actualizar_vista is None:
                 self.actualizar_vista = self.after_idle(self.previsualizar)
@@ -935,8 +1212,12 @@ class Panel(FondoAmbiental):
 
     def aplicar_foco(self, control):
         # Tk en Windows puede haber mapeado el control antes de considerarlo visible.
-        if (self.foco_pendiente is control and self.winfo_manager() == "place"
-                and control.winfo_exists() and control.winfo_ismapped()):
+        if (
+            self.foco_pendiente is control
+            and self.winfo_manager() == "place"
+            and control.winfo_exists()
+            and control.winfo_ismapped()
+        ):
             self.foco_pendiente = None
             control.focus_set()
 
@@ -964,19 +1245,33 @@ class Panel(FondoAmbiental):
         lienzo.after_idle(mostrar_inicio)
 
     def actualizar_navegacion(self):
-        textos = ("Continuar →", "Revisar método →", "Desarrollar →", "Siguiente paso →", "Volver al planteamiento")
+        textos = (
+            "Continuar →",
+            "Revisar método →",
+            "Desarrollar →",
+            "Siguiente paso →",
+            "Volver al planteamiento",
+        )
         texto = textos[self.etapa]
-        if self.etapa == 3 and self.resultado and self.paso_actual == len(self.pasos_principales()) - 1:
+        if (
+            self.etapa == 3
+            and self.resultado
+            and self.paso_actual == len(self.pasos_principales()) - 1
+        ):
             texto = "Presentar resultados →"
         paso_anterior = self.etapa == 3 and self.paso_actual > 0
         firma = (self.etapa, self.habilitada, paso_anterior, texto)
         if firma != self.firma_navegacion:
             for indice, boton in enumerate(self.botones_etapas):
-                boton.configure(state="normal" if indice <= self.habilitada else "disabled",
-                                 style="StepActive.TButton" if indice == self.etapa else "Step.TButton",
-                                 text=("✓ " if indice == self.etapa else "") + ETAPAS[indice])
-            self.anterior.configure(state="disabled" if self.etapa == 0 else "normal",
-                                     text="← Paso anterior" if paso_anterior else "← Anterior")
+                boton.configure(
+                    state="normal" if indice <= self.habilitada else "disabled",
+                    style="StepActive.TButton" if indice == self.etapa else "Step.TButton",
+                    text=("✓ " if indice == self.etapa else "") + ETAPAS[indice],
+                )
+            self.anterior.configure(
+                state="disabled" if self.etapa == 0 else "normal",
+                text="← Paso anterior" if paso_anterior else "← Anterior",
+            )
             self.siguiente.configure(text=texto)
             self.firma_navegacion = firma
         valido = self.preparado is not None and self.datos_calculados == self.recoger_datos()
@@ -985,6 +1280,7 @@ class Panel(FondoAmbiental):
             self.directo.state(["disabled" if deshabilitado else "!disabled"])
 
     def avanzar(self):
+        """Valida los datos y recorre los pasos del desarrollo antes de mostrar el resultado."""
         try:
             if self.etapa == 0:
                 # La notificación de Tk puede seguir en la cola al pulsar Continuar.
@@ -1035,7 +1331,9 @@ class Panel(FondoAmbiental):
             return
         self.boton_detalle.configure(state="normal" if self.resultado.detalles else "disabled")
         paso = self.pasos_principales()[self.paso_actual]
-        self.contador_paso.configure(text=f"PASO {self.paso_actual + 1:02} DE {len(self.pasos_principales()):02}")
+        self.contador_paso.configure(
+            text=f"PASO {self.paso_actual + 1:02} DE {len(self.pasos_principales()):02}"
+        )
         self.titulo_paso.configure(text=paso.titulo)
         if paso.explicacion:
             self.explicacion_paso.configure(text=paso.explicacion)
@@ -1084,7 +1382,9 @@ class Panel(FondoAmbiental):
         if self.resultado is None:
             return ""
         lineas = [self.titulo.get().strip() or "Problema de Dirección de Operaciones"]
-        secciones = secciones_informe(self.texto_enunciado(), self.analisis, self.resultado, self.decimales.get())
+        secciones = secciones_informe(
+            self.texto_enunciado(), self.analisis, self.resultado, self.decimales.get()
+        )
         for indice, (nombre, contenido) in enumerate(secciones, 1):
             lineas.extend(["", f"{indice}. {nombre}", *contenido])
         return "\n".join(lineas)
@@ -1103,12 +1403,18 @@ class Panel(FondoAmbiental):
     def exportar(self):
         if self.resultado is None or self.etapa != 4:
             return
-        ruta = filedialog.asksaveasfilename(parent=self, title="Exportar informe",
-                                             defaultextension=".html", filetypes=[("Informe HTML", "*.html")])
+        ruta = filedialog.asksaveasfilename(
+            parent=self,
+            title="Exportar informe",
+            defaultextension=".html",
+            filetypes=[("Informe HTML", "*.html")],
+        )
         if not ruta:
             return
         titulo = self.titulo.get().strip() or "Informe de cálculo"
-        html = informe_html(titulo, self.texto_enunciado(), self.analisis, self.resultado, self.decimales.get())
+        html = informe_html(
+            titulo, self.texto_enunciado(), self.analisis, self.resultado, self.decimales.get()
+        )
         try:
             guardar_informe_html(ruta, html)
         except OSError as error:
@@ -1121,16 +1427,27 @@ class Panel(FondoAmbiental):
     def exportar_pdf(self):
         if self.resultado is None or self.etapa != 4:
             return
-        ruta = filedialog.asksaveasfilename(parent=self, title="Exportar PDF",
-                                            defaultextension=".pdf", filetypes=[("PDF", "*.pdf")])
+        ruta = filedialog.asksaveasfilename(
+            parent=self, title="Exportar PDF", defaultextension=".pdf", filetypes=[("PDF", "*.pdf")]
+        )
         if not ruta:
             return
         try:
-            informe_pdf(ruta, self.titulo.get().strip() or "Informe de cálculo",
-                         self.texto_enunciado(), self.analisis, self.resultado, self.decimales.get())
+            informe_pdf(
+                ruta,
+                self.titulo.get().strip() or "Informe de cálculo",
+                self.texto_enunciado(),
+                self.analisis,
+                self.resultado,
+                self.decimales.get(),
+            )
         except PDFNoDisponible as error:
-            if messagebox.askyesno("Exportar como HTML", f"{error}\n\n¿Guardar el informe HTML? "
-                                   "Puedes abrirlo y elegir Imprimir → Guardar como PDF.", parent=self):
+            if messagebox.askyesno(
+                "Exportar como HTML",
+                f"{error}\n\n¿Guardar el informe HTML? "
+                "Puedes abrirlo y elegir Imprimir → Guardar como PDF.",
+                parent=self,
+            ):
                 self.exportar()
         except (OSError, ValueError, RuntimeError) as error:
             self.estado.set(f"No se pudo exportar el PDF. {error}")

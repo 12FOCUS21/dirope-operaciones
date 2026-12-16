@@ -1,4 +1,5 @@
-﻿"""Minibase local de ejercicios y resoluciones, sin dependencias externas."""
+"""Minibase local de ejercicios y resoluciones, sin dependencias externas."""
+
 import json
 import os
 import sys
@@ -9,6 +10,7 @@ from uuid import UUID, uuid4
 
 
 def carpeta_local():
+    """Devuelve la carpeta de datos del usuario, independiente de la instalación."""
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
     elif sys.platform == "darwin":
@@ -19,6 +21,8 @@ def carpeta_local():
 
 
 class Historial:
+    """Guarda cada ejercicio en un JSON identificado por un UUID."""
+
     def __init__(self, carpeta):
         self.carpeta = Path(carpeta)
 
@@ -27,9 +31,15 @@ class Historial:
 
     def guardar(self, modulo, nombre, enunciado, datos, identificador=None, *, resolucion=None):
         identificador = identificador or str(uuid4())
-        registro = dict(version=1, id=identificador, modulo=modulo, nombre=nombre,
-                        enunciado=enunciado, datos=datos,
-                        modificado=datetime.now().astimezone().isoformat(timespec="microseconds"))
+        registro = dict(
+            version=1,
+            id=identificador,
+            modulo=modulo,
+            nombre=nombre,
+            enunciado=enunciado,
+            datos=datos,
+            modificado=datetime.now().astimezone().isoformat(timespec="microseconds"),
+        )
         if resolucion is not None:
             registro["resolucion"] = resolucion
         # Validar antes de crear archivos y rechazar también NaN/Infinity anidados.
@@ -46,8 +56,9 @@ class Historial:
         destino = self.ruta(identificador)
         temporal = None
         try:
-            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.carpeta,
-                                    suffix=".tmp", delete=False) as archivo:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.carpeta, suffix=".tmp", delete=False
+            ) as archivo:
                 temporal = Path(archivo.name)
                 json.dump(registro, archivo, ensure_ascii=False, allow_nan=False, indent=2)
                 archivo.flush()
@@ -66,19 +77,26 @@ class Historial:
 
     @staticmethod
     def validar(registro, identificador):
-        if (not isinstance(registro, dict) or registro.get("version") != 1
-                or registro.get("id") != identificador
-                or any(not isinstance(registro.get(k), str)
-                       for k in ("modulo", "nombre", "enunciado", "modificado"))
-                or not isinstance(registro.get("datos"), dict)):
+        if (
+            not isinstance(registro, dict)
+            or registro.get("version") != 1
+            or registro.get("id") != identificador
+            or any(
+                not isinstance(registro.get(k), str)
+                for k in ("modulo", "nombre", "enunciado", "modificado")
+            )
+            or not isinstance(registro.get("datos"), dict)
+        ):
             raise ValueError("Formato de cálculo guardado inválido.")
         fecha = datetime.fromisoformat(registro["modificado"])
         if fecha.tzinfo is None:
             raise ValueError("La fecha del cálculo guardado no incluye zona horaria.")
         resolucion = registro.get("resolucion")
-        if resolucion is not None and (not isinstance(resolucion, dict)
-                or not isinstance(resolucion.get("resultado"), dict)
-                or not isinstance(resolucion.get("informe"), str)):
+        if resolucion is not None and (
+            not isinstance(resolucion, dict)
+            or not isinstance(resolucion.get("resultado"), dict)
+            or not isinstance(resolucion.get("informe"), str)
+        ):
             raise ValueError("La resolución guardada no tiene un formato válido.")
         json.dumps(registro, allow_nan=False)
 
@@ -87,9 +105,16 @@ class Historial:
         for ruta in self.carpeta.glob("*.json"):
             try:
                 registro = self.abrir(ruta.stem)
-                texto = " ".join((registro["nombre"], registro["enunciado"],
-                                  json.dumps(registro["datos"], ensure_ascii=False))).casefold()
-                if (not modulo or registro["modulo"] == modulo) and busqueda.strip().casefold() in texto:
+                texto = " ".join(
+                    (
+                        registro["nombre"],
+                        registro["enunciado"],
+                        json.dumps(registro["datos"], ensure_ascii=False),
+                    )
+                ).casefold()
+                if (
+                    not modulo or registro["modulo"] == modulo
+                ) and busqueda.strip().casefold() in texto:
                     registros.append(registro)
             except (OSError, ValueError, RecursionError):
                 errores += 1

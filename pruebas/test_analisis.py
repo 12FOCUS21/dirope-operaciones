@@ -17,7 +17,9 @@ class Analisis(unittest.TestCase):
         for enunciado, objetivo in (("", "Comparar"), ("Problema nuevo", " ")):
             with self.assertRaises(ValueError):
                 validar_planteamiento(enunciado, objetivo)
-        validar_planteamiento("Un taller compara sus procesos.", "Determinar el cambio de productividad.")
+        validar_planteamiento(
+            "Un taller compara sus procesos.", "Determinar el cambio de productividad."
+        )
 
     def test_todos_los_ejemplos_se_analizan(self):
         for modulo in MODULOS:
@@ -43,8 +45,13 @@ class Analisis(unittest.TestCase):
         self.assertEqual([p.resultado for p in resultado.pasos], [8, 10, 2, 25])
 
     def test_problema_nuevo_multifactor(self):
-        datos = dict(produccion=420, insumos=[dict(nombre="Soldadura", cantidad=24, precio=15, es_laboral=True),
-                                           dict(nombre="Acero", cantidad=70, precio=6, es_laboral=False)])
+        datos = dict(
+            produccion=420,
+            insumos=[
+                dict(nombre="Soldadura", cantidad=24, precio=15, es_laboral=True),
+                dict(nombre="Acero", cantidad=70, precio=6, es_laboral=False),
+            ],
+        )
         analizar_datos("multifactor", datos)
         resultado = MULTIFACTOR.calcular(datos)
         self.assertAlmostEqual(resultado.pasos[-1].resultado, 420 / 780)
@@ -59,19 +66,33 @@ class Analisis(unittest.TestCase):
         self.assertEqual(resultado.pasos[-1].resultado, 2)
 
     def test_campos_incompletos_no_se_identifican_como_validos(self):
-        for clave, datos in (("un_factor", {}), ("capacidad", {}), ("multifactor", {"produccion": 10})):
+        for clave, datos in (
+            ("un_factor", {}),
+            ("capacidad", {}),
+            ("multifactor", {"produccion": 10}),
+        ):
             with self.subTest(clave=clave), self.assertRaises(ValueError):
                 analizar_datos(clave, datos)
 
     def test_unidad_vacia_y_denominadores_nulos(self):
         base = dict(antes=10, despues=20, insumo_antes=2, insumo_despues=2, unidad="u/h")
-        for cambio in (dict(unidad=" "), dict(insumo_antes=0), dict(antes=0), dict(insumo_despues=-1)):
+        for cambio in (
+            dict(unidad=" "),
+            dict(insumo_antes=0),
+            dict(antes=0),
+            dict(insumo_despues=-1),
+        ):
             with self.assertRaises(ValueError):
                 analizar_datos("un_factor", dict(base, **cambio))
 
     def test_invalida_filas_laborales_sin_horas(self):
-        datos = dict(produccion=100, insumos=[dict(nombre="Horas", cantidad=0, precio=10, es_laboral=True),
-                                            dict(nombre="Otros", cantidad=1, precio=100, es_laboral=False)])
+        datos = dict(
+            produccion=100,
+            insumos=[
+                dict(nombre="Horas", cantidad=0, precio=10, es_laboral=True),
+                dict(nombre="Otros", cantidad=1, precio=100, es_laboral=False),
+            ],
+        )
         with self.assertRaises(ValueError):
             analizar_datos("multifactor", datos)
         datos["insumos"][0]["es_laboral"] = "no"

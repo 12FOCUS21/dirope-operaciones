@@ -23,7 +23,9 @@ from preparar_web import empaquetar_nucleo, preparar_portada
 
 
 def calcular(modulo, datos, titulo="Caso", enunciado="Enunciado"):
-    return json.loads(resolver(json.dumps(dict(modulo=modulo, datos=datos, titulo=titulo, enunciado=enunciado))))
+    return json.loads(
+        resolver(json.dumps(dict(modulo=modulo, datos=datos, titulo=titulo, enunciado=enunciado)))
+    )
 
 
 class EdicionWeb(unittest.TestCase):
@@ -52,9 +54,14 @@ class EdicionWeb(unittest.TestCase):
                         respuesta = calcular(modulo.clave, datos)
                         resultado = modulo.calcular(datos)
                         analisis = analizar_datos(modulo.clave, datos, resultado=resultado)
-                        self.assertEqual(respuesta["html"], informe_html("Caso", "Enunciado", analisis, resultado, 6))
+                        self.assertEqual(
+                            respuesta["html"],
+                            informe_html("Caso", "Enunciado", analisis, resultado, 6),
+                        )
                         if resultado.principal:
-                            self.assertEqual(respuesta["principal"]["valor"], valor_paso(resultado.principal, 6))
+                            self.assertEqual(
+                                respuesta["principal"]["valor"], valor_paso(resultado.principal, 6)
+                            )
 
     def test_no_conformes_ayuda_validacion_y_equivalencia(self):
         modo = json.loads(catalogo())["modulos"][0]["modos"][-1]
@@ -65,18 +72,33 @@ class EdicionWeb(unittest.TestCase):
         for respuesta in (cantidad, porcentaje):
             self.assertIn("120.000000 cierres", respuesta["html"])
         for dato in ("", "126", "1e-99999999999999999999"):
-            self.assertIn("defecto_antes", calcular("un_factor", datos | dict(defecto_antes=dato))["errores"])
-        self.assertIn("defecto_antes", calcular("un_factor", datos | dict(medida_calidad="%", defecto_antes="101"))["errores"])
+            self.assertIn(
+                "defecto_antes", calcular("un_factor", datos | dict(defecto_antes=dato))["errores"]
+            )
+        self.assertIn(
+            "defecto_antes",
+            calcular("un_factor", datos | dict(medida_calidad="%", defecto_antes="101"))["errores"],
+        )
 
     def test_errores_de_fila_y_reglas_globales(self):
-        caso = dict(modo="Escenario individual", moneda="USD", unidad_salida="cajas", produccion="100")
-        self.assertIn("Añade al menos una fila", calcular("multifactor", caso)["errores"]["insumos"])
+        caso = dict(
+            modo="Escenario individual", moneda="USD", unidad_salida="cajas", produccion="100"
+        )
+        self.assertIn(
+            "Añade al menos una fila", calcular("multifactor", caso)["errores"]["insumos"]
+        )
         datos = caso | dict(insumos=[dict(nombre="Trabajo", cantidad="2", precio="3", directo="4")])
         self.assertIn("insumos.0.precio", calcular("multifactor", datos)["errores"])
 
     def test_informe_escapa_texto_editable(self):
-        datos = dict(modo="Productividad individual", antes="5", insumo_antes="4",
-                     recurso="Trabajo", unidad_salida="<script>", unidad_recurso="h")
+        datos = dict(
+            modo="Productividad individual",
+            antes="5",
+            insumo_antes="4",
+            recurso="Trabajo",
+            unidad_salida="<script>",
+            unidad_recurso="h",
+        )
         html = calcular("un_factor", datos, "<script>", "<iframe>")["html"]
         self.assertNotIn("<script>", html)
         self.assertNotIn("<iframe>", html)
@@ -88,7 +110,10 @@ class EdicionWeb(unittest.TestCase):
         self.assertEqual(datos["complementarios"], casos_complementarios())
         for caso in datos["practica"] + datos["complementarios"]:
             with self.subTest(caso=caso["codigo"]):
-                self.assertIn("html", calcular(caso["modulo"], caso["datos"], caso["nombre"], caso["enunciado"]))
+                self.assertIn(
+                    "html",
+                    calcular(caso["modulo"], caso["datos"], caso["nombre"], caso["enunciado"]),
+                )
 
     def test_zip_carga_sin_interfaz_de_escritorio(self):
         with TemporaryDirectory() as carpeta:
@@ -96,8 +121,20 @@ class EdicionWeb(unittest.TestCase):
             empaquetar_nucleo(archivo)
             with ZipFile(archivo) as zip_web:
                 self.assertIsNone(zip_web.testzip())
-                self.assertFalse(any("interfaz/" in n or "historial.py" in n for n in zip_web.namelist()))
-            subprocess.run([sys.executable, "-I", "-S", "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
-                            "from dirope.web import catalogo; assert catalogo(); "
-                            "assert 'tkinter' not in sys.modules and 'reportlab' not in sys.modules", str(archivo)],
-                           check=True, timeout=20)
+                self.assertFalse(
+                    any("interfaz/" in n or "historial.py" in n for n in zip_web.namelist())
+                )
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-S",
+                    "-c",
+                    "import sys; sys.path.insert(0, sys.argv[1]); "
+                    "from dirope.web import catalogo; assert catalogo(); "
+                    "assert 'tkinter' not in sys.modules and 'reportlab' not in sys.modules",
+                    str(archivo),
+                ],
+                check=True,
+                timeout=20,
+            )

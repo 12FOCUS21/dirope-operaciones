@@ -12,17 +12,46 @@ from zipfile import ZIP_DEFLATED, ZipFile
 RAIZ = Path(__file__).resolve().parents[1]
 WEB = RAIZ / "web"
 MODULOS = (
-    "__init__.py", "analisis.py", "banco.py", "entradas.py", "formato.py", "informe.py",
-    "leyendas.py", "modelos.py", "notacion.py", "nucleo.py", "practica_inicial.py", "web.py", "modulos/__init__.py",
-    "modulos/base.py", "modulos/campos.py", "modulos/productividad.py", "modulos/variantes.py",
+    "__init__.py",
+    "analisis.py",
+    "banco.py",
+    "entradas.py",
+    "formato.py",
+    "informe.py",
+    "leyendas.py",
+    "modelos.py",
+    "notacion.py",
+    "nucleo.py",
+    "practica_inicial.py",
+    "web.py",
+    "modulos/__init__.py",
+    "modulos/base.py",
+    "modulos/campos.py",
+    "modulos/productividad.py",
+    "modulos/variantes.py",
 )
 PUBLICOS = ("index.html", "estilos.css", "app.js", "motor.js")
-RUNTIME = ("pyodide.js", "pyodide.js.map", "pyodide.asm.js", "pyodide.asm.wasm",
-           "pyodide-lock.json", "python_stdlib.zip")
+RUNTIME = (
+    "pyodide.js",
+    "pyodide.js.map",
+    "pyodide.asm.js",
+    "pyodide.asm.wasm",
+    "pyodide-lock.json",
+    "python_stdlib.zip",
+)
 LICENCIAS = {
-    "Pyodide": ("pyodide/pyodide/0.29.3/LICENSE", "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"),
-    "CPython": ("python/cpython/v3.13.2/LICENSE", "78b12c3a81360b357002334f0e70ea0e92eebf7a9b358805c03c48484945f3bb"),
-    "Emscripten": ("emscripten-core/emscripten/4.0.9/LICENSE", "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"),
+    "Pyodide": (
+        "pyodide/pyodide/0.29.3/LICENSE",
+        "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    ),
+    "CPython": (
+        "python/cpython/v3.13.2/LICENSE",
+        "78b12c3a81360b357002334f0e70ea0e92eebf7a9b358805c03c48484945f3bb",
+    ),
+    "Emscripten": (
+        "emscripten-core/emscripten/4.0.9/LICENSE",
+        "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+    ),
 }
 
 
@@ -38,7 +67,10 @@ def preparar_portada(destino, revision):
     plantilla = (WEB / "index.html").read_text(encoding="utf-8")
     # Un enunciado no puede cerrar el bloque JSON e introducir etiquetas HTML.
     datos = catalogo().replace("<", r"\u003c")
-    destino.write_text(plantilla.replace("__REVISION_WEB__", revision).replace("__CATALOGO_WEB__", datos), encoding="utf-8")
+    destino.write_text(
+        plantilla.replace("__REVISION_WEB__", revision).replace("__CATALOGO_WEB__", datos),
+        encoding="utf-8",
+    )
 
 
 def empaquetar_nucleo(archivo):
@@ -61,7 +93,9 @@ def copiar_licencias(motor):
 
 def preparar(salida):
     runtime = WEB / "node_modules" / "pyodide"
-    esperada = json.loads((WEB / "package.json").read_text(encoding="utf-8"))["devDependencies"]["pyodide"]
+    esperada = json.loads((WEB / "package.json").read_text(encoding="utf-8"))["devDependencies"][
+        "pyodide"
+    ]
     instalada = json.loads((runtime / "package.json").read_text(encoding="utf-8"))["version"]
     if instalada != esperada:
         raise ValueError(f"Pyodide {instalada} no coincide con {esperada}. Ejecuta npm ci en web/.")
@@ -77,8 +111,12 @@ def preparar(salida):
         shutil.copyfile(runtime / nombre, motor / nombre)
     copiar_licencias(motor)
     empaquetar_nucleo(salida / "dirope.zip")
-    revision = sha256(b"".join((salida / nombre).read_bytes()
-                              for nombre in ("app.js", "motor.js", "estilos.css", "dirope.zip"))).hexdigest()[:12]
+    revision = sha256(
+        b"".join(
+            (salida / nombre).read_bytes()
+            for nombre in ("app.js", "motor.js", "estilos.css", "dirope.zip")
+        )
+    ).hexdigest()[:12]
     preparar_portada(salida / "index.html", revision)
     (salida / ".nojekyll").touch()
     return salida

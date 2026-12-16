@@ -8,6 +8,7 @@ SIMBOLOS_MONEDA = frozenset(("$", "€", "£", "¥"))
 
 def unidad_cociente(numerador, denominador):
     """Distingue el denominador completo de una unidad compuesta."""
+
     def termino(unidad):
         return f"({unidad})" if "/" in unidad else unidad
 
@@ -37,7 +38,7 @@ def numero_formula(valor, decimales=8):
     if not valor:
         return "0"
     exacto = Decimal(str(valor))  # str(float) conserva los dígitos del valor subyacente.
-    if abs(valor) >= 1e12 or abs(valor) < 10 ** -decimales:
+    if abs(valor) >= 1e12 or abs(valor) < 10**-decimales:
         mantisa, exponente = format(exacto, "e").split("e")
         if "." in mantisa:
             mantisa = mantisa.rstrip("0").rstrip(".")
@@ -51,7 +52,10 @@ def numero_formula(valor, decimales=8):
 
 def cifra_paso(paso, decimales):
     # «personas» también puede ser una unidad elegida por el usuario: no basta para redondear.
-    return numero(paso.resultado, 0 if paso.unidad == "personas" and isinstance(paso.resultado, int) else decimales)
+    return numero(
+        paso.resultado,
+        0 if paso.unidad == "personas" and isinstance(paso.resultado, int) else decimales,
+    )
 
 
 def valor_unidad(valor, unidad, decimales):

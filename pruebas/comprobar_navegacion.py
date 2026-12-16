@@ -49,8 +49,14 @@ def comprobar(total=180):
                 app.update()
                 lista = app.opciones_abiertas
                 assert lista and lista.grab_current() == lista
-                assert all(b.cget("style") in ("Popup.TButton", "PopupSelected.TButton") for b in lista.botones)
-                assert all(b.winfo_height() <= 46 and b.winfo_width() >= b.winfo_reqwidth() for b in lista.botones)
+                assert all(
+                    b.cget("style") in ("Popup.TButton", "PopupSelected.TButton")
+                    for b in lista.botones
+                )
+                assert all(
+                    b.winfo_height() <= 46 and b.winfo_width() >= b.winfo_reqwidth()
+                    for b in lista.botones
+                )
                 return lista
 
             popup = abrir(app.selector_tema)
@@ -72,18 +78,25 @@ def comprobar(total=180):
             def destino(**kwargs):
                 ext = kwargs["defaultextension"]
                 cuenta[f"archivo{ext}"] += 1
-                return str(carpeta / f"informe{ext}") if azar.random() < .7 else ""
+                return str(carpeta / f"informe{ext}") if azar.random() < 0.7 else ""
 
-            with patch("tkinter.messagebox.askyesno", side_effect=lambda *a, **kw: azar.random() < .6), \
-                 patch("tkinter.filedialog.asksaveasfilename", side_effect=destino):
+            with (
+                patch(
+                    "tkinter.messagebox.askyesno", side_effect=lambda *a, **kw: azar.random() < 0.6
+                ),
+                patch("tkinter.filedialog.asksaveasfilename", side_effect=destino),
+            ):
                 caso = banco[0]
                 panel = app.paneles[0]
                 panel.cargar_datos(caso["nombre"], caso["enunciado"], caso["datos"])
                 app.botones_nav[panel.modulo.clave].invoke()
                 assert panel.ver_resultado()
                 app.update()
-                exportar = next(c for c in controles(panel) if isinstance(c, MenuRedondeado) and
-                                c.cget("text").startswith("Exportar"))
+                exportar = next(
+                    c
+                    for c in controles(panel)
+                    if isinstance(c, MenuRedondeado) and c.cget("text").startswith("Exportar")
+                )
                 for indice, extension in enumerate((".pdf", ".html")):
                     archivo = carpeta / f"verificado{extension}"
                     with patch("tkinter.filedialog.asksaveasfilename", return_value=str(archivo)):
@@ -112,16 +125,22 @@ def comprobar(total=180):
                         panel.directo.invoke()
                         cuenta["resultado"] += 1
                     else:
-                        candidatos = [c for c in controles(panel) if isinstance(c, ttk.Button) and c.winfo_viewable()]
+                        candidatos = [
+                            c
+                            for c in controles(panel)
+                            if isinstance(c, ttk.Button) and c.winfo_viewable()
+                        ]
                         if op == 5:
-                            candidatos = [c for c in candidatos if isinstance(c, MenuRedondeado)] or candidatos
+                            candidatos = [
+                                c for c in candidatos if isinstance(c, MenuRedondeado)
+                            ] or candidatos
                         if op == 6 and panel.etapa == 0:
                             candidatos.append(panel.selector_modo)
                         if candidatos:
                             control = azar.choice(candidatos)
                             if isinstance(control, (MenuRedondeado, SelectorRedondeado)):
                                 popup = abrir(control)
-                                if azar.random() < .3:
+                                if azar.random() < 0.3:
                                     popup.cancelar()
                                 else:
                                     azar.choice(popup.botones).invoke()

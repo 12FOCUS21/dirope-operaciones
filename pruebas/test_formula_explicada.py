@@ -46,8 +46,8 @@ class RecuadrosFormula(unittest.TestCase):
                 self.assertEqual(int(posicion["column"]), 1 if lateral else 0)
                 if lateral:
                     proporcion = self.formula.izquierda.winfo_width() / self.formula.winfo_width()
-                    self.assertGreater(proporcion, .30)
-                    self.assertLess(proporcion, .48)
+                    self.assertGreater(proporcion, 0.30)
+                    self.assertLess(proporcion, 0.48)
                 self.assertLessEqual(self.formula.leyenda.winfo_width(), self.formula.winfo_width())
 
     def test_actualizar_sin_reconstruir_y_vaciar_leyendas(self):
@@ -73,11 +73,15 @@ class RecuadrosFormula(unittest.TestCase):
                 self.raiz.tk.call("tk", "scaling", escala * 1.25)
                 self.formula.presentar("Meta = Q × (1 + g / 100)")
                 self.ajustar(1250)
-                self.assertEqual(self.formula.formula.cget("background"), PALETAS[tema]["superficie"])
+                self.assertEqual(
+                    self.formula.formula.cget("background"), PALETAS[tema]["superficie"]
+                )
                 for clave, detalle in self.formula.etiquetas:
                     self.assertGreater(int(clave.cget("wraplength")), 0)
                     self.assertGreater(int(detalle.cget("wraplength")), 0)
-                    self.assertLessEqual(detalle.winfo_x() + detalle.winfo_width(), detalle.master.winfo_width())
+                    self.assertLessEqual(
+                        detalle.winfo_x() + detalle.winfo_width(), detalle.master.winfo_width()
+                    )
                 self.ajustar(600)
                 self.assertFalse(self.formula.distribucion[0])
 

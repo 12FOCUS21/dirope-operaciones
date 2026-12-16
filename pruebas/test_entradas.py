@@ -41,12 +41,19 @@ class Entradas(unittest.TestCase):
                         self.assertIn(clave, errores_entrada(caso["modulo"], datos))
                 datos = deepcopy(caso["datos"])
                 datos[clave] = ""
-                self.assertEqual(clave in errores_entrada(caso["modulo"], datos),
-                                 not regla_campo(clave, datos)[0])
+                self.assertEqual(
+                    clave in errores_entrada(caso["modulo"], datos),
+                    not regla_campo(clave, datos)[0],
+                )
 
     def test_formato_numerico_aceptado_y_rechazado(self):
-        for entrada, esperado in (("1 500.25", 1500.25), ("1\u00a0500.25", 1500.25),
-                                  (".5", .5), ("+2.5", 2.5), ("1e3", 1000)):
+        for entrada, esperado in (
+            ("1 500.25", 1500.25),
+            ("1\u00a0500.25", 1500.25),
+            (".5", 0.5),
+            ("+2.5", 2.5),
+            ("1e3", 1000),
+        ):
             self.assertEqual(validar_numero(entrada, "Prueba"), esperado)
         for entrada in ("1_000", "١٢", "2,5", "1 00", "1.2.3", "—2"):
             with self.assertRaises(ValueError):
@@ -54,17 +61,37 @@ class Entradas(unittest.TestCase):
 
     def test_exponentes_fuera_de_rango_no_escapan_de_la_validacion(self):
         caso = next(c for c in self.casos if c["datos"]["modo"] == "Comparar conformidad")
-        for entrada in ("0e9999999999999999999999", "1e-9999999999999999999999", "1e-400", "-1e-400"):
+        for entrada in (
+            "0e9999999999999999999999",
+            "1e-9999999999999999999999",
+            "1e-400",
+            "-1e-400",
+        ):
             with self.subTest(entrada=entrada):
                 errores = errores_entrada("un_factor", dict(caso["datos"], defecto_antes=entrada))
                 self.assertIn("defecto_antes", errores)
-        errores = errores_entrada("un_factor", dict(caso["datos"], medida_calidad="Cantidad",
-                                                    antes="125", defecto_antes="125.000000000000000001"))
+        errores = errores_entrada(
+            "un_factor",
+            dict(
+                caso["datos"],
+                medida_calidad="Cantidad",
+                antes="125",
+                defecto_antes="125.000000000000000001",
+            ),
+        )
         self.assertIn("defecto_antes", errores)
 
     def test_dominios_relaciones_y_campos_opcionales(self):
-        datos = dict(modo="Meta directa", unidad_salida="cajas", periodo="mes", actual="", meta="100",
-                     productividad="10", horas="8", plantilla="")
+        datos = dict(
+            modo="Meta directa",
+            unidad_salida="cajas",
+            periodo="mes",
+            actual="",
+            meta="100",
+            productividad="10",
+            horas="8",
+            plantilla="",
+        )
         self.assertEqual(errores_entrada("capacidad", datos), {})
         for valor in ("1.5", "1.00000000000000000001", "-1"):
             self.assertIn("plantilla", errores_entrada("capacidad", dict(datos, plantilla=valor)))
@@ -72,7 +99,9 @@ class Entradas(unittest.TestCase):
             self.assertIn(clave, errores_entrada("capacidad", dict(datos, **{clave: "0"})))
         datos.update(modo="Crecimiento porcentual", actual="100", crecimiento="-100")
         self.assertNotIn("crecimiento", errores_entrada("capacidad", datos))
-        self.assertIn("crecimiento", errores_entrada("capacidad", dict(datos, crecimiento="-100.0001")))
+        self.assertIn(
+            "crecimiento", errores_entrada("capacidad", dict(datos, crecimiento="-100.0001"))
+        )
         caso = next(c for c in self.casos if c["datos"]["modo"] == "Comparar conformidad")
         datos = dict(caso["datos"], medida_calidad="Cantidad", antes="10", defecto_antes="11")
         self.assertIn("defecto_antes", errores_entrada("un_factor", datos))
@@ -81,11 +110,30 @@ class Entradas(unittest.TestCase):
         self.assertIn("modo", errores_entrada("un_factor", {"modo": "Inexistente"}))
 
     def test_filas_invalidas_y_costos_excluyentes(self):
-        datos = dict(modo="Escenario individual", unidad_salida="cajas", moneda="$", produccion="100",
-                     insumos=[dict(nombre="Trabajo", cantidad="8", precio="2", directo="", unidad="h-persona", es_laboral=True)])
+        datos = dict(
+            modo="Escenario individual",
+            unidad_salida="cajas",
+            moneda="$",
+            produccion="100",
+            insumos=[
+                dict(
+                    nombre="Trabajo",
+                    cantidad="8",
+                    precio="2",
+                    directo="",
+                    unidad="h-persona",
+                    es_laboral=True,
+                )
+            ],
+        )
         self.assertEqual(errores_entrada("multifactor", datos), {})
-        for clave, valor in (("nombre", ""), ("cantidad", "NaN"), ("precio", "-1"),
-                             ("directo", "4"), ("unidad", "kg")):
+        for clave, valor in (
+            ("nombre", ""),
+            ("cantidad", "NaN"),
+            ("precio", "-1"),
+            ("directo", "4"),
+            ("unidad", "kg"),
+        ):
             copia = deepcopy(datos)
             copia["insumos"][0][clave] = valor
             esperado = "precio" if clave == "directo" else clave
@@ -108,13 +156,22 @@ class Entradas(unittest.TestCase):
         errores = errores_entrada("multifactor", datos)
         self.assertIn(f"insumos.{len(datos['insumos']) - 1}.escenario", errores)
         self.assertIn("Alternativa 2", errores["insumos"])
-        for columna in ("nombre", "cantidad", "precio", "directo", "unidad", "es_laboral", "escenario"):
+        for columna in (
+            "nombre",
+            "cantidad",
+            "precio",
+            "directo",
+            "unidad",
+            "es_laboral",
+            "escenario",
+        ):
             self.assertTrue(ayuda_insumo(columna))
 
 
 class EntradasInterfaz(unittest.TestCase):
     def setUp(self):
         from dirope.interfaz.ventana import Aplicacion
+
         self.temporal = TemporaryDirectory()
         self.addCleanup(self.temporal.cleanup)
         try:
@@ -131,8 +188,11 @@ class EntradasInterfaz(unittest.TestCase):
             with self.subTest(modo=caso["datos"]["modo"]):
                 panel = next(p for p in self.app.paneles if p.modulo.clave == caso["modulo"])
                 panel.cargar_datos(caso["nombre"], caso["enunciado"], caso["datos"])
-                clave = next(k for k in MODOS[caso["modulo"]][caso["datos"]["modo"]]
-                             if k not in TEXTOS and k != "medida_calidad")
+                clave = next(
+                    k
+                    for k in MODOS[caso["modulo"]][caso["datos"]["modo"]]
+                    if k not in TEXTOS and k != "medida_calidad"
+                )
                 original = panel.variables[clave].get()
                 panel.variables[clave].set("2,5")
                 self.assertFalse(panel.ver_resultado())
@@ -150,6 +210,7 @@ class EntradasInterfaz(unittest.TestCase):
 
     def test_practica_fijada_abre_original_editable_sin_sembrar_biblioteca(self):
         from dirope.practica_inicial import casos_complementarios, casos_practica
+
         oficiales, extras = self.app.botones_practica, self.app.botones_complementarios
         self.assertIsNot(oficiales[0].master, extras[0].master)
         for botones, casos in ((oficiales, casos_practica()), (extras, casos_complementarios())):
@@ -183,6 +244,7 @@ class EntradasInterfaz(unittest.TestCase):
 
     def test_desarrollo_y_detalle_visibles_sin_usar_rueda(self):
         from dirope.practica_inicial import casos_practica
+
         caso = next(c for c in casos_practica() if c["codigo"] == "T4")
         self.app.deiconify()
         self.app.geometry("960x600")
@@ -193,7 +255,11 @@ class EntradasInterfaz(unittest.TestCase):
             self.app.update()
         lienzo = panel.lienzos[3]
         self.assertEqual(lienzo.yview()[0], 0)
-        for control in (panel.titulo_paso, panel.formula_paso.formula, panel.sustitucion_paso.formula):
+        for control in (
+            panel.titulo_paso,
+            panel.formula_paso.formula,
+            panel.sustitucion_paso.formula,
+        ):
             self.assertTrue(control.winfo_viewable())
             self.assertLess(control.winfo_rooty(), lienzo.winfo_rooty() + lienzo.winfo_height())
         self.assertTrue(panel.formula_paso.formula.find_all())
@@ -210,6 +276,7 @@ class EntradasInterfaz(unittest.TestCase):
 
     def test_teclado_tras_cambios_rapidos_de_ejercicio_y_menus(self):
         from dirope.practica_inicial import casos_complementarios, casos_practica
+
         app = self.app
         app.deiconify()
         app.geometry("960x600")
@@ -253,6 +320,7 @@ class EntradasInterfaz(unittest.TestCase):
 
     def test_cancelar_reemplazo_no_cambia_datos_ni_deja_un_menu_capturando(self):
         from dirope.practica_inicial import casos_practica
+
         primero, segundo = casos_practica()[:2]
         self.app.deiconify()
         self.app.update()
@@ -274,6 +342,7 @@ class EntradasInterfaz(unittest.TestCase):
 
     def test_editar_enunciado_y_continuar_sin_esperar_no_saca_de_datos(self):
         from dirope.practica_inicial import casos_practica
+
         self.assertTrue(self.app.abrir_practica(casos_practica()[0]))
         panel = self.app.paneles[0]
         panel.enunciado.insert("end", " Nota de la práctica.")
@@ -348,8 +417,14 @@ class EntradasInterfaz(unittest.TestCase):
     def test_nota_no_conformes_persistente_y_cero_explicito(self):
         caso = next(c for c in generar_banco(1) if c["datos"]["modo"] == "Comparar conformidad")
         panel = self.app.paneles[0]
-        datos = dict(caso["datos"], antes="125", despues="125", medida_calidad="Cantidad",
-                     defecto_antes="", defecto_despues="")
+        datos = dict(
+            caso["datos"],
+            antes="125",
+            despues="125",
+            medida_calidad="Cantidad",
+            defecto_antes="",
+            defecto_despues="",
+        )
         panel.cargar_datos("No conformes", "", datos)
         self.assertTrue(panel.nota_metodo_calidad.winfo_manager())
         self.assertFalse(panel.ver_resultado())
@@ -364,13 +439,19 @@ class EntradasInterfaz(unittest.TestCase):
         for clave in ("defecto_antes", "defecto_despues"):
             panel.variables[clave].set("0")
         self.assertTrue(panel.ver_resultado())
-        conformes = [p.resultado for p in panel.resultado.pasos if p.titulo.startswith("Producción conforme")]
+        conformes = [
+            p.resultado for p in panel.resultado.pasos if p.titulo.startswith("Producción conforme")
+        ]
         self.assertEqual(conformes, [125, 125])
         for medida, entrada in (("Cantidad", "5"), ("%", "4")):
             panel.variables["medida_calidad"].set(medida)
             panel.variables["defecto_despues"].set(entrada)
             self.assertTrue(panel.ver_resultado())
-            conformes = [p.resultado for p in panel.resultado.pasos if p.titulo.startswith("Producción conforme")]
+            conformes = [
+                p.resultado
+                for p in panel.resultado.pasos
+                if p.titulo.startswith("Producción conforme")
+            ]
             self.assertEqual(conformes, [125, 120])
             self.assertIn("No conformes: unidades que no cumplen", panel.informe_completo())
         self.assertEqual(self.errores, [])
@@ -382,7 +463,12 @@ class EntradasInterfaz(unittest.TestCase):
         for tema in ("Claro", "Oscuro", "Aurora"):
             self.app.tema.set(tema)
             self.app.cambiar_tema()
-            for destino in ("Comparar conformidad", "Recurso requerido", "Comparar escenarios", "Comparar conformidad"):
+            for destino in (
+                "Comparar conformidad",
+                "Recurso requerido",
+                "Comparar escenarios",
+                "Comparar conformidad",
+            ):
                 panel.mostrar_etapa(0)
                 self.app.update()
                 panel.selector_modo.abrir()
@@ -392,14 +478,22 @@ class EntradasInterfaz(unittest.TestCase):
                 self.app.update()
                 self.assertEqual(panel.modo_actual, destino)
                 self.assertIsNone(self.app.opciones_abiertas)
-                self.assertEqual(bool(panel.nota_metodo_calidad.winfo_manager()), destino == "Comparar conformidad")
+                self.assertEqual(
+                    bool(panel.nota_metodo_calidad.winfo_manager()),
+                    destino == "Comparar conformidad",
+                )
         self.assertEqual(self.errores, [])
 
     def test_dialogo_de_error_identifica_registro_y_detalle(self):
         from dirope.interfaz.ventana import Aplicacion
-        with patch("dirope.interfaz.ventana.messagebox.askyesno", return_value=False) as aviso, \
-             patch("dirope.interfaz.ventana.logging.error"):
-            Aplicacion.report_callback_exception(self.app, ValueError, ValueError("Fallo reproducido"), None)
+
+        with (
+            patch("dirope.interfaz.ventana.messagebox.askyesno", return_value=False) as aviso,
+            patch("dirope.interfaz.ventana.logging.error"),
+        ):
+            Aplicacion.report_callback_exception(
+                self.app, ValueError, ValueError("Fallo reproducido"), None
+            )
         texto = aviso.call_args.args[1]
         self.assertIn("ValueError: Fallo reproducido", texto)
         self.assertIn("registro.log", texto)

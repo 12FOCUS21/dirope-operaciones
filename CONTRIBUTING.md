@@ -4,6 +4,12 @@
 
 Instala Python 3.10+ con Tkinter y Git. Clona el repositorio y entra en su carpeta. Para probar la app sin instalar paquetes ejecuta `python iniciar.py`; para preparar las dependencias opcionales, usa el lanzador.
 
+## Estilo del código
+
+El archivo `.editorconfig` define cuatro espacios para Python y dos para los archivos web. Los comentarios en español explican decisiones y responsabilidades. Consulta el [recorrido del código](README.md#recorrido-del-código) para seguir un cálculo completo.
+
+Para reproducir el formato desde la raíz, usa `ruff format .` con Ruff 0.11.12 y `npx prettier@3.5.3 --write web/app.js web/motor.js web/estilos.css pruebas/web/navegador.cjs`. Ambas herramientas son opcionales para el desarrollo. Mantén los marcadores de la plantilla [web/index.html](web/index.html) al editarla.
+
 ## Flujo recomendado
 
 1. Actualiza `main`: `git switch main` y luego `git pull --ff-only`.

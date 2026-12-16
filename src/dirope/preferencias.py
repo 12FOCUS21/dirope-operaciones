@@ -26,8 +26,9 @@ class Preferencias:
         self.ruta.parent.mkdir(parents=True, exist_ok=True)
         temporal = None
         try:
-            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.ruta.parent,
-                                    suffix=".tmp", delete=False) as archivo:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.ruta.parent, suffix=".tmp", delete=False
+            ) as archivo:
                 temporal = Path(archivo.name)
                 json.dump({"tema": tema}, archivo)
                 archivo.flush()

@@ -2,10 +2,24 @@
 
 from .tokens import PALETAS as TOKENS
 
-ROLES = dict(secundario="texto_secundario", primario="acento_fin", hover="acento_fin", noche="superficie",
-             acento="acento_auxiliar", lateral="texto", suave="relleno_secundario", borde="borde_control",
-             blanco="texto_acento", campo="relleno_secundario", enlace="texto", resultado="exito")
-PALETAS = {tema: {**tokens, **{rol: tokens[clave] for rol, clave in ROLES.items()}} for tema, tokens in TOKENS.items()}
+ROLES = dict(
+    secundario="texto_secundario",
+    primario="acento_fin",
+    hover="acento_fin",
+    noche="superficie",
+    acento="acento_auxiliar",
+    lateral="texto",
+    suave="relleno_secundario",
+    borde="borde_control",
+    blanco="texto_acento",
+    campo="relleno_secundario",
+    enlace="texto",
+    resultado="exito",
+)
+PALETAS = {
+    tema: {**tokens, **{rol: tokens[clave] for rol, clave in ROLES.items()}}
+    for tema, tokens in TOKENS.items()
+}
 
 
 class ThemeManager:
@@ -46,6 +60,7 @@ def vincular_colores(widget, **roles):
 
 def actualizar_controles(raiz):
     from .iconos import icono
+
     gestor(raiz).preparar()
     colores = paleta(raiz)
     pendientes = [raiz]

@@ -36,14 +36,33 @@ class Banco(unittest.TestCase):
                 resultado = self.modulos[caso["modulo"]].calcular(caso["datos"])
                 pasos = {p.titulo: p.resultado for p in resultado.pasos}
                 for titulo, valor in caso["esperados"].items():
-                    self.assertTrue(math.isclose(pasos[titulo], valor, rel_tol=1e-10, abs_tol=1e-8), (titulo, pasos[titulo], valor))
+                    self.assertTrue(
+                        math.isclose(pasos[titulo], valor, rel_tol=1e-10, abs_tol=1e-8),
+                        (titulo, pasos[titulo], valor),
+                    )
                 self.assertTrue(all(math.isfinite(p.resultado) for p in resultado.pasos))
                 json.dumps(caso, allow_nan=False)
 
     def test_mutaciones_invalidas_de_todos_los_campos_numericos(self):
-        campos = {"antes", "despues", "insumo_antes", "insumo_despues", "ritmo", "defecto_antes", "defecto_despues",
-                  "produccion", "produccion_final", "produccion_otra", "horas_calidad", "actual", "crecimiento",
-                  "meta", "productividad", "horas", "plantilla"}
+        campos = {
+            "antes",
+            "despues",
+            "insumo_antes",
+            "insumo_despues",
+            "ritmo",
+            "defecto_antes",
+            "defecto_despues",
+            "produccion",
+            "produccion_final",
+            "produccion_otra",
+            "horas_calidad",
+            "actual",
+            "crecimiento",
+            "meta",
+            "productividad",
+            "horas",
+            "plantilla",
+        }
         for caso in self.casos:
             modulo = self.modulos[caso["modulo"]]
             for campo in campos.intersection(caso["datos"]):
@@ -55,14 +74,23 @@ class Banco(unittest.TestCase):
                 if campo not in ("actual", "plantilla", "produccion_otra"):
                     invalidos.append("")
                 for valor in invalidos:
-                    with self.subTest(caso=caso["nombre"], campo=campo, valor=valor), self.assertRaises(ValueError):
+                    with (
+                        self.subTest(caso=caso["nombre"], campo=campo, valor=valor),
+                        self.assertRaises(ValueError),
+                    ):
                         modulo.calcular(dict(caso["datos"], **{campo: valor}))
 
     def test_mutaciones_de_filas_y_denominadores(self):
         for caso in self.casos:
             modulo = self.modulos[caso["modulo"]]
             datos = caso["datos"]
-            for campo in ("insumo_antes", "insumo_despues", "horas_calidad", "productividad", "horas"):
+            for campo in (
+                "insumo_antes",
+                "insumo_despues",
+                "horas_calidad",
+                "productividad",
+                "horas",
+            ):
                 if campo not in datos:
                     continue
                 with self.subTest(caso=caso["nombre"], cero=campo), self.assertRaises(ValueError):
@@ -77,5 +105,8 @@ class Banco(unittest.TestCase):
                     for valor in ("", "error", "nan", "inf", -1, True):
                         mutado = deepcopy(datos)
                         mutado["insumos"][0][campo] = valor
-                        with self.subTest(caso=caso["nombre"], fila=campo, valor=valor), self.assertRaises(ValueError):
+                        with (
+                            self.subTest(caso=caso["nombre"], fila=campo, valor=valor),
+                            self.assertRaises(ValueError),
+                        ):
                             modulo.calcular(mutado)

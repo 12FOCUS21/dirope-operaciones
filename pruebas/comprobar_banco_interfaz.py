@@ -40,7 +40,10 @@ def comprobar():
                 assert not panel.borrador and panel.etapa == 4, caso["nombre"]
                 valores = {p.titulo: p.resultado for p in panel.resultado.pasos}
                 for titulo, esperado in caso["esperados"].items():
-                    assert math.isclose(valores[titulo], esperado, rel_tol=1e-10, abs_tol=1e-8), (caso["nombre"], titulo)
+                    assert math.isclose(valores[titulo], esperado, rel_tol=1e-10, abs_tol=1e-8), (
+                        caso["nombre"],
+                        titulo,
+                    )
                 guardado = app.historial.abrir(panel.identificador)
                 assert guardado["resolucion"]["informe"] == panel.informe_completo()
                 if indice % 25 == 0:
@@ -70,13 +73,25 @@ def comprobar():
                             assert panel.identificador is None
                             assert panel.titulo.get() == "" and panel.texto_enunciado() == ""
                             assert panel.resultado is None and panel.etapa == 0
-                            assert not panel.ver_resultado(), (origen, destino, "No debe calcular con datos heredados")
+                            assert not panel.ver_resultado(), (
+                                origen,
+                                destino,
+                                "No debe calcular con datos heredados",
+                            )
                             ejemplos = tuple(panel.ejemplo.cget("values"))
-                            assert all(panel.modulo.ejemplos[n].get("modo", next(iter(panel.modos))) == destino for n in ejemplos)
+                            assert all(
+                                panel.modulo.ejemplos[n].get("modo", next(iter(panel.modos)))
+                                == destino
+                                for n in ejemplos
+                            )
                             panel.objetivo.set(origen)
                             panel.selector_modo.event_generate("<<ComboboxSelected>>")
                             app.update()
-                            assert datos == panel.recoger_datos(), (origen, destino, "Borrador alterado")
+                            assert datos == panel.recoger_datos(), (
+                                origen,
+                                destino,
+                                "Borrador alterado",
+                            )
                             assert panel.identificador == identificador
                             if anterior:
                                 assert app.historial.abrir(identificador) == anterior
@@ -93,13 +108,20 @@ def comprobar():
                                 assert otro_id != identificador
                             panel.objetivo.set(origen)
                             panel.selector_modo.event_generate("<<ComboboxSelected>>")
-                            assert panel.recoger_datos() == datos and panel.identificador == identificador
+                            assert (
+                                panel.recoger_datos() == datos
+                                and panel.identificador == identificador
+                            )
                             panel.objetivo.set(destino)
                             panel.selector_modo.event_generate("<<ComboboxSelected>>")
-                            assert panel.recoger_datos() == otros_datos and panel.identificador == otro_id
+                            assert (
+                                panel.recoger_datos() == otros_datos
+                                and panel.identificador == otro_id
+                            )
                             transiciones += 1
             # Banco visible: todos los casos, filtro por método y apertura sin modificar la biblioteca.
             from tkinter import ttk
+
             banco = app.abrir_banco()
             app.update()
             controles = []
@@ -118,8 +140,12 @@ def comprobar():
             lista.selection_set(lista.get_children()[0])
             cantidad_antes = len(app.historial.listar()[0])
             with patch("dirope.interfaz.asistente.messagebox.askyesno", return_value=True):
-                next(c for c in controles if isinstance(c, ttk.Button)
-                     and c.cget("text") == "Abrir ejercicio para resolver").invoke()
+                next(
+                    c
+                    for c in controles
+                    if isinstance(c, ttk.Button)
+                    and c.cget("text") == "Abrir ejercicio para resolver"
+                ).invoke()
             assert not banco.winfo_exists()
             assert len(app.historial.listar()[0]) == cantidad_antes
             assert app.paneles[1].objetivo.get() == "Valor por calidad"
@@ -137,8 +163,14 @@ def comprobar():
             assert not errores, errores
         finally:
             app.destroy()
-    resumen = dict(ejercicios=1000, casos_por_modo=100, modos=10, secuencias_cambio=transiciones,
-                   temas=["Claro", "Oscuro"], errores_interfaz=len(errores))
+    resumen = dict(
+        ejercicios=1000,
+        casos_por_modo=100,
+        modos=10,
+        secuencias_cambio=transiciones,
+        temas=["Claro", "Oscuro"],
+        errores_interfaz=len(errores),
+    )
     print(json.dumps(resumen, ensure_ascii=False))
 
 

@@ -55,22 +55,31 @@ class Recuperacion(TestCase):
                 self.assertEqual(panel.etapa, 1)
                 self.assertEqual(panel.escenario.get(), "Alternativa")
                 self.assertEqual(panel.titulo.get(), "Borrador aún sin resolver")
-                self.assertTrue(panel.enunciado.get("1.0", "end-1c").endswith(" Texto con espacios. "))
+                self.assertTrue(
+                    panel.enunciado.get("1.0", "end-1c").endswith(" Texto con espacios. ")
+                )
                 self.assertEqual(panel.variables["produccion_final"].get(), "2,5")
                 self.assertEqual(panel.filas[-1][1]["directo"].get(), "-99")
                 self.assertTrue(panel.borrador)
-                self.assertEqual(panel.borradores_modo["Valor por calidad"][2]["horas_calidad"], "1500")
+                self.assertEqual(
+                    panel.borradores_modo["Valor por calidad"][2]["horas_calidad"], "1500"
+                )
                 self.assertEqual(app.decimales.get(), 3)
                 self.assertTrue(app.movimiento.get())
                 self.assertEqual(app.historial.listar()[0], datos_guardados)
                 self.assertIsNone(app.grab_current())
                 app.update()
                 self.assertTrue(panel.entradas[0].winfo_viewable())
-                self.assertTrue(all(not entrada.instate(("disabled",)) for entrada in panel.entradas))
+                self.assertTrue(
+                    all(not entrada.instate(("disabled",)) for entrada in panel.entradas)
+                )
                 if len(aperturas) == 2:
                     # El aviso de excepción ofrece volver a cargar la sesión.
                     fallo = RuntimeError("fallo de prueba")
-                    with patch.object(ventana.logging, "error"), patch("tkinter.messagebox.askyesno", return_value=True) as aviso:
+                    with (
+                        patch.object(ventana.logging, "error"),
+                        patch("tkinter.messagebox.askyesno", return_value=True) as aviso,
+                    ):
                         crear_app.report_callback_exception(app, type(fallo), fallo, None)
                     self.assertIn("¿Refrescar la aplicación", aviso.call_args.args[1])
                 elif len(aperturas) == 3:
@@ -96,10 +105,18 @@ class Recuperacion(TestCase):
 
             app.report_callback_exception = vigilar
             app.after(100, comprobar, app)
-            app.after(15000, lambda: vigilar(RuntimeError, RuntimeError("se agotó el tiempo de la prueba"), None))
+            app.after(
+                15000,
+                lambda: vigilar(
+                    RuntimeError, RuntimeError("se agotó el tiempo de la prueba"), None
+                ),
+            )
             return app
 
-        with TemporaryDirectory() as temporal, patch.object(ventana, "Aplicacion", side_effect=construir):
+        with (
+            TemporaryDirectory() as temporal,
+            patch.object(ventana, "Aplicacion", side_effect=construir),
+        ):
             ventana.ejecutar(temporal)
         if errores:
             raise errores[0]

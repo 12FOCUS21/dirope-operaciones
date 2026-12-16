@@ -32,19 +32,33 @@ class Opciones(tk.Toplevel):
         self.lienzo.pack(side="left", fill="both", expand=True)
         lista = ttk.Frame(self.lienzo, style="Card.TFrame")
         interior = self.lienzo.create_window(0, 0, window=lista, anchor="nw")
-        self.lienzo.bind("<Configure>", lambda e: self.lienzo.itemconfigure(interior, width=e.width))
-        lista.bind("<Configure>", lambda _: self.lienzo.configure(scrollregion=self.lienzo.bbox(interior)))
+        self.lienzo.bind(
+            "<Configure>", lambda e: self.lienzo.itemconfigure(interior, width=e.width)
+        )
+        lista.bind(
+            "<Configure>", lambda _: self.lienzo.configure(scrollregion=self.lienzo.bbox(interior))
+        )
         self.botones = []
         for indice, (texto, accion) in enumerate(opciones):
             seleccionado = indice == elegido
-            boton = ttk.Button(lista, text=("✓  " if seleccionado else "     ") + str(texto),
-                               style="PopupSelected.TButton" if seleccionado else "Popup.TButton",
-                               command=lambda f=accion: self.elegir(f))
+            boton = ttk.Button(
+                lista,
+                text=("✓  " if seleccionado else "     ") + str(texto),
+                style="PopupSelected.TButton" if seleccionado else "Popup.TButton",
+                command=lambda f=accion: self.elegir(f),
+            )
             boton.pack(fill="x", pady=1)
             boton.bind("<FocusIn>", lambda e: self.revelar(e.widget), add="+")
             self.botones.append(boton)
         self.bind("<Escape>", lambda _: self.cancelar())
-        teclas = [("Up", -1), ("Down", 1), ("Tab", 1), ("Shift-Tab", -1), ("Home", "inicio"), ("End", "fin")]
+        teclas = [
+            ("Up", -1),
+            ("Down", 1),
+            ("Tab", 1),
+            ("Shift-Tab", -1),
+            ("Home", "inicio"),
+            ("End", "fin"),
+        ]
         # X11 también envía ISO_Left_Tab; versiones de Tk en Windows no conocen ese símbolo.
         if self.tk.call("tk", "windowingsystem") == "x11":
             teclas.append(("ISO_Left_Tab", -1))
@@ -68,7 +82,10 @@ class Opciones(tk.Toplevel):
             barra.pack(side="right", fill="y")
             self.lienzo.configure(yscrollcommand=barra.set, yscrollincrement=12)
             barra_ancho = barra.winfo_reqwidth()
-        ancho = min(self.winfo_screenwidth(), max(origen.winfo_width(), lista.winfo_reqwidth() + 14 + barra_ancho))
+        ancho = min(
+            self.winfo_screenwidth(),
+            max(origen.winfo_width(), lista.winfo_reqwidth() + 14 + barra_ancho),
+        )
         if y + alto > fondo:
             y = max(0, min(y0 - alto - 4, fondo - alto))
         self.geometry(f"{ancho}x{alto}+{max(0, min(x, self.winfo_screenwidth() - ancho))}+{y}")
@@ -97,7 +114,13 @@ class Opciones(tk.Toplevel):
     def mover(self, paso):
         foco = self.focus_get()
         actual = self.botones.index(foco) if foco in self.botones else 0
-        indice = 0 if paso == "inicio" else len(self.botones) - 1 if paso == "fin" else (actual + paso) % len(self.botones)
+        indice = (
+            0
+            if paso == "inicio"
+            else len(self.botones) - 1
+            if paso == "fin"
+            else (actual + paso) % len(self.botones)
+        )
         self.botones[indice].focus_set()
         return "break"
 
@@ -139,13 +162,20 @@ class Opciones(tk.Toplevel):
             # puede dejar el teclado fuera de DIROPE hasta el siguiente clic.
             # Si Windows dejó el foco sin asignar con una captura activa, se recupera
             # solo al cerrar por una acción explícita, nunca al salir a otra aplicación.
-            tenia_foco = (foco.winfo_toplevel() is self if foco is not None
-                          else capturando and recuperar_foco and self.foco_anterior is not None)
+            tenia_foco = (
+                foco.winfo_toplevel() is self
+                if foco is not None
+                else capturando and recuperar_foco and self.foco_anterior is not None
+            )
             if tenia_foco and self.origen.winfo_exists():
                 ventana = self.origen.winfo_toplevel()
                 destino = self.origen if restaurar else self.foco_anterior
-                if (destino is None or not destino.winfo_exists() or not destino.winfo_viewable()
-                        or destino.winfo_toplevel() is not ventana):
+                if (
+                    destino is None
+                    or not destino.winfo_exists()
+                    or not destino.winfo_viewable()
+                    or destino.winfo_toplevel() is not ventana
+                ):
                     destino = ventana
                 if destino.winfo_viewable():
                     destino.focus_force()
@@ -171,8 +201,11 @@ class SelectorRedondeado(ttk.Combobox):
         valores = self.tk.splitlist(self.cget("values"))
         if valores and not self.instate(("disabled",)) and self.winfo_viewable():
             indice = self.current()
-            Opciones(self, [(valor, lambda i=i: self.seleccionar(i)) for i, valor in enumerate(valores)],
-                     indice if indice >= 0 else None)
+            Opciones(
+                self,
+                [(valor, lambda i=i: self.seleccionar(i)) for i, valor in enumerate(valores)],
+                indice if indice >= 0 else None,
+            )
         return "break"
 
     def seleccionar(self, indice):
@@ -191,7 +224,9 @@ class MenuRedondeado(ttk.Button):
         self.opciones = opciones
         super().__init__(padre, text=f"{titulo}  ▾", command=self.abrir, **kwargs)
         self.bind("<Down>", self.abrir)
-        self.bind("<Unmap>", lambda evento: SelectorRedondeado.cerrar_al_ocultar(self, evento), add="+")
+        self.bind(
+            "<Unmap>", lambda evento: SelectorRedondeado.cerrar_al_ocultar(self, evento), add="+"
+        )
 
     def abrir(self, evento=None):
         if self.winfo_viewable() and not self.instate(("disabled",)):

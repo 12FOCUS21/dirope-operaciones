@@ -15,10 +15,15 @@ from ..practica_inicial import casos_complementarios, casos_practica
 from .asistente import Panel, pagina_desplazable
 from .temas import actualizar_controles, vincular_colores
 from .componentes import (
-    BORDE, DESCRIPCIONES, NOCHE, SUPERFICIE, TransicionPaginas, configurar_estilos, habilitar_desplazamiento, mostrar_informe,
+    BORDE,
+    DESCRIPCIONES,
+    NOCHE,
+    SUPERFICIE,
+    TransicionPaginas,
+    configurar_estilos,
+    habilitar_desplazamiento,
+    mostrar_informe,
 )
-
-
 from .iconos import vincular_icono
 from .opciones import MenuRedondeado, SelectorRedondeado, cerrar_opciones
 from .redondeado import SuperficieCanvas
@@ -42,11 +47,16 @@ def ejecutar(carpeta=None):
 
 
 class Aplicacion(tk.Tk):
+    """Coordina la pantalla de inicio, los módulos y la biblioteca de ejercicios."""
+
     def __init__(self, carpeta=None, *, sesion=None):
         super().__init__()
         self.reinicio = None
         self.title("DIROPE Calc | Dirección de Operaciones")
-        ancho, alto = min(1400, self.winfo_screenwidth() - 60), min(940, self.winfo_screenheight() - 90)
+        ancho, alto = (
+            min(1400, self.winfo_screenwidth() - 60),
+            min(940, self.winfo_screenheight() - 90),
+        )
         self.geometry(sesion["geometria"] if sesion else f"{ancho}x{alto}")
         self.minsize(min(960, ancho), min(580, alto))
         self.historial = Historial(carpeta or carpeta_local())
@@ -66,16 +76,27 @@ class Aplicacion(tk.Tk):
         marca = ttk.Label(identidad, text="  DIROPE", compound="left", style="HeaderTitle.TLabel")
         vincular_icono(marca, "un_factor", "acento")
         marca.pack(side="left")
-        ttk.Label(identidad, text="Calc / Operaciones", style="HeaderMuted.TLabel").pack(side="left", padx=16)
+        ttk.Label(identidad, text="Calc / Operaciones", style="HeaderMuted.TLabel").pack(
+            side="left", padx=16
+        )
         cuerpo = ttk.Frame(self)
         cuerpo.pack(fill="both", expand=True)
         lateral = self.lateral = tk.Frame(cuerpo, background=NOCHE, width=168)
         vincular_colores(lateral, background="noche")
         lateral.pack_propagate(False)
-        for clave, etiqueta in ((None, "Inicio"), ("un_factor", "Un factor"),
-                                ("multifactor", "Multifactor"), ("capacidad", "Capacidad y\npersonal")):
-            boton = ttk.Button(lateral, text=etiqueta, compound="left", style="Nav.TButton",
-                               command=lambda c=clave: self.mostrar(c))
+        for clave, etiqueta in (
+            (None, "Inicio"),
+            ("un_factor", "Un factor"),
+            ("multifactor", "Multifactor"),
+            ("capacidad", "Capacidad y\npersonal"),
+        ):
+            boton = ttk.Button(
+                lateral,
+                text=etiqueta,
+                compound="left",
+                style="Nav.TButton",
+                command=lambda c=clave: self.mostrar(c),
+            )
             vincular_icono(boton, clave, "lateral", 20)
             boton.pack(fill="x", padx=10, pady=4)
             self.botones_nav[clave] = boton
@@ -83,30 +104,62 @@ class Aplicacion(tk.Tk):
         zona.pack(fill="both", expand=True)
         self.zona = zona
         ajustes = ttk.Frame(self.cabecera, style="Header.TFrame")
-        controles = self.cabecera.create_window(0, ALTURAS["cabecera"] // 2, window=ajustes, anchor="e")
-        self.cabecera.bind("<Configure>", lambda e: self.cabecera.coords(controles, e.width - 24,
-                                                                         ALTURAS["cabecera"] // 2), add="+")
+        controles = self.cabecera.create_window(
+            0, ALTURAS["cabecera"] // 2, window=ajustes, anchor="e"
+        )
+        self.cabecera.bind(
+            "<Configure>",
+            lambda e: self.cabecera.coords(controles, e.width - 24, ALTURAS["cabecera"] // 2),
+            add="+",
+        )
         ttk.Label(ajustes, text="Tema", style="HeaderMuted.TLabel").pack(side="left", padx=(0, 6))
-        self.selector_tema = SelectorRedondeado(ajustes, textvariable=self.tema, values=TEMAS,
-                                           state="readonly", width=8, style="Header.TCombobox")
+        self.selector_tema = SelectorRedondeado(
+            ajustes,
+            textvariable=self.tema,
+            values=TEMAS,
+            state="readonly",
+            width=8,
+            style="Header.TCombobox",
+        )
         self.selector_tema.pack(side="left", padx=(0, 16))
         self.selector_tema.bind("<<ComboboxSelected>>", self.cambiar_tema)
-        ttk.Label(ajustes, text="Decimales", style="HeaderMuted.TLabel").pack(side="left", padx=(0, 6))
-        selector = SelectorRedondeado(ajustes, textvariable=self.decimales, state="readonly", values=list(range(9)),
-                                width=3, style="Header.TCombobox")
+        ttk.Label(ajustes, text="Decimales", style="HeaderMuted.TLabel").pack(
+            side="left", padx=(0, 6)
+        )
+        selector = SelectorRedondeado(
+            ajustes,
+            textvariable=self.decimales,
+            state="readonly",
+            values=list(range(9)),
+            width=3,
+            style="Header.TCombobox",
+        )
         selector.pack(side="left")
         selector.bind("<<ComboboxSelected>>", lambda e: self.actualizar_formato())
+
         def alternar_animacion():
             self.movimiento.set(not self.movimiento.get())
             self.cambiar_movimiento()
 
-        menu_ajustes = MenuRedondeado(ajustes, "Ajustes", lambda: [
-            ("Desactivar animación" if self.movimiento.get() else "Activar animación", alternar_animacion),
-            ("Información y diagnóstico", self.mostrar_diagnostico),
-        ], style="HeaderMenu.TButton")
+        menu_ajustes = MenuRedondeado(
+            ajustes,
+            "Ajustes",
+            lambda: [
+                (
+                    "Desactivar animación" if self.movimiento.get() else "Activar animación",
+                    alternar_animacion,
+                ),
+                ("Información y diagnóstico", self.mostrar_diagnostico),
+            ],
+            style="HeaderMenu.TButton",
+        )
         menu_ajustes.pack(side="left", padx=(12, 0))
-        self.boton_refrescar = ttk.Button(ajustes, text="Refrescar aplicación", style="HeaderMenu.TButton",
-                                         command=self.refrescar_app)
+        self.boton_refrescar = ttk.Button(
+            ajustes,
+            text="Refrescar aplicación",
+            style="HeaderMenu.TButton",
+            command=self.refrescar_app,
+        )
         self.boton_refrescar.pack(side="left", padx=(8, 0))
         self.contenido = TransicionPaginas(zona, self.movimiento)
         self.contenido.pack(fill="both", expand=True)
@@ -123,7 +176,9 @@ class Aplicacion(tk.Tk):
     def panel(self, clave):
         """Crea el módulo la primera vez y conserva sus controles al volver."""
         if clave not in self._paneles:
-            self._paneles[clave] = Panel(self.contenido, MODULOS_POR_CLAVE[clave], self.decimales, self.movimiento)
+            self._paneles[clave] = Panel(
+                self.contenido, MODULOS_POR_CLAVE[clave], self.decimales, self.movimiento
+            )
         return self._paneles[clave]
 
     @property
@@ -138,12 +193,22 @@ class Aplicacion(tk.Tk):
         cerrar_opciones(self)
         try:
             paneles = {clave: panel.estado_sesion() for clave, panel in self._paneles.items()}
-            self.reinicio = dict(paneles=paneles, activo=self.activo, geometria=self.geometry(),
-                                 tema=self.nombre_tema, decimales=self.decimales.get(), movimiento=self.movimiento.get())
+            self.reinicio = dict(
+                paneles=paneles,
+                activo=self.activo,
+                geometria=self.geometry(),
+                tema=self.nombre_tema,
+                decimales=self.decimales.get(),
+                movimiento=self.movimiento.get(),
+            )
         except (tk.TclError, ValueError, KeyError):
             logging.exception("No se pudo conservar la sesión para refrescar DIROPE Calc")
-            messagebox.showwarning("No se pudo refrescar", "No se pudo conservar la sesión. Se dejó la aplicación abierta. "
-                                   "Los cálculos guardados siguen en tu biblioteca.", parent=self)
+            messagebox.showwarning(
+                "No se pudo refrescar",
+                "No se pudo conservar la sesión. Se dejó la aplicación abierta. "
+                "Los cálculos guardados siguen en tu biblioteca.",
+                parent=self,
+            )
         else:
             self.quit()
         return "break"
@@ -155,11 +220,18 @@ class Aplicacion(tk.Tk):
         vincular_colores(acento, background="acento").pack(anchor="w", pady=(0, 12))
         LienzoAmbiental(pagina, titulo="Inicio", height=50, width=1).pack(fill="x", pady=(0, 18))
         self.botones_practica = self.construir_lista_casos(
-            pagina, "Práctica a desarrollar",
+            pagina,
+            "Práctica a desarrollar",
             "Ejercicios 1 al 7 en el orden de DIROPE.01. Entre paréntesis figura el número del problema en el libro.",
-            casos_practica(), destacada=True)
+            casos_practica(),
+            destacada=True,
+        )
         self.botones_complementarios = self.construir_lista_casos(
-            pagina, "Ejercicios complementarios", "Casos de práctica fuera del Word del curso.", casos_complementarios())
+            pagina,
+            "Ejercicios complementarios",
+            "Casos de práctica fuera del Word del curso.",
+            casos_complementarios(),
+        )
         tarjetas = ttk.Frame(pagina)
         tarjetas.pack(fill="x")
         for indice, modulo in enumerate(MODULOS):
@@ -176,24 +248,41 @@ class Aplicacion(tk.Tk):
             textos.pack(side="left", fill="x", expand=True, padx=(12, 0))
             nombre = ttk.Label(textos, text=titulo, style="CardTitle.TLabel", wraplength=185)
             nombre.pack(anchor="w")
-            subtitulo = ttk.Label(textos, text=descripcion, style="CardMuted.TLabel", wraplength=185)
+            subtitulo = ttk.Label(
+                textos, text=descripcion, style="CardMuted.TLabel", wraplength=185
+            )
             subtitulo.pack(anchor="w", pady=(3, 0))
+
             def ajustar_textos(evento, etiquetas=(nombre, subtitulo)):
                 for etiqueta in etiquetas:
                     etiqueta.configure(wraplength=max(90, evento.width))
 
             textos.bind("<Configure>", ajustar_textos)
-            ttk.Button(tarjeta, text="Abrir →", style="Card.TButton", command=lambda c=modulo.clave: self.mostrar(c)).pack(
-                side="bottom", anchor="e", pady=(14, 0))
+            ttk.Button(
+                tarjeta,
+                text="Abrir →",
+                style="Card.TButton",
+                command=lambda c=modulo.clave: self.mostrar(c),
+            ).pack(side="bottom", anchor="e", pady=(14, 0))
         bloque = ttk.Frame(pagina, style="Panel.TFrame", padding=16)
         bloque.pack(fill="x", pady=(22, 0))
         cabecera = ttk.Frame(bloque, style="Card.TFrame")
         cabecera.pack(fill="x")
-        ttk.Label(cabecera, text="Mi biblioteca de ejercicios", style="CardTitle.TLabel").pack(side="left")
-        ttk.Button(cabecera, text="Ver todos / Buscar →", style="Card.TButton", command=self.administrar).pack(side="right")
-        ttk.Button(cabecera, text="Banco de práctica", style="Card.TButton", command=self.abrir_banco).pack(side="right", padx=8)
-        ttk.Label(bloque, text="Guardado automático al desarrollar o ver resultados. Al editar se actualiza el mismo ejercicio.",
-                  style="CardMuted.TLabel", wraplength=650).pack(anchor="w", pady=(8, 0))
+        ttk.Label(cabecera, text="Mi biblioteca de ejercicios", style="CardTitle.TLabel").pack(
+            side="left"
+        )
+        ttk.Button(
+            cabecera, text="Ver todos / Buscar →", style="Card.TButton", command=self.administrar
+        ).pack(side="right")
+        ttk.Button(
+            cabecera, text="Banco de práctica", style="Card.TButton", command=self.abrir_banco
+        ).pack(side="right", padx=8)
+        ttk.Label(
+            bloque,
+            text="Guardado automático al desarrollar o ver resultados. Al editar se actualiza el mismo ejercicio.",
+            style="CardMuted.TLabel",
+            wraplength=650,
+        ).pack(anchor="w", pady=(8, 0))
         self.recientes = ttk.Frame(bloque, style="Card.TFrame")
         self.recientes.pack(fill="x", pady=(8, 0))
         self.lienzo_inicio = lienzo
@@ -201,17 +290,30 @@ class Aplicacion(tk.Tk):
         return contenedor
 
     def construir_lista_casos(self, pagina, titulo, descripcion, casos, *, destacada=False):
-        bloque = ttk.Frame(pagina, style="Note.TFrame" if destacada else "Panel.TFrame", padding=(16, 12))
+        bloque = ttk.Frame(
+            pagina, style="Note.TFrame" if destacada else "Panel.TFrame", padding=(16, 12)
+        )
         bloque.pack(fill="x", pady=(0, 18))
-        ttk.Label(bloque, text=titulo, style="NoteTitle.TLabel" if destacada else "CardTitle.TLabel").grid(
-            row=0, column=0, columnspan=3, sticky="w")
-        ttk.Label(bloque, text=descripcion, style="Note.TLabel" if destacada else "CardMuted.TLabel", wraplength=650).grid(
-            row=1, column=0, columnspan=3, sticky="w", pady=(4, 8))
+        ttk.Label(
+            bloque, text=titulo, style="NoteTitle.TLabel" if destacada else "CardTitle.TLabel"
+        ).grid(row=0, column=0, columnspan=3, sticky="w")
+        ttk.Label(
+            bloque,
+            text=descripcion,
+            style="Note.TLabel" if destacada else "CardMuted.TLabel",
+            wraplength=650,
+        ).grid(row=1, column=0, columnspan=3, sticky="w", pady=(4, 8))
         botones = []
         for indice, caso in enumerate(casos):
-            boton = ttk.Button(bloque, text=caso["etiqueta"], style="Card.TButton",
-                               command=lambda caso=caso: self.abrir_practica(caso))
-            boton.grid(row=2 + indice // 3, column=indice % 3, sticky="ew", padx=(0, 6), pady=(0, 6))
+            boton = ttk.Button(
+                bloque,
+                text=caso["etiqueta"],
+                style="Card.TButton",
+                command=lambda caso=caso: self.abrir_practica(caso),
+            )
+            boton.grid(
+                row=2 + indice // 3, column=indice % 3, sticky="ew", padx=(0, 6), pady=(0, 6)
+            )
             botones.append(boton)
         for columna in range(3):
             bloque.columnconfigure(columna, weight=1, uniform="casos")
@@ -233,13 +335,16 @@ class Aplicacion(tk.Tk):
         return True
 
     def mostrar(self, clave):
+        """Abre el módulo indicado o vuelve a Inicio si la clave es None."""
         cerrar_opciones(self)
         anterior = self.activo
         self.activo = clave
         for identificador in dict.fromkeys((anterior, clave)):
             boton = self.botones_nav[identificador]
             boton.configure(style="NavActive.TButton" if identificador == clave else "Nav.TButton")
-            vincular_icono(boton, identificador, "blanco" if identificador == clave else "lateral", 20)
+            vincular_icono(
+                boton, identificador, "blanco" if identificador == clave else "lateral", 20
+            )
         if (panel := self._paneles.get(anterior)) is not None:
             panel.grafico.cancelar()
             panel.transicion.cancelar()
@@ -265,30 +370,50 @@ class Aplicacion(tk.Tk):
             hijo.destroy()
         registros, errores = self.listar_calculos()
         if not registros:
-            ttk.Label(self.recientes, text="Todavía no hay cálculos guardados.",
-                      style="CardMuted.TLabel").pack(anchor="w", pady=4)
+            ttk.Label(
+                self.recientes, text="Todavía no hay cálculos guardados.", style="CardMuted.TLabel"
+            ).pack(anchor="w", pady=4)
         for registro in registros[:3]:
             fila = ttk.Frame(self.recientes, style="Exercise.TFrame", padding=(14, 10))
             fila.pack(fill="x", pady=5)
-            modulo = next((m.nombre for m in MODULOS if m.clave == registro["modulo"]), registro["modulo"])
-            fecha = datetime.fromisoformat(registro["modificado"]).astimezone().strftime("%d/%m/%Y %H:%M")
-            ttk.Button(fila, text="Continuar", style="Exercise.TButton",
-                       command=lambda r=registro: self.abrir_guardado(r["id"])).pack(side="right", padx=(10, 0))
+            modulo = next(
+                (m.nombre for m in MODULOS if m.clave == registro["modulo"]), registro["modulo"]
+            )
+            fecha = (
+                datetime.fromisoformat(registro["modificado"])
+                .astimezone()
+                .strftime("%d/%m/%Y %H:%M")
+            )
+            ttk.Button(
+                fila,
+                text="Continuar",
+                style="Exercise.TButton",
+                command=lambda r=registro: self.abrir_guardado(r["id"]),
+            ).pack(side="right", padx=(10, 0))
             texto = ttk.Frame(fila, style="Data.TFrame")
             texto.pack(side="left", fill="x", expand=True)
-            nombre = ttk.Label(texto, text=registro["nombre"], style="DataValue.TLabel", wraplength=420)
+            nombre = ttk.Label(
+                texto, text=registro["nombre"], style="DataValue.TLabel", wraplength=420
+            )
             nombre.pack(anchor="w")
-            detalle = ttk.Label(texto, text=f"{modulo} · {fecha}", style="DataKey.TLabel", wraplength=420)
+            detalle = ttk.Label(
+                texto, text=f"{modulo} · {fecha}", style="DataKey.TLabel", wraplength=420
+            )
             detalle.pack(anchor="w", pady=(3, 0))
+
             def ajustar(evento, etiquetas=(nombre, detalle)):
                 for control in etiquetas:
                     ancho = max(80, evento.width - 2)
                     if int(control.cget("wraplength")) != ancho:
                         control.configure(wraplength=ancho)
+
             texto.bind("<Configure>", ajustar)
         if errores:
-            ttk.Label(self.recientes, text="Algunos cálculos guardados no se pudieron leer.",
-                      style="CardMuted.TLabel").pack(anchor="w")
+            ttk.Label(
+                self.recientes,
+                text="Algunos cálculos guardados no se pudieron leer.",
+                style="CardMuted.TLabel",
+            ).pack(anchor="w")
         habilitar_desplazamiento(self.recientes, self.lienzo_inicio)
 
     def administrar(self):
@@ -305,12 +430,20 @@ class Aplicacion(tk.Tk):
         ttk.Label(filtros, text="Buscar:").pack(side="left")
         ttk.Entry(filtros, textvariable=busqueda).pack(side="left", fill="x", expand=True, padx=8)
         tipos = {"Todos": "", **{m.nombre: m.clave for m in MODULOS}}
-        SelectorRedondeado(filtros, textvariable=tipo, values=list(tipos), state="readonly", width=24).pack(side="left")
-        ttk.Label(ventana, text=f"Almacenamiento local: {self.historial.carpeta}",
-                  style="Muted.TLabel", wraplength=780).pack(fill="x", padx=14, pady=(8, 0))
+        SelectorRedondeado(
+            filtros, textvariable=tipo, values=list(tipos), state="readonly", width=24
+        ).pack(side="left")
+        ttk.Label(
+            ventana,
+            text=f"Almacenamiento local: {self.historial.carpeta}",
+            style="Muted.TLabel",
+            wraplength=780,
+        ).pack(fill="x", padx=14, pady=(8, 0))
         marco = ttk.Frame(ventana, padding=14)
         marco.pack(fill="both", expand=True)
-        lista = ttk.Treeview(marco, columns=("nombre", "modo", "fecha"), show="headings", selectmode="browse")
+        lista = ttk.Treeview(
+            marco, columns=("nombre", "modo", "fecha"), show="headings", selectmode="browse"
+        )
         for campo, etiqueta in (("nombre", "Ejercicio"), ("modo", "Tipo"), ("fecha", "Modificado")):
             lista.heading(campo, text=etiqueta)
             lista.column(campo, width=230 if campo != "fecha" else 145, minwidth=90)
@@ -330,10 +463,16 @@ class Aplicacion(tk.Tk):
                 lista.delete(fila)
             registros, errores = self.listar_calculos(busqueda.get(), tipos[tipo.get()])
             for r in registros:
-                fecha = datetime.fromisoformat(r["modificado"]).astimezone().strftime("%d/%m/%Y %H:%M")
-                lista.insert("", "end", iid=r["id"], values=(r["nombre"], r["datos"].get("modo", ""), fecha))
-            aviso.configure(text=f"{len(registros)} ejercicio(s)." +
-                            (f" {errores} registro(s) no se pudieron leer." if errores else ""))
+                fecha = (
+                    datetime.fromisoformat(r["modificado"]).astimezone().strftime("%d/%m/%Y %H:%M")
+                )
+                lista.insert(
+                    "", "end", iid=r["id"], values=(r["nombre"], r["datos"].get("modo", ""), fecha)
+                )
+            aviso.configure(
+                text=f"{len(registros)} ejercicio(s)."
+                + (f" {errores} registro(s) no se pudieron leer." if errores else "")
+            )
 
         def ver_informe():
             if not lista.selection():
@@ -345,7 +484,11 @@ class Aplicacion(tk.Tk):
                 return
             informe = registro.get("resolucion", {}).get("informe")
             if not informe:
-                messagebox.showinfo("Ejercicio antiguo", "Abre el ejercicio una vez para guardar su resolución completa.", parent=ventana)
+                messagebox.showinfo(
+                    "Ejercicio antiguo",
+                    "Abre el ejercicio una vez para guardar su resolución completa.",
+                    parent=ventana,
+                )
                 return
             mostrar_informe(ventana, "Resolución guardada · " + registro["nombre"], informe)
 
@@ -354,7 +497,9 @@ class Aplicacion(tk.Tk):
                 ventana.destroy()
 
         def eliminar():
-            if lista.selection() and messagebox.askyesno("Eliminar cálculo", "¿Eliminar el cálculo seleccionado?", parent=ventana):
+            if lista.selection() and messagebox.askyesno(
+                "Eliminar cálculo", "¿Eliminar el cálculo seleccionado?", parent=ventana
+            ):
                 identificador = lista.selection()[0]
                 try:
                     self.historial.eliminar(identificador)
@@ -372,8 +517,12 @@ class Aplicacion(tk.Tk):
                 self.refrescar_historial()
 
         ttk.Button(acciones, text="Abrir cálculo", command=abrir).pack(side="left")
-        ttk.Button(acciones, text="Ver resolución guardada", command=ver_informe).pack(side="left", padx=8)
-        ttk.Button(acciones, text="×  Eliminar", style="Danger.TButton", command=eliminar).pack(side="left", padx=8)
+        ttk.Button(acciones, text="Ver resolución guardada", command=ver_informe).pack(
+            side="left", padx=8
+        )
+        ttk.Button(acciones, text="×  Eliminar", style="Danger.TButton", command=eliminar).pack(
+            side="left", padx=8
+        )
         lista.bind("<Double-1>", lambda _: abrir())
         lista.bind("<Return>", lambda _: abrir())
         busqueda.trace_add("write", lambda *_: actualizar())
@@ -390,9 +539,15 @@ class Aplicacion(tk.Tk):
         casos = generar_banco()
         marco = ttk.Frame(ventana, padding=16)
         marco.pack(fill="both", expand=True)
-        ttk.Label(marco, text="1 000 ejercicios sintéticos · 100 por método", style="Subtitle.TLabel").pack(anchor="w")
-        ttk.Label(marco, text="Se guardan en tu biblioteca solo cuando los desarrollas. No reemplazan tus ejercicios.",
-                  style="Muted.TLabel", wraplength=800).pack(anchor="w", pady=(6, 12))
+        ttk.Label(
+            marco, text="1 000 ejercicios sintéticos · 100 por método", style="Subtitle.TLabel"
+        ).pack(anchor="w")
+        ttk.Label(
+            marco,
+            text="Se guardan en tu biblioteca solo cuando los desarrollas. No reemplazan tus ejercicios.",
+            style="Muted.TLabel",
+            wraplength=800,
+        ).pack(anchor="w", pady=(6, 12))
         filtro = tk.StringVar(value="Todos")
         modos = ["Todos", *dict.fromkeys(c["datos"]["modo"] for c in casos)]
         selector = SelectorRedondeado(marco, textvariable=filtro, values=modos, state="readonly")
@@ -426,7 +581,9 @@ class Aplicacion(tk.Tk):
                 self.mostrar(caso["modulo"])
                 ventana.destroy()
 
-        ttk.Button(marco, text="Abrir ejercicio para resolver", command=abrir).pack(anchor="e", pady=(12, 0))
+        ttk.Button(marco, text="Abrir ejercicio para resolver", command=abrir).pack(
+            anchor="e", pady=(12, 0)
+        )
         lista.bind("<Double-1>", lambda _: abrir())
         lista.bind("<Return>", lambda _: abrir())
         filtro.trace_add("write", filtrar)
@@ -444,12 +601,19 @@ class Aplicacion(tk.Tk):
             if datos.get("modo") not in panel.modos:
                 raise ValueError("El cálculo guardado usa un modo desconocido.")
             filas = datos.get("insumos", [])
-            if (any(not isinstance(datos.get(clave), str) for clave in panel.modos[datos["modo"]])
-                    or not isinstance(filas, list) or any(
-                        not isinstance(fila, dict) or
-                        any(not isinstance(valor, bool if clave == "es_laboral" else str)
-                            for clave, valor in fila.items()) for fila in filas)
-                    or (panel.modulo.tabla_insumos and "insumos" not in datos)):
+            if (
+                any(not isinstance(datos.get(clave), str) for clave in panel.modos[datos["modo"]])
+                or not isinstance(filas, list)
+                or any(
+                    not isinstance(fila, dict)
+                    or any(
+                        not isinstance(valor, bool if clave == "es_laboral" else str)
+                        for clave, valor in fila.items()
+                    )
+                    for fila in filas
+                )
+                or (panel.modulo.tabla_insumos and "insumos" not in datos)
+            ):
                 raise ValueError("El cálculo guardado contiene entradas dañadas.")
         except (OSError, ValueError, TypeError, RecursionError) as error:
             messagebox.showerror("No se pudo abrir el cálculo", str(error), parent=padre or self)
@@ -462,21 +626,32 @@ class Aplicacion(tk.Tk):
         return True
 
     def guardar_calculo(self, panel, *, copia=False):
+        """Guarda datos e informe juntos. Solo quita la marca de borrador al terminar."""
         if panel.resultado is None or panel.etapa not in (3, 4):
             return False
         try:
-            registro = self.historial.guardar(panel.modulo.clave, panel.titulo.get().strip() or panel.objetivo.get(),
-                                              panel.texto_enunciado(), panel.recoger_datos(),
-                                              None if copia else panel.identificador,
-                                              resolucion={"resultado": asdict(panel.resultado),
-                                                          "informe": panel.informe_completo(),
-                                                          "decimales": self.decimales.get()})
+            registro = self.historial.guardar(
+                panel.modulo.clave,
+                panel.titulo.get().strip() or panel.objetivo.get(),
+                panel.texto_enunciado(),
+                panel.recoger_datos(),
+                None if copia else panel.identificador,
+                resolucion={
+                    "resultado": asdict(panel.resultado),
+                    "informe": panel.informe_completo(),
+                    "decimales": self.decimales.get(),
+                },
+            )
         except (OSError, ValueError, TypeError) as error:
             panel.estado.set(f"No se pudo guardar el cálculo. {error}")
             return False
         panel.identificador = registro["id"]
         panel.borrador = False
-        panel.estado.set("Ejercicio guardado en tu biblioteca local." if not copia else "Copia guardada como otro ejercicio.")
+        panel.estado.set(
+            "Ejercicio guardado en tu biblioteca local."
+            if not copia
+            else "Copia guardada como otro ejercicio."
+        )
         return True
 
     def abrir_demo(self):
@@ -484,7 +659,11 @@ class Aplicacion(tk.Tk):
 
     def cerrar(self):
         if any(panel.tiene_borradores for panel in self._paneles.values()):
-            if not messagebox.askyesno("Cerrar DIROPE Calc", "¿Cerrar y descartar los cálculos de esta sesión?", parent=self):
+            if not messagebox.askyesno(
+                "Cerrar DIROPE Calc",
+                "¿Cerrar y descartar los cálculos de esta sesión?",
+                parent=self,
+            ):
                 return
         self.destroy()
 
@@ -514,7 +693,11 @@ class Aplicacion(tk.Tk):
         try:
             self.preferencias.guardar_tema(tema)
         except OSError:
-            messagebox.showwarning("Preferencia no guardada", "El tema se aplicó, pero no se pudo guardar la preferencia para el próximo inicio.", parent=self)
+            messagebox.showwarning(
+                "Preferencia no guardada",
+                "El tema se aplicó, pero no se pudo guardar la preferencia para el próximo inicio.",
+                parent=self,
+            )
             return False
         return True
 
@@ -538,21 +721,33 @@ class Aplicacion(tk.Tk):
 
     def report_callback_exception(self, tipo, valor, traza):
         panel = getattr(self, "_paneles", {}).get(getattr(self, "activo", None))
-        logging.error("Error inesperado en la interfaz (módulo=%s, método=%s, etapa=%s, tema=%s)",
-                      getattr(self, "activo", None), getattr(panel, "modo_actual", None),
-                      getattr(panel, "etapa", None), getattr(self, "nombre_tema", None), exc_info=(tipo, valor, traza))
+        logging.error(
+            "Error inesperado en la interfaz (módulo=%s, método=%s, etapa=%s, tema=%s)",
+            getattr(self, "activo", None),
+            getattr(panel, "modo_actual", None),
+            getattr(panel, "etapa", None),
+            getattr(self, "nombre_tema", None),
+            exc_info=(tipo, valor, traza),
+        )
         if getattr(self, "aviso_error_abierto", False):
             return
-        logging.error("Entorno del error:\n%s", informacion_entorno(self, carpeta_datos=self.historial.carpeta))
+        logging.error(
+            "Entorno del error:\n%s",
+            informacion_entorno(self, carpeta_datos=self.historial.carpeta),
+        )
         self.aviso_error_abierto = True
         try:
             cerrar_opciones(self)
-            refrescar = messagebox.askyesno("No se pudo completar la operación",
-                                 "Ocurrió un error inesperado. No es un aviso de validación de datos.\n\n"
-                                 f"Detalle técnico: {tipo.__name__}: {valor}\n\n"
-                                 f"Registro: {carpeta_local() / 'registro.log'}\n\n"
-                                 "Puedes copiar el diagnóstico en Ajustes → Información y diagnóstico.\n\n"
-                                 "¿Refrescar la aplicación conservando los datos y borradores?", icon="error", parent=self)
+            refrescar = messagebox.askyesno(
+                "No se pudo completar la operación",
+                "Ocurrió un error inesperado. No es un aviso de validación de datos.\n\n"
+                f"Detalle técnico: {tipo.__name__}: {valor}\n\n"
+                f"Registro: {carpeta_local() / 'registro.log'}\n\n"
+                "Puedes copiar el diagnóstico en Ajustes → Información y diagnóstico.\n\n"
+                "¿Refrescar la aplicación conservando los datos y borradores?",
+                icon="error",
+                parent=self,
+            )
             if refrescar:
                 self.refrescar_app()
         finally:

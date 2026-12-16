@@ -12,8 +12,10 @@ def color_ambiental(x, y, esquinas):
     """Interpolación bilineal de colores RGB; coordenadas normalizadas y acotadas."""
     x, y = max(0, min(1, x)), max(0, min(1, y))
     pesos = ((1 - x) * (1 - y), x * (1 - y), (1 - x) * y, x * y)
-    canales = [round(sum(int(color[i:i + 2], 16) * peso for color, peso in zip(esquinas, pesos)))
-               for i in (1, 3, 5)]
+    canales = [
+        round(sum(int(color[i : i + 2], 16) * peso for color, peso in zip(esquinas, pesos)))
+        for i in (1, 3, 5)
+    ]
     return "#%02x%02x%02x" % tuple(canales)
 
 
@@ -56,8 +58,19 @@ class LienzoAmbiental(tk.Canvas):
         origen_y = self.winfo_rooty() - raiz.winfo_rooty()
         esquinas = colores.get("fondo_ambiental")
         motor = redondeado.usa_pillow()
-        firma = (ancho, alto, total_x, total_y, origen_x, origen_y, esquinas,
-                 colores["fondo"], colores["texto"], motor, self.tk.call("tk", "scaling"))
+        firma = (
+            ancho,
+            alto,
+            total_x,
+            total_y,
+            origen_x,
+            origen_y,
+            esquinas,
+            colores["fondo"],
+            colores["texto"],
+            motor,
+            self.tk.call("tk", "scaling"),
+        )
         if firma == self.firma:
             return
         self.firma = firma
@@ -85,8 +98,15 @@ class LienzoAmbiental(tk.Canvas):
             self.create_image(0, 0, anchor="nw", image=self.imagen, tags="ambiente")
         if self.titulo is not None:
             fuente = ttk.Style(self).lookup("Title.TLabel", "font")
-            self.create_text(0, alto / 2, text=self.titulo, anchor="w", fill=colores["texto"],
-                             font=fuente, tags="ambiente")
+            self.create_text(
+                0,
+                alto / 2,
+                text=self.titulo,
+                anchor="w",
+                fill=colores["texto"],
+                font=fuente,
+                tags="ambiente",
+            )
 
 
 class FondoAmbiental(ttk.Frame):

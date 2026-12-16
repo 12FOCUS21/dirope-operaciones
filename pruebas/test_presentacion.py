@@ -10,7 +10,14 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 from dirope.banco import generar_banco
 from dirope.interfaz.componentes import (
-    ACENTO, FONDO, NOCHE, PRIMARIO, SECUNDARIO, SUPERFICIE, TEXTO, TEXTO_SOBRE_OSCURO,
+    ACENTO,
+    FONDO,
+    NOCHE,
+    PRIMARIO,
+    SECUNDARIO,
+    SUPERFICIE,
+    TEXTO,
+    TEXTO_SOBRE_OSCURO,
     resumen_resultado,
 )
 from dirope.interfaz.matematicas import componer
@@ -42,7 +49,10 @@ class Presentacion(unittest.TestCase):
         self.assertEqual(indicadores[-1].unidad, "unidades/h")
 
     def test_agrupa_insumos_sin_perder_costo(self):
-        datos = dict(produccion=100, insumos=[dict(nombre=f"Insumo {i}", cantidad=1, precio=i) for i in range(1, 8)])
+        datos = dict(
+            produccion=100,
+            insumos=[dict(nombre=f"Insumo {i}", cantidad=1, precio=i) for i in range(1, 8)],
+        )
         resultado = MULTIFACTOR.calcular(datos)
         indicadores, serie, _, _ = resumen_resultado("multifactor", resultado)
         self.assertEqual(len(serie), 5)
@@ -53,13 +63,22 @@ class Presentacion(unittest.TestCase):
     def test_contraste_de_textos_principales(self):
         # Fórmula de luminancia relativa sRGB de WCAG; no sustituye una auditoría completa.
         def luminancia(color):
-            canales = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-            lineales = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in canales]
+            canales = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+            lineales = [
+                c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in canales
+            ]
             return sum(c * peso for c, peso in zip(lineales, (0.2126, 0.7152, 0.0722)))
 
-        for texto, fondo in ((TEXTO, FONDO), (SECUNDARIO, FONDO), (SECUNDARIO, SUPERFICIE),
-                             (PRIMARIO, SUPERFICIE), (SUPERFICIE, PRIMARIO), (SUPERFICIE, NOCHE),
-                             (ACENTO, SUPERFICIE), (TEXTO_SOBRE_OSCURO, NOCHE)):
+        for texto, fondo in (
+            (TEXTO, FONDO),
+            (SECUNDARIO, FONDO),
+            (SECUNDARIO, SUPERFICIE),
+            (PRIMARIO, SUPERFICIE),
+            (SUPERFICIE, PRIMARIO),
+            (SUPERFICIE, NOCHE),
+            (ACENTO, SUPERFICIE),
+            (TEXTO_SOBRE_OSCURO, NOCHE),
+        ):
             claro, oscuro = sorted((luminancia(texto), luminancia(fondo)), reverse=True)
             with self.subTest(texto=texto, fondo=fondo):
                 self.assertGreaterEqual((claro + 0.05) / (oscuro + 0.05), 4.5)

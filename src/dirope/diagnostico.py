@@ -13,7 +13,11 @@ def huella_codigo(carpeta):
     """Identifica copias del código aunque se descarguen como ZIP, sin requerir Git."""
     carpeta = Path(carpeta)
     rutas = [carpeta / "iniciar.py", *sorted((carpeta / "src" / "dirope").rglob("*.py"))]
-    rutas.extend(carpeta / nombre for nombre in ("preparar.py", "requirements.txt") if (carpeta / nombre).is_file())
+    rutas.extend(
+        carpeta / nombre
+        for nombre in ("preparar.py", "requirements.txt")
+        if (carpeta / nombre).is_file()
+    )
     huella = sha256()
     try:
         for ruta in rutas:
@@ -29,7 +33,11 @@ def huella_codigo(carpeta):
 
 def informacion_entorno(raiz=None, *, carpeta_programa=None, carpeta_datos=None):
     """Texto copiable: versiones, rutas y huella; no incluye entradas ni resoluciones."""
-    programa = Path(carpeta_programa) if carpeta_programa is not None else Path(__file__).resolve().parents[2]
+    programa = (
+        Path(carpeta_programa)
+        if carpeta_programa is not None
+        else Path(__file__).resolve().parents[2]
+    )
     datos = Path(carpeta_datos) if carpeta_datos is not None else carpeta_local()
 
     def version(nombre):
@@ -42,23 +50,32 @@ def informacion_entorno(raiz=None, *, carpeta_programa=None, carpeta_datos=None)
 
     try:
         if raiz is not None:
-            tk = f'Tcl {raiz.tk.call("info", "patchlevel")} / Tk {raiz.tk.call("set", "tk_patchLevel")}'
+            tk = f"Tcl {raiz.tk.call('info', 'patchlevel')} / Tk {raiz.tk.call('set', 'tk_patchLevel')}"
         else:
             import tkinter
+
             tk = f"Tcl {tkinter.TclVersion} / Tk {tkinter.TkVersion} (módulo disponible; ventana no probada)"
     except Exception as error:
         # El diagnóstico debe seguir disponible incluso si Tk no se instaló o ya se cerró.
         tk = f"No disponible: {error}"
 
-    return "\n".join((
-        "DIROPE Calc · Diagnóstico local", "",
-        f"Código (huella): {huella_codigo(programa)}",
-        f"Python: {platform.python_version()}", f"Ejecutable Python: {sys.executable}",
-        f"Sistema: {platform.platform()}", f"Tcl/Tk: {tk}",
-        f"Pillow: {version('Pillow')}", f"ReportLab: {version('reportlab')}",
-        f"Carpeta del programa: {programa}", f"Carpeta de datos: {datos}",
-        f"Registro de errores: {carpeta_local() / 'registro.log'}", "",
-        "Reproducción: anota qué botón pulsaste, el método y la hora del error.",
-        "Para soporte, adjunta este diagnóstico y el fragmento reciente de registro.log.",
-        "No se han leído ejercicios ni enviado datos por internet. Las rutas pueden incluir tu nombre de usuario.",
-    ))
+    return "\n".join(
+        (
+            "DIROPE Calc · Diagnóstico local",
+            "",
+            f"Código (huella): {huella_codigo(programa)}",
+            f"Python: {platform.python_version()}",
+            f"Ejecutable Python: {sys.executable}",
+            f"Sistema: {platform.platform()}",
+            f"Tcl/Tk: {tk}",
+            f"Pillow: {version('Pillow')}",
+            f"ReportLab: {version('reportlab')}",
+            f"Carpeta del programa: {programa}",
+            f"Carpeta de datos: {datos}",
+            f"Registro de errores: {carpeta_local() / 'registro.log'}",
+            "",
+            "Reproducción: anota qué botón pulsaste, el método y la hora del error.",
+            "Para soporte, adjunta este diagnóstico y el fragmento reciente de registro.log.",
+            "No se han leído ejercicios ni enviado datos por internet. Las rutas pueden incluir tu nombre de usuario.",
+        )
+    )

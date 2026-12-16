@@ -1,6 +1,6 @@
 "use strict";
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const form = $("calculadora");
 const metodo = $("metodo");
 const controles = new Map();
@@ -10,8 +10,18 @@ const revisionWeb = new URL(document.currentScript.src).search;
 const borradores = new Map();
 const modos = [];
 const revisados = new Set();
-let worker, espera, activo, listo = false, pendiente = null, secuencia = 0, informeURL;
-let revision, demorar, esperaCalculo, mostrarTodo = false, editado = false;
+let worker,
+  espera,
+  activo,
+  listo = false,
+  pendiente = null,
+  secuencia = 0,
+  informeURL;
+let revision,
+  demorar,
+  esperaCalculo,
+  mostrarTodo = false,
+  editado = false;
 
 function nodo(etiqueta, clase, texto) {
   const elemento = document.createElement(etiqueta);
@@ -36,7 +46,9 @@ function detenerMotor() {
   $("calcular").disabled = true;
 }
 
-function fallo(mensaje = "No se pudo cargar el motor. Revisa la conexión, reintenta o descarga el ZIP de escritorio.") {
+function fallo(
+  mensaje = "No se pudo cargar el motor. Revisa la conexión, reintenta o descarga el ZIP de escritorio.",
+) {
   detenerMotor();
   estado(mensaje, true);
 }
@@ -49,7 +61,9 @@ function arrancar() {
     return;
   }
   if (!window.WebAssembly || !window.Worker) {
-    fallo("Este navegador no admite el motor. Prueba con uno actualizado o usa el ZIP de escritorio.");
+    fallo(
+      "Este navegador no admite el motor. Prueba con uno actualizado o usa el ZIP de escritorio.",
+    );
     return;
   }
   try {
@@ -57,9 +71,16 @@ function arrancar() {
     ruta.search = revisionWeb;
     const motor = new Worker(ruta);
     worker = motor;
-    espera = setTimeout(() => fallo("El motor tardó demasiado. Revisa la conexión y reintenta, o usa el ZIP de escritorio."), 90000);
+    espera = setTimeout(
+      () =>
+        fallo(
+          "El motor tardó demasiado. Revisa la conexión y reintenta, o usa el ZIP de escritorio.",
+        ),
+      90000,
+    );
     motor.onerror = () => {
-      if (worker === motor) fallo("Se interrumpió el motor. Reintenta para continuar o usa el ZIP de escritorio.");
+      if (worker === motor)
+        fallo("Se interrumpió el motor. Reintenta para continuar o usa el ZIP de escritorio.");
     };
     motor.onmessageerror = () => {
       if (worker === motor) fallo();
@@ -74,6 +95,7 @@ function arrancar() {
         estado("Motor listo. El cálculo se ejecuta en este dispositivo.");
         revisar();
       }
+      // Cada edición invalida los identificadores de respuestas que aún están en camino.
       if (data.tipo === "respuesta" && data.id === pendiente) presentar(data.resultado);
       if (data.tipo === "revisado" && data.id === revision) mostrarErrores(data.errores, false);
     };
@@ -155,9 +177,14 @@ function valorDe(entrada) {
 }
 
 function leerFilas() {
-  return Array.from($("filas").children, (_, indice) => Object.fromEntries(
-    modos[activo].tabla.campos.map(({ clave }) => [clave, valorDe(controles.get(`insumos.${indice}.${clave}`).entrada)])
-  ));
+  return Array.from($("filas").children, (_, indice) =>
+    Object.fromEntries(
+      modos[activo].tabla.campos.map(({ clave }) => [
+        clave,
+        valorDe(controles.get(`insumos.${indice}.${clave}`).entrada),
+      ]),
+    ),
+  );
 }
 
 function renderizarFilas(filas) {
@@ -168,7 +195,8 @@ function renderizarFilas(filas) {
   filas.forEach((valores, indice) => {
     const fila = nodo("fieldset", "fila");
     const grilla = nodo("div", "grilla");
-    for (const def of tabla.campos) grilla.append(campo(def, `insumos.${indice}.${def.clave}`, valores[def.clave]));
+    for (const def of tabla.campos)
+      grilla.append(campo(def, `insumos.${indice}.${def.clave}`, valores[def.clave]));
     const quitar = nodo("button", "secundario quitar", "Quitar fila");
     quitar.type = "button";
     quitar.setAttribute("aria-label", `Quitar fila ${indice + 1}`);
@@ -198,8 +226,14 @@ function leerEjercicio() {
   return { modulo: modo.modulo, datos, titulo: $("nombre").value, enunciado: $("enunciado").value };
 }
 
+// Cada método conserva sus entradas solo mientras la página siga abierta.
 function guardarBorrador() {
-  borradores.set(activo, { ...leerEjercicio(), ejemplo: $("ejemplo").value, abrir: $("planteamiento").open, cambiado: editado });
+  borradores.set(activo, {
+    ...leerEjercicio(),
+    ejemplo: $("ejemplo").value,
+    abrir: $("planteamiento").open,
+    cambiado: editado,
+  });
 }
 
 function actualizarCalidad() {
@@ -220,24 +254,38 @@ function mostrarModo(caso) {
 }
 
 function mostrarCasos(lista, casos) {
-  $(lista).replaceChildren(...casos.map(caso => {
-    const item = nodo("li");
-    const boton = nodo("button", "secundario", caso.nombre);
-    boton.type = "button";
-    boton.onclick = () => {
-      const destino = modos.findIndex(m => m.modulo === caso.modulo && m.nombre === caso.datos.modo);
-      guardarBorrador();
-      if (borradores.get(destino)?.cambiado && !confirm("¿Reemplazar los datos de este método por los de este ejercicio?")) return;
-      metodo.value = destino;
-      mostrarModo(caso);
-      $("nombre").focus();
-    };
-    item.append(boton);
-    return item;
-  }));
+  $(lista).replaceChildren(
+    ...casos.map((caso) => {
+      const item = nodo("li");
+      const boton = nodo("button", "secundario", caso.nombre);
+      boton.type = "button";
+      boton.onclick = () => {
+        const destino = modos.findIndex(
+          (m) => m.modulo === caso.modulo && m.nombre === caso.datos.modo,
+        );
+        guardarBorrador();
+        if (
+          borradores.get(destino)?.cambiado &&
+          !confirm("¿Reemplazar los datos de este método por los de este ejercicio?")
+        )
+          return;
+        metodo.value = destino;
+        mostrarModo(caso);
+        $("nombre").focus();
+      };
+      item.append(boton);
+      return item;
+    }),
+  );
 }
 
-function mostrarCampos({ datos = {}, titulo = "", enunciado = "", abrir = false, cambiado = false } = {}) {
+function mostrarCampos({
+  datos = {},
+  titulo = "",
+  enunciado = "",
+  abrir = false,
+  cambiado = false,
+} = {}) {
   const modo = modos[activo];
   invalidar();
   editado = cambiado;
@@ -249,13 +297,15 @@ function mostrarCampos({ datos = {}, titulo = "", enunciado = "", abrir = false,
   $("planteamiento").open = abrir;
   $("nota").hidden = !modo.nota;
   $("nota-texto").textContent = modo.nota;
-  $("campos").replaceChildren(...modo.grupos.map(grupo => {
-    const seccion = nodo("fieldset", "grupo");
-    const grilla = nodo("div", "grilla");
-    for (const def of grupo.campos) grilla.append(campo(def, def.clave, datos[def.clave]));
-    seccion.append(nodo("legend", "", grupo.titulo), grilla);
-    return seccion;
-  }));
+  $("campos").replaceChildren(
+    ...modo.grupos.map((grupo) => {
+      const seccion = nodo("fieldset", "grupo");
+      const grilla = nodo("div", "grilla");
+      for (const def of grupo.campos) grilla.append(campo(def, def.clave, datos[def.clave]));
+      seccion.append(nodo("legend", "", grupo.titulo), grilla);
+      return seccion;
+    }),
+  );
   $("insumos").hidden = !modo.tabla;
   if (modo.tabla) {
     $("insumos-titulo").textContent = modo.tabla.titulo;
@@ -273,7 +323,10 @@ function revisar() {
   if (!listo || pendiente !== null || (revisados.size === 0 && !mostrarTodo)) return;
   clearTimeout(demorar);
   revision = ++secuencia;
-  demorar = setTimeout(() => worker?.postMessage({ tipo: "revisar", id: revision, solicitud: leerEjercicio() }), 160);
+  demorar = setTimeout(
+    () => worker?.postMessage({ tipo: "revisar", id: revision, solicitud: leerEjercicio() }),
+    160,
+  );
 }
 
 function mostrarErrores(errores, enfocar, mensaje) {
@@ -355,17 +408,24 @@ form.addEventListener("focusout", ({ target }) => {
     revisar();
   }
 });
-form.addEventListener("submit", evento => {
+form.addEventListener("submit", (evento) => {
   evento.preventDefault();
   if (!listo || pendiente !== null) return;
   invalidar();
   $("validacion").textContent = "Calculando…";
   $("calcular").disabled = true;
   pendiente = ++secuencia;
-  esperaCalculo = setTimeout(() => fallo("El cálculo tardó demasiado. Se conservan tus datos: pulsa Reintentar para recuperar el motor."), 30000);
+  esperaCalculo = setTimeout(
+    () =>
+      fallo(
+        "El cálculo tardó demasiado. Se conservan tus datos: pulsa Reintentar para recuperar el motor.",
+      ),
+    30000,
+  );
   worker.postMessage({ tipo: "calcular", id: pendiente, solicitud: leerEjercicio() });
 });
 
+// preparar_web.py inserta el catálogo en el HTML para poder editar mientras arranca Python.
 function cargarCatalogo() {
   const datos = JSON.parse($("catalogo-web").textContent);
   const orden = document.createDocumentFragment();

@@ -1,4 +1,5 @@
 """Pruebas de reapertura local e informe paginado."""
+
 import importlib.util
 import re
 import sys
@@ -22,10 +23,14 @@ class Entrega(unittest.TestCase):
             guardar_informe_html(ruta, "Producción válida: 1 500.25")
             for operacion in ("fsync", "replace"):
                 with self.subTest(operacion=operacion):
-                    with patch(f"dirope.informe.os.{operacion}", side_effect=OSError("Disco no disponible")):
+                    with patch(
+                        f"dirope.informe.os.{operacion}", side_effect=OSError("Disco no disponible")
+                    ):
                         with self.assertRaises(OSError):
                             guardar_informe_html(ruta, "No debe reemplazar el anterior")
-                    self.assertEqual(ruta.read_text(encoding="utf-8"), "Producción válida: 1 500.25")
+                    self.assertEqual(
+                        ruta.read_text(encoding="utf-8"), "Producción válida: 1 500.25"
+                    )
                     self.assertEqual(list(Path(temporal).iterdir()), [ruta])
             guardar_informe_html(ruta, "Actualización completa")
             self.assertEqual(ruta.read_text(encoding="utf-8"), "Actualización completa")
@@ -38,7 +43,9 @@ class Entrega(unittest.TestCase):
         with TemporaryDirectory() as temporal:
             ruta = Path(temporal) / "informe.pdf"
             ruta.write_bytes(b"Documento anterior")
-            with patch("reportlab.platypus.SimpleDocTemplate.build", side_effect=OSError("Disco lleno")):
+            with patch(
+                "reportlab.platypus.SimpleDocTemplate.build", side_effect=OSError("Disco lleno")
+            ):
                 with self.assertRaisesRegex(RuntimeError, "Disco lleno"):
                     informe_pdf(ruta, "Prueba", "", analisis, resultado, 4)
             self.assertEqual(ruta.read_bytes(), b"Documento anterior")
@@ -52,7 +59,9 @@ class Entrega(unittest.TestCase):
             self.assertEqual(registro["version"], 1)
             historial = Historial(carpeta)
             self.assertEqual(historial.abrir(registro["id"])["datos"], datos)
-            actualizado = historial.guardar("capacidad", "Otro turno", "", dict(datos, meta="2.4"), registro["id"])
+            actualizado = historial.guardar(
+                "capacidad", "Otro turno", "", dict(datos, meta="2.4"), registro["id"]
+            )
             self.assertEqual(actualizado["id"], registro["id"])
             self.assertEqual(historial.abrir(registro["id"]), actualizado)
             (carpeta / "dañado.json").write_text("{", encoding="utf-8")

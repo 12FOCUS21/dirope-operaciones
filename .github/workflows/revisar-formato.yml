@@ -1,16 +1,88 @@
-name: Revisión temporal de formato de DIROPE Calc
+name: Verificar la reorganización de DIROPE Calc
 on:
   push:
     branches: [mejora/organizacion-dirope-calc]
 permissions:
   contents: read
 jobs:
-  revisar:
+  formato-y-entrega:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      matrix:
-        grupo: [interfaz, calculos, pruebas, herramientas, web]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar código, formato y equivalencia de Python
+        run: |
+          python -m pip install --quiet ruff==0.11.12
+          python - <<'PY'
+          import ast, json, difflib, subprocess
+          from pathlib import Path
+
+          class SinDocumentacion(ast.NodeTransformer):
+              def generic_visit(self, nodo):
+                  if isinstance(nodo, (ast.Module, ast.FunctionDef, ast.ClassDef)) and ast.get_docstring(nodo) is not None:
+                      nodo.body.pop(0)
+                  return super().generic_visit(nodo)
+
+          def codigo(texto):
+              return ast.dump(SinDocumentacion().visit(ast.parse(texto)))
+
+          base = "b6ae9197f103a298298a162bec44c232e3c460f4"
+          originales = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", base], text=True)
+          revisados = 0
+          for nombre in originales.splitlines():
+              if not nombre.endswith(".py") or nombre in ("iniciar.py", "verificar_contraste.py", "generar_banco.py", "pruebas/test_fondos.py"):
+                  continue
+              anterior = subprocess.check_output(["git", "show", base + ":" + nombre]).decode("utf-8-sig")
+              assert codigo(anterior) == codigo(Path(nombre).read_text(encoding="utf-8-sig")), nombre
+              revisados += 1
+          print("Archivos equivalentes sin contar documentación:", revisados)
+
+          rutas = sorted(Path(".").rglob("*.py"))
+          originales = {ruta: ruta.read_text(encoding="utf-8-sig") for ruta in rutas}
+          subprocess.run(["ruff", "format", "."], check=True)
+          for ruta, antes in originales.items():
+              despues = ruta.read_text(encoding="utf-8-sig")
+              if antes == despues:
+                  continue
+              assert codigo(antes) == codigo(despues), ruta
+              print("Archivo", ruta)
+              a, b = antes.splitlines(), despues.splitlines()
+              for op, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+                  if op != "equal":
+                      print("Cambio", json.dumps([i, j, b[k:l]], ensure_ascii=False))
+              print("Fin", ruta)
+          PY
+          ruff check --select F821,E9 .
+          npx --yes prettier@3.5.3 --check web/app.js web/motor.js web/estilos.css pruebas/web/navegador.cjs
+      - name: Verificar el banco, el material del curso y el ZIP de escritorio
+        run: |
+          python herramientas/generar_banco.py
+          git diff --exit-code --stat -- ejemplos/banco_generado.json
+          python herramientas/verificar_contraste.py
+          python herramientas/empaquetar.py
+          python - <<'PY'
+          import subprocess
+          from zipfile import ZipFile
+          from pathlib import Path
+          assert Path("docs/curso/DIROPE.01.docx").is_file()
+          with ZipFile("dist/DIROPE-Calc.zip") as archivo:
+              assert archivo.testzip() is None
+              assert "DIROPE Calc/src/dirope/interfaz/comprobacion.py" in archivo.namelist()
+              assert "DIROPE Calc/cargar_practica.py" in archivo.namelist()
+              assert not any(p.endswith(".docx") for p in archivo.namelist())
+          subprocess.run(["git","archive","--format=zip","-o","dist/fuente.zip","HEAD"], check=True)
+          with ZipFile("dist/fuente.zip") as archivo:
+              assert not any(p.endswith(".docx") for p in archivo.namelist())
+          PY
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,41 +90,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Revisar sangría y comparar la sintaxis de Python
-        env:
-          GRUPO: ${{ matrix.grupo }}
-        run: |
-          python -m pip install --quiet ruff==0.11.12
-          python - <<'PY'
-          import ast
-          import difflib
-          import json
-          import os
-          from pathlib import Path
-          import subprocess
-
-          grupo = os.environ["GRUPO"]
-          rutas = {
-              "interfaz": list(Path("src/dirope/interfaz").glob("*.py")),
-              "calculos": list(Path("src/dirope").glob("*.py")) + list(Path("src/dirope/modulos").glob("*.py")),
-              "pruebas": list(Path("pruebas").glob("*.py")),
-              "herramientas": list(Path(".").glob("*.py")) + list(Path("herramientas").glob("*.py")),
-              "web": [Path("web/app.js"), Path("web/motor.js"), Path("web/estilos.css"), Path("pruebas/web/navegador.cjs")],
-          }[grupo]
-          originales = {ruta: ruta.read_text(encoding="utf-8-sig") for ruta in rutas}
-          if grupo == "web":
-              subprocess.run(["npx", "--yes", "prettier@3.5.3", "--print-width", "100", "--write", *rutas], check=True)
-          else:
-              subprocess.run(["ruff", "format", "--target-version", "py310", "--line-length", "100", *rutas], check=True)
-          for ruta in sorted(rutas):
-              antes = originales[ruta]
-              despues = ruta.read_text(encoding="utf-8-sig")
-              if ruta.suffix == ".py":
-                  assert ast.dump(ast.parse(antes)) == ast.dump(ast.parse(despues)), ruta
-              a, b = antes.splitlines(), despues.splitlines()
-              print("Archivo", ruta)
-              for op, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-                  if op != "equal":
-                      print("Cambio", json.dumps([i, j, b[k:l]], ensure_ascii=False))
-              print("Fin", ruta)
-          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm --prefix web ci --ignore-scripts --no-audit --no-fund
+      - run: python herramientas/preparar_web.py
+      - run: python -m unittest discover -s pruebas -p test_web.py
+      - run: npx --no-install playwright install --with-deps chromium
+        working-directory: web
+      - run: npm --prefix web run probar

@@ -60,16 +60,25 @@ ELEMENTOS = {
     "techo": "Redondeo hacia arriba al menor entero mayor o igual que el valor calculado.",
     "ajuste": "Regla del modelo original: entero más próximo si la distancia es como máximo 0.01; en otro caso, techo.",
 }
-for simbolo, descripcion in (("Q", "Producción"), ("I", "Cantidad del recurso"),
-                              ("P", "Productividad"), ("H", "Horas-persona"),
-                              ("N", "Personal calculado, antes del ajuste a personas enteras")):
+for simbolo, descripcion in (
+    ("Q", "Producción"),
+    ("I", "Cantidad del recurso"),
+    ("P", "Productividad"),
+    ("H", "Horas-persona"),
+    ("N", "Personal calculado, antes del ajuste a personas enteras"),
+):
     for subindice, escenario in (("₀", "inicial"), ("₁", "final")):
         ELEMENTOS[simbolo + subindice] = f"{descripcion} del escenario {escenario}."
 for subindice, escenario in (("₀", "actual"), ("₁", "necesario")):
-    ELEMENTOS[f"N{subindice} entero"] = f"Personal {escenario} después de aplicar la regla de ajuste del modelo original."
+    ELEMENTOS[f"N{subindice} entero"] = (
+        f"Personal {escenario} después de aplicar la regla de ajuste del modelo original."
+    )
 
-_PATRON = re.compile(r"(?<![\w$])(?:" + "|".join(
-    re.escape(clave) for clave in sorted(ELEMENTOS, key=len, reverse=True)) + r")(?![\w$])")
+_PATRON = re.compile(
+    r"(?<![\w$])(?:"
+    + "|".join(re.escape(clave) for clave in sorted(ELEMENTOS, key=len, reverse=True))
+    + r")(?![\w$])"
+)
 
 OPERADORES = {
     "=": "Igualdad: ambos lados representan el mismo valor.",
@@ -89,8 +98,11 @@ def elementos_formula(formula):
     for clave in claves:
         descripcion = ELEMENTOS[clave]
         if clave == "defectos":
-            descripcion = ("Porcentaje de producción no conforme, expresado entre 0 y 100."
-                           if "defectos / 100" in formula else "Cantidad de unidades no conformes.")
+            descripcion = (
+                "Porcentaje de producción no conforme, expresado entre 0 y 100."
+                if "defectos / 100" in formula
+                else "Cantidad de unidades no conformes."
+            )
         elementos.append((clave, descripcion))
     return tuple(elementos)
 
@@ -107,13 +119,18 @@ def leyenda_formula(formula):
     elementos = (*elementos_formula(formula), *operadores_expresion(formula))
     if not elementos:
         return ""
-    return "Elementos de la fórmula\n" + "\n".join(f"{clave}: {texto}" for clave, texto in elementos)
+    return "Elementos de la fórmula\n" + "\n".join(
+        f"{clave}: {texto}" for clave, texto in elementos
+    )
 
 
 def elementos_sustitucion(expresion):
     """Solo funciones y operaciones: las cifras son los datos del ejercicio."""
-    funciones = tuple((clave, ELEMENTOS[clave]) for clave in ("techo", "ajuste")
-                      if re.search(r"\b" + clave + r"\(", expresion))
+    funciones = tuple(
+        (clave, ELEMENTOS[clave])
+        for clave in ("techo", "ajuste")
+        if re.search(r"\b" + clave + r"\(", expresion)
+    )
     return (*funciones, *operadores_expresion(expresion))
 
 
@@ -122,4 +139,6 @@ def leyenda_sustitucion(expresion):
     elementos = elementos_sustitucion(expresion)
     if not elementos:
         return ""
-    return "Elementos de la expresión\n" + "\n".join(f"{clave}: {texto}" for clave, texto in elementos)
+    return "Elementos de la expresión\n" + "\n".join(
+        f"{clave}: {texto}" for clave, texto in elementos
+    )

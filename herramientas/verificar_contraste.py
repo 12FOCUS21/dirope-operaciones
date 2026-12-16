@@ -3,25 +3,33 @@
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "src"))
 
 from dirope.interfaz.tokens import ACENTO_POR_ESTADO, PALETAS
 
 
 def luminancia(color):
-    canales = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    lineales = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in canales]
-    return sum(canal * peso for canal, peso in zip(lineales, (.2126, .7152, .0722)))
+    canales = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lineales = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in canales]
+    return sum(canal * peso for canal, peso in zip(lineales, (0.2126, 0.7152, 0.0722)))
 
 
 def contraste(a, b):
     oscuro, claro = sorted((luminancia(a), luminancia(b)))
-    return (claro + .05) / (oscuro + .05)
+    return (claro + 0.05) / (oscuro + 0.05)
 
 
 def pares(tema):
     fondos_control = ("relleno_secundario", "relleno_en_elevada", "hover_elevada")
-    contenedores = ("fondo", "superficie", "elevada", "elevada_inicio", "cabecera", "cabecera_inicio")
+    contenedores = (
+        "fondo",
+        "superficie",
+        "elevada",
+        "elevada_inicio",
+        "cabecera",
+        "cabecera_inicio",
+    )
     for fondo in (*contenedores, *fondos_control):
         yield "Texto normal / controles", "texto", fondo, 7
     # Los metadatos permanecen en el panel; no se dibujan sobre el hover más claro.
@@ -59,8 +67,10 @@ def main():
             real = contraste(paleta[a], paleta[b])
             ok = real >= minimo
             total += 1
-            print(f"{uso:<29} {a + ' / ' + b:<43} {paleta[a] + ' / ' + paleta[b]:<18} {real:>7.3f} {minimo:>6.2f} "
-                  f"{'OK' if ok else 'FALLO'}")
+            print(
+                f"{uso:<29} {a + ' / ' + b:<43} {paleta[a] + ' / ' + paleta[b]:<18} {real:>7.3f} {minimo:>6.2f} "
+                f"{'OK' if ok else 'FALLO'}"
+            )
             if not ok:
                 fallos.append(f"{tema}: {uso}: {a} / {b} ({real:.3f} < {minimo:.2f})")
     print(f"\n{total} pares comprobados; {len(fallos)} fallos.")

@@ -11,11 +11,15 @@ class Formula(tk.Canvas):
     """Fórmula vectorial adaptable; conserva el texto original para copiar e informes."""
 
     def __init__(self, padre, text="", **opciones):
-        super().__init__(padre, highlightthickness=0, height=60, width=160, takefocus=True, **opciones)
+        super().__init__(
+            padre, highlightthickness=0, height=60, width=160, takefocus=True, **opciones
+        )
         self.texto = text
         raiz = self._root()
         if not hasattr(raiz, "fuentes_formula"):
-            raiz.fuentes_formula = [tkfont.Font(raiz, family="Cambria", size=tamano) for tamano in range(18, 9, -1)]
+            raiz.fuentes_formula = [
+                tkfont.Font(raiz, family="Cambria", size=tamano) for tamano in range(18, 9, -1)
+            ]
         self.fuentes = raiz.fuentes_formula
         self.ultima_vista = None
         self.es_grafico_tematizado = True
@@ -61,9 +65,15 @@ class Formula(tk.Canvas):
             ancho, altura, marcas = self.caja(nodo[2], fuente)
             if altura > alto and nodo[1] == "⌈":
                 # Los signos de techo abarcan el numerador y el denominador.
-                return ancho + 22, altura, [*self.mover(marcas, 11, 0),
-                                            ("techo", 3, 1, (1, altura - 2)),
-                                            ("techo", ancho + 19, 1, (-1, altura - 2))]
+                return (
+                    ancho + 22,
+                    altura,
+                    [
+                        *self.mover(marcas, 11, 0),
+                        ("techo", 3, 1, (1, altura - 2)),
+                        ("techo", ancho + 19, 1, (-1, altura - 2)),
+                    ],
+                )
             nodo = ("fila", ("texto", nodo[1]), nodo[2], ("texto", nodo[3]))
         cajas = [self.caja(hijo, fuente) for hijo in nodo[1:]]
         altura = max(c[1] for c in cajas)
@@ -75,14 +85,31 @@ class Formula(tk.Canvas):
 
     @staticmethod
     def mover(trazos, x, y):
-        return [(tipo, a + x, b + y, valor + x if tipo == "linea" else
-                 (valor[0], valor[1] + y) if tipo == "techo" else valor) for tipo, a, b, valor in trazos]
+        return [
+            (
+                tipo,
+                a + x,
+                b + y,
+                valor + x
+                if tipo == "linea"
+                else (valor[0], valor[1] + y)
+                if tipo == "techo"
+                else valor,
+            )
+            for tipo, a, b, valor in trazos
+        ]
 
     def dibujar(self):
         disponible = self.winfo_width() - 16 if self.winfo_width() > 1 else 484
         colores = paleta(self)
         tiene_foco = self.focus_get() == self
-        vista = (self.texto, disponible, colores["texto"], tiene_foco, self.tk.call("tk", "scaling"))
+        vista = (
+            self.texto,
+            disponible,
+            colores["texto"],
+            tiene_foco,
+            self.tk.call("tk", "scaling"),
+        )
         if vista == self.ultima_vista:
             return
         self.ultima_vista = vista
@@ -101,10 +128,25 @@ class Formula(tk.Canvas):
                 self.create_line(x + 8, y + 10, valor + 8, y + 10, fill=color, width=1.4)
             elif tipo == "techo":
                 direccion, base = valor
-                self.create_line(x + 8 + direccion * 6, y + 10, x + 8, y + 10, x + 8, base + 10,
-                                 fill=color, width=1.4)
+                self.create_line(
+                    x + 8 + direccion * 6,
+                    y + 10,
+                    x + 8,
+                    y + 10,
+                    x + 8,
+                    base + 10,
+                    fill=color,
+                    width=1.4,
+                )
             else:
                 self.create_text(x + 8, y + 10, text=valor, anchor="w", font=fuente, fill=color)
         self.configure(scrollregion=(0, 0, ancho + 16, alto + 20))
         if tiene_foco:
-            self.create_line(8, alto + 16, min(ancho + 8, disponible + 8), alto + 16, fill=colores["acento"], width=2)
+            self.create_line(
+                8,
+                alto + 16,
+                min(ancho + 8, disponible + 8),
+                alto + 16,
+                fill=colores["acento"],
+                width=2,
+            )

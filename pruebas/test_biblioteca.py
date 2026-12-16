@@ -21,15 +21,26 @@ class Biblioteca(unittest.TestCase):
         self.historial = Historial(Path(self.temporal.name))
 
     def guardar(self, **opciones):
-        return self.historial.guardar("un_factor", "Práctica de cajas", "Producción del turno mañana",
-                                      {"modo": "Comparación", "valor": "10.25"}, **opciones)
+        return self.historial.guardar(
+            "un_factor",
+            "Práctica de cajas",
+            "Producción del turno mañana",
+            {"modo": "Comparación", "valor": "10.25"},
+            **opciones,
+        )
 
     def test_resoluciones_completas_sin_redondear_y_reinicio(self):
         for modulo in MODULOS:
             for nombre, datos in modulo.ejemplos.items():
                 resultado = asdict(modulo.calcular(datos))
-                resolucion = {"resultado": resultado, "informe": "Fórmulas y procedimiento: Δ%", "decimales": 6}
-                registro = self.historial.guardar(modulo.clave, nombre, "", datos, resolucion=resolucion)
+                resolucion = {
+                    "resultado": resultado,
+                    "informe": "Fórmulas y procedimiento: Δ%",
+                    "decimales": 6,
+                }
+                registro = self.historial.guardar(
+                    modulo.clave, nombre, "", datos, resolucion=resolucion
+                )
                 nuevo = Historial(self.historial.carpeta).abrir(registro["id"])
                 self.assertEqual(nuevo["resolucion"], json.loads(json.dumps(resolucion)))
 
@@ -60,14 +71,20 @@ class Biblioteca(unittest.TestCase):
         registro = self.guardar()
         with patch("dirope.historial.os.fsync", side_effect=OSError("Disco lleno")):
             with self.assertRaises(OSError):
-                self.guardar(identificador=registro["id"], resolucion={"resultado": {}, "informe": "Nuevo"})
+                self.guardar(
+                    identificador=registro["id"], resolucion={"resultado": {}, "informe": "Nuevo"}
+                )
         self.assertEqual(self.historial.abrir(registro["id"]), registro)
         self.assertFalse(list(self.historial.carpeta.glob("*.tmp")))
 
     def test_rechaza_resolucion_invalida_y_no_finitos(self):
-        for resolucion in ({}, "texto", {"resultado": {}, "informe": 42},
-                           {"resultado": {"valor": float("nan")}, "informe": ""},
-                           {"resultado": {"valor": float("inf")}, "informe": ""}):
+        for resolucion in (
+            {},
+            "texto",
+            {"resultado": {}, "informe": 42},
+            {"resultado": {"valor": float("nan")}, "informe": ""},
+            {"resultado": {"valor": float("inf")}, "informe": ""},
+        ):
             with self.subTest(resolucion=resolucion), self.assertRaises(ValueError):
                 self.guardar(resolucion=resolucion)
         self.assertEqual(self.historial.listar(), ([], 0))

@@ -8,8 +8,13 @@ from tempfile import NamedTemporaryFile
 
 from .formato import cifra_paso, unir_unidad, valor_unidad
 from .notacion import PATRON_NUMERO, componer
-from .leyendas import (leyenda_formula, leyenda_sustitucion, elementos_formula,
-                       elementos_sustitucion, operadores_expresion)
+from .leyendas import (
+    leyenda_formula,
+    leyenda_sustitucion,
+    elementos_formula,
+    elementos_sustitucion,
+    operadores_expresion,
+)
 
 
 class PDFNoDisponible(RuntimeError):
@@ -22,7 +27,9 @@ def destino_atomico(ruta):
     destino = Path(ruta)
     temporal = None
     try:
-        with NamedTemporaryFile(dir=destino.parent, prefix=f".{destino.name}.", suffix=".tmp", delete=False) as archivo:
+        with NamedTemporaryFile(
+            dir=destino.parent, prefix=f".{destino.name}.", suffix=".tmp", delete=False
+        ) as archivo:
             temporal = Path(archivo.name)
         yield temporal
         # Windows exige un descriptor escribible para sincronizar el archivo.
@@ -53,9 +60,18 @@ def indicadores_informe(resultado):
 
 def secciones_informe(enunciado, analisis, resultado, decimales):
     """Contenido completo reutilizable por el visor y la copia del informe."""
-    yield "PLANTEAMIENTO", [enunciado or "Sin enunciado registrado.", f"Objetivo: {analisis.perfil.objetivo}"]
-    yield "ANÁLISIS DE DATOS", [linea for grupo, filas in analisis.grupos
-                              for linea in (grupo, *(f"{k}: {v}" for k, v in filas), "")]
+    yield (
+        "PLANTEAMIENTO",
+        [enunciado or "Sin enunciado registrado.", f"Objetivo: {analisis.perfil.objetivo}"],
+    )
+    yield (
+        "ANÁLISIS DE DATOS",
+        [
+            linea
+            for grupo, filas in analisis.grupos
+            for linea in (grupo, *(f"{k}: {v}" for k, v in filas), "")
+        ],
+    )
     identificacion = [analisis.perfil.tipo, analisis.perfil.criterio]
     for formula in analisis.perfil.formulas:
         identificacion.extend([f"Fórmula: {formula}", leyenda_formula(formula), ""])
@@ -65,16 +81,30 @@ def secciones_informe(enunciado, analisis, resultado, decimales):
         desarrollo.append(f"Paso {indice}. {paso.titulo}")
         if paso.explicacion:
             desarrollo.append(paso.explicacion)
-        desarrollo.extend([f"Fórmula: {paso.formula}", leyenda_formula(paso.formula), f"Sustitución: {paso.sustitucion}",
-                           leyenda_sustitucion(paso.sustitucion),
-                           f"Resultado: {valor_paso(paso, decimales)}", ""])
+        desarrollo.extend(
+            [
+                f"Fórmula: {paso.formula}",
+                leyenda_formula(paso.formula),
+                f"Sustitución: {paso.sustitucion}",
+                leyenda_sustitucion(paso.sustitucion),
+                f"Resultado: {valor_paso(paso, decimales)}",
+                "",
+            ]
+        )
     yield "DESARROLLO", desarrollo
-    yield "RESULTADOS", [*(f"{p.titulo}: {valor_paso(p, decimales)}" for p in indicadores_informe(resultado)),
-                         "", resultado.interpretacion]
+    yield (
+        "RESULTADOS",
+        [
+            *(f"{p.titulo}: {valor_paso(p, decimales)}" for p in indicadores_informe(resultado)),
+            "",
+            resultado.interpretacion,
+        ],
+    )
 
 
 def formula_html(texto):
     """MathML local: conserva el texto original como etiqueta y no requiere JavaScript."""
+
     def construir(nodo):
         tipo = nodo[0]
         if tipo == "texto":
@@ -86,8 +116,10 @@ def formula_html(texto):
                 if separador:
                     signo = "−" if potencia.startswith(("−", "-")) else ""
                     potencia = potencia.lstrip("+−-").lstrip("0") or "0"
-                    return (f"<mrow><mn>{mantisa}</mn><mo>×</mo><msup><mn>10</mn>"
-                            f"<mn>{signo}{potencia}</mn></msup></mrow>")
+                    return (
+                        f"<mrow><mn>{mantisa}</mn><mo>×</mo><msup><mn>10</mn>"
+                        f"<mn>{signo}{potencia}</mn></msup></mrow>"
+                    )
                 return f"<mn>{token}</mn>"
             return f"<mtext>{escape(token)}</mtext>"
         if tipo == "fraccion":
@@ -107,8 +139,10 @@ def grupos_explicacion(formula, sustitucion=""):
     simbolos = elementos_formula(formula)
     claves = {clave for clave, _ in simbolos}
     operaciones = dict((*operadores_expresion(formula), *elementos_sustitucion(sustitucion)))
-    return (("Elementos de la fórmula", simbolos),
-            ("Operaciones y lectura", tuple((k, v) for k, v in operaciones.items() if k not in claves)))
+    return (
+        ("Elementos de la fórmula", simbolos),
+        ("Operaciones y lectura", tuple((k, v) for k, v in operaciones.items() if k not in claves)),
+    )
 
 
 def panel_formula_html(formula, sustitucion=None, respuesta=None, explicacion=""):
@@ -116,58 +150,93 @@ def panel_formula_html(formula, sustitucion=None, respuesta=None, explicacion=""
     grupos = []
     for titulo, elementos in grupos_explicacion(formula, sustitucion or ""):
         if elementos:
-            tarjetas = "".join(f'<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>' for k, v in elementos)
-            grupos.append(f'<section class="grupo-leyenda"><h4>{escape(titulo)}</h4><dl>{tarjetas}</dl></section>')
-    reemplazo = (f'<div class="calculo"><h4>Sustitución</h4><div class="expresion" tabindex="0" '
-                 f'aria-label="Sustitución numérica">{formula_html(sustitucion)}</div></div>'
-                 if sustitucion is not None else "")
-    valor = f'<p class="respuesta"><strong>Resultado:</strong> {escape(respuesta)}</p>' if respuesta is not None else ""
+            tarjetas = "".join(
+                f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in elementos
+            )
+            grupos.append(
+                f'<section class="grupo-leyenda"><h4>{escape(titulo)}</h4><dl>{tarjetas}</dl></section>'
+            )
+    reemplazo = (
+        f'<div class="calculo"><h4>Sustitución</h4><div class="expresion" tabindex="0" '
+        f'aria-label="Sustitución numérica">{formula_html(sustitucion)}</div></div>'
+        if sustitucion is not None
+        else ""
+    )
+    valor = (
+        f'<p class="respuesta"><strong>Resultado:</strong> {escape(respuesta)}</p>'
+        if respuesta is not None
+        else ""
+    )
     guia = f'<p class="guia-paso">{escape(explicacion)}</p>' if explicacion else ""
-    return (f'<div class="desarrollo-grid"><div class="calculos"><div class="calculo">'
-            f'<h4>Fórmula</h4><div class="expresion" tabindex="0" aria-label="Fórmula matemática">'
-            f'{formula_html(formula)}</div></div>{reemplazo}{valor}{guia}</div>'
-            f'<aside class="leyenda-formula" aria-label="Explicación de los elementos">{"".join(grupos)}</aside></div>')
+    return (
+        f'<div class="desarrollo-grid"><div class="calculos"><div class="calculo">'
+        f'<h4>Fórmula</h4><div class="expresion" tabindex="0" aria-label="Fórmula matemática">'
+        f"{formula_html(formula)}</div></div>{reemplazo}{valor}{guia}</div>"
+        f'<aside class="leyenda-formula" aria-label="Explicación de los elementos">{"".join(grupos)}</aside></div>'
+    )
 
 
 def informe_html(titulo, enunciado, analisis, resultado, decimales):
-    datos = "".join(f"<section><h3>{escape(grupo)}</h3><dl>" +
-                    "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in filas) +
-                    "</dl></section>" for grupo, filas in analisis.grupos)
+    """Genera un informe autocontenido para el navegador y la exportación de escritorio."""
+    datos = "".join(
+        f"<section><h3>{escape(grupo)}</h3><dl>"
+        + "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in filas)
+        + "</dl></section>"
+        for grupo, filas in analisis.grupos
+    )
     supuestos = "".join(f"<li>{escape(s)}</li>" for s in analisis.perfil.supuestos)
     pasos = []
     for indice, paso in enumerate(resultado.pasos, 1):
         rotulo = "Detalle" if paso.auxiliar else "Paso"
         pasos.append(
             f'<li class="paso" id="paso-{indice}"><p class="rotulo">{rotulo} {indice}</p>'
-            f'<h3>{escape(paso.titulo)}</h3>'
-            f'{panel_formula_html(paso.formula, paso.sustitucion, valor_paso(paso, decimales), paso.explicacion)}</li>'
+            f"<h3>{escape(paso.titulo)}</h3>"
+            f"{panel_formula_html(paso.formula, paso.sustitucion, valor_paso(paso, decimales), paso.explicacion)}</li>"
         )
-    indicadores = "".join(f'<div><dt>{escape(p.titulo)}</dt><dd>{escape(valor_paso(p, decimales))}</dd></div>'
-                          for p in indicadores_informe(resultado))
+    indicadores = "".join(
+        f"<div><dt>{escape(p.titulo)}</dt><dd>{escape(valor_paso(p, decimales))}</dd></div>"
+        for p in indicadores_informe(resultado)
+    )
     completo = []
     metodo = "".join(panel_formula_html(f) for f in analisis.perfil.formulas)
-    for i, (nombre, lineas) in enumerate(secciones_informe(enunciado, analisis, resultado, decimales), 1):
+    for i, (nombre, lineas) in enumerate(
+        secciones_informe(enunciado, analisis, resultado, decimales), 1
+    ):
         if nombre == "DESARROLLO":
-            pasos_completos = "".join(p.replace(' id="paso-', ' id="completo-paso-', 1) for p in pasos)
+            pasos_completos = "".join(
+                p.replace(' id="paso-', ' id="completo-paso-', 1) for p in pasos
+            )
             contenido = f'<ol class="pasos">{pasos_completos}</ol>'
         elif nombre == "IDENTIFICACIÓN":
-            contenido = (f'<p>{escape(analisis.perfil.tipo)}</p><p>{escape(analisis.perfil.criterio)}</p>'
-                         f'<ul class="supuestos">{supuestos}</ul>{metodo}')
+            contenido = (
+                f"<p>{escape(analisis.perfil.tipo)}</p><p>{escape(analisis.perfil.criterio)}</p>"
+                f'<ul class="supuestos">{supuestos}</ul>{metodo}'
+            )
         else:
             texto = escape("\n".join(lineas).strip())
             contenido = f'<p class="enunciado">{texto}</p>'
-        completo.append(f'<section><h3>{i:02d} · {escape(nombre.title())}</h3>{contenido}</section>')
+        completo.append(
+            f"<section><h3>{i:02d} · {escape(nombre.title())}</h3>{contenido}</section>"
+        )
     grafico = ""
     if resultado.serie:
-        limite = (sum(valor for _, valor in resultado.serie) if resultado.tipo_grafico == "composicion"
-                  else max(valor for _, valor in resultado.serie))
+        limite = (
+            sum(valor for _, valor in resultado.serie)
+            if resultado.tipo_grafico == "composicion"
+            else max(valor for _, valor in resultado.serie)
+        )
         barras = []
         for nombre, valor in resultado.serie:
             ancho = valor / limite * 100 if limite else 0
-            etiqueta = (valor_unidad(ancho, "%", decimales) if resultado.tipo_grafico == "composicion"
-                        else valor_unidad(valor, resultado.unidad_grafico, decimales))
-            barras.append(f"<p>{escape(nombre)} · {escape(etiqueta)}<span class='pista'>"
-                          f"<span class='barra' style='width:{ancho:.6f}%'></span></span></p>")
+            etiqueta = (
+                valor_unidad(ancho, "%", decimales)
+                if resultado.tipo_grafico == "composicion"
+                else valor_unidad(valor, resultado.unidad_grafico, decimales)
+            )
+            barras.append(
+                f"<p>{escape(nombre)} · {escape(etiqueta)}<span class='pista'>"
+                f"<span class='barra' style='width:{ancho:.6f}%'></span></span></p>"
+            )
         grafico = f"<h3>{escape(resultado.titulo_grafico)}</h3>{''.join(barras)}"
     return f"""<!doctype html>
 <html lang="es">
@@ -231,14 +300,14 @@ summary {{ cursor:pointer; font-size:1.25rem; font-weight:700; }}
 <nav aria-label="Secciones del informe"><a href="#planteamiento">Planteamiento</a><a href="#datos">Datos</a>
 <a href="#resolucion">Método</a><a href="#procedimiento">Paso a paso</a><a href="#resultados">Resultados</a>
 <a href="#informe-completo">Informe completo</a></nav></header>
-<section id="planteamiento"><h2>01 · Planteamiento</h2><p class="enunciado">{escape(enunciado or 'Sin enunciado registrado.')}</p></section>
+<section id="planteamiento"><h2>01 · Planteamiento</h2><p class="enunciado">{escape(enunciado or "Sin enunciado registrado.")}</p></section>
 <section id="datos"><h2>02 · Datos utilizados</h2><div class="datos">{datos}</div></section>
 <section id="resolucion"><h2>03 · Método de resolución</h2><h3>{escape(analisis.perfil.tipo)}</h3>
 <p>{escape(analisis.perfil.criterio)}</p><ul class="supuestos">{supuestos}</ul>{metodo}</section>
-<section id="procedimiento"><h2>04 · Procedimiento paso a paso</h2><ol class="pasos">{''.join(pasos)}</ol></section>
+<section id="procedimiento"><h2>04 · Procedimiento paso a paso</h2><ol class="pasos">{"".join(pasos)}</ol></section>
 <section id="resultados"><h2>05 · Resultados</h2><dl class="indicadores">{indicadores}</dl>
 <aside class="nota"><h3>Interpretación</h3><p>{escape(resultado.interpretacion)}</p></aside>{grafico}</section>
-<details id="informe-completo"><summary>Informe completo · lectura continua</summary><div class="compilado">{''.join(completo)}</div></details>
+<details id="informe-completo"><summary>Informe completo · lectura continua</summary><div class="compilado">{"".join(completo)}</div></details>
 </main>
 </html>
 """
@@ -255,7 +324,9 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
         from reportlab.pdfbase.ttfonts import TTFont
         from reportlab.platypus import Flowable, LongTable, Paragraph, SimpleDocTemplate, Spacer
     except ImportError as error:
-        raise PDFNoDisponible("La exportación directa a PDF no está disponible en este equipo.") from error
+        raise PDFNoDisponible(
+            "La exportación directa a PDF no está disponible en este equipo."
+        ) from error
 
     fuentes = (
         Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "segoeui.ttf",
@@ -267,10 +338,14 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
     if fuente is None:
         raise PDFNoDisponible("No hay una fuente compatible para generar el PDF.")
     pdfmetrics.registerFont(TTFont("DiropeInforme", str(fuente)))
-    variantes = {"segoeui.ttf": ("segoeuib.ttf", "segoeuii.ttf"),
-                 "DejaVuSans.ttf": ("DejaVuSans-Bold.ttf", "DejaVuSans-Oblique.ttf"),
-                 "Arial.ttf": ("Arial Bold.ttf", "Arial Italic.ttf"), "Vera.ttf": ("VeraBd.ttf", "VeraIt.ttf")}
+    variantes = {
+        "segoeui.ttf": ("segoeuib.ttf", "segoeuii.ttf"),
+        "DejaVuSans.ttf": ("DejaVuSans-Bold.ttf", "DejaVuSans-Oblique.ttf"),
+        "Arial.ttf": ("Arial Bold.ttf", "Arial Italic.ttf"),
+        "Vera.ttf": ("VeraBd.ttf", "VeraIt.ttf"),
+    }
     negrita, cursiva = variantes[fuente.name]
+
     def registrar_variante(nombre, archivo):
         variante = fuente.with_name(archivo)
         if not variante.is_file():
@@ -280,12 +355,30 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
 
     fuerte = registrar_variante("DiropeInformeNegrita", negrita)
     enfasis = registrar_variante("DiropeInformeCursiva", cursiva)
-    normal = ParagraphStyle("Texto", fontName="DiropeInforme", fontSize=10, leading=15, spaceAfter=6,
-                            textColor=colors.HexColor("#14243d"))
-    encabezado = ParagraphStyle("Sección", parent=normal, fontName=fuerte, fontSize=13, leading=18,
-                                textColor=colors.HexColor("#1648a8"), spaceBefore=10, keepWithNext=True)
-    nota = ParagraphStyle("Nota", parent=normal, fontName=enfasis, textColor=colors.HexColor("#79500f"))
-    respuesta = ParagraphStyle("Resultado", parent=normal, fontName=fuerte, textColor=colors.HexColor("#105f45"))
+    normal = ParagraphStyle(
+        "Texto",
+        fontName="DiropeInforme",
+        fontSize=10,
+        leading=15,
+        spaceAfter=6,
+        textColor=colors.HexColor("#14243d"),
+    )
+    encabezado = ParagraphStyle(
+        "Sección",
+        parent=normal,
+        fontName=fuerte,
+        fontSize=13,
+        leading=18,
+        textColor=colors.HexColor("#1648a8"),
+        spaceBefore=10,
+        keepWithNext=True,
+    )
+    nota = ParagraphStyle(
+        "Nota", parent=normal, fontName=enfasis, textColor=colors.HexColor("#79500f")
+    )
+    respuesta = ParagraphStyle(
+        "Resultado", parent=normal, fontName=fuerte, textColor=colors.HexColor("#105f45")
+    )
     principal = ParagraphStyle("Título", parent=encabezado, fontSize=18, leading=24)
     elementos = []
 
@@ -293,9 +386,12 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
         elementos.append(Paragraph(escape(valor).replace("\n", "<br/>"), estilo))
 
     compacto = ParagraphStyle("Leyenda", parent=normal, fontSize=8.5, leading=12, spaceAfter=0)
-    simbolo_estilo = ParagraphStyle("Símbolo", parent=compacto, fontName=fuerte,
-                                    textColor=colors.HexColor("#075e68"))
-    rotulo = ParagraphStyle("Rótulo", parent=compacto, fontName=fuerte, spaceAfter=7, keepWithNext=True)
+    simbolo_estilo = ParagraphStyle(
+        "Símbolo", parent=compacto, fontName=fuerte, textColor=colors.HexColor("#075e68")
+    )
+    rotulo = ParagraphStyle(
+        "Rótulo", parent=compacto, fontName=fuerte, spaceAfter=7, keepWithNext=True
+    )
     ancho_util = A4[0] - 88
 
     class ExpresionPDF(Flowable):
@@ -315,14 +411,27 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
             if tipo == "fraccion":
                 a, b = (self.caja(n) for n in nodo[1:])
                 ancho = max(a[0], b[0]) + 6
-                return ancho, a[1] + b[1] + 4, (
-                    *self.mover(a[2], (ancho - a[0]) / 2, 0), ("línea", 0, a[1] + 1, ancho),
-                    *self.mover(b[2], (ancho - b[0]) / 2, a[1] + 4))
+                return (
+                    ancho,
+                    a[1] + b[1] + 4,
+                    (
+                        *self.mover(a[2], (ancho - a[0]) / 2, 0),
+                        ("línea", 0, a[1] + 1, ancho),
+                        *self.mover(b[2], (ancho - b[0]) / 2, a[1] + 4),
+                    ),
+                )
             if tipo == "grupo":
                 ancho, alto, marcas = self.caja(nodo[2])
                 if nodo[1] == "⌈":
-                    return ancho + 12, alto, (("techo", 1, 0, (1, alto)), *self.mover(marcas, 6, 0),
-                                             ("techo", ancho + 11, 0, (-1, alto)))
+                    return (
+                        ancho + 12,
+                        alto,
+                        (
+                            ("techo", 1, 0, (1, alto)),
+                            *self.mover(marcas, 6, 0),
+                            ("techo", ancho + 11, 0, (-1, alto)),
+                        ),
+                    )
                 nodo = ("fila", ("texto", nodo[1]), nodo[2], ("texto", nodo[3]))
             cajas = [self.caja(n) for n in nodo[1:]]
             alto, x, marcas = max(c[1] for c in cajas), 0, []
@@ -333,7 +442,10 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
 
         @staticmethod
         def mover(trazos, x, y):
-            return tuple((tipo, a + x, b + y, valor + x if tipo == "línea" else valor) for tipo, a, b, valor in trazos)
+            return tuple(
+                (tipo, a + x, b + y, valor + x if tipo == "línea" else valor)
+                for tipo, a, b, valor in trazos
+            )
 
         def wrap(self, ancho, alto):
             self.width, self.height, self.trazos = self.caja(self.nodo)
@@ -352,7 +464,7 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
             self.canv.setFont(normal.fontName, 10)
             self.canv.setFillColor(normal.textColor)
             self.canv.setStrokeColor(normal.textColor)
-            self.canv.setLineWidth(.65)
+            self.canv.setLineWidth(0.65)
             for tipo, x, arriba, valor in self.trazos:
                 y = self.height - arriba
                 if tipo == "texto":
@@ -365,18 +477,24 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
                     self.canv.line(x, y, x, y - altura)
 
     def panel_pdf(formula, sustitucion=None, valor=None, explicacion=""):
-        ancho_izquierdo = ancho_util * .43
+        ancho_izquierdo = ancho_util * 0.43
         ancho_derecho = ancho_util - ancho_izquierdo - 12
         izquierda, derecha = [], []
         for titulo_caja, expresion in (("Fórmula", formula), ("Sustitución", sustitucion)):
             if expresion is None:
                 continue
-            caja = LongTable([[[Paragraph(titulo_caja, rotulo), ExpresionPDF(expresion)]]],
-                             colWidths=[ancho_izquierdo - 12], splitInRow=1, cornerRadii=[6] * 4,
-                             style=[("BOX", (0, 0), (-1, -1), .6, colors.HexColor("#a5b6d0")),
-                                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f3f6fc")),
-                                    ("TOPPADDING", (0, 0), (-1, -1), 10),
-                                    ("BOTTOMPADDING", (0, 0), (-1, -1), 10)])
+            caja = LongTable(
+                [[[Paragraph(titulo_caja, rotulo), ExpresionPDF(expresion)]]],
+                colWidths=[ancho_izquierdo - 12],
+                splitInRow=1,
+                cornerRadii=[6] * 4,
+                style=[
+                    ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#a5b6d0")),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f3f6fc")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                ],
+            )
             izquierda.extend([caja, Spacer(1, 10)])
         if valor is not None:
             izquierda.append(Paragraph(escape(f"Resultado: {valor}"), respuesta))
@@ -387,19 +505,38 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
                 continue
             derecha.append(Paragraph(titulo_grupo, rotulo))
             for clave, descripcion in filas:
-                caja = LongTable([[Paragraph(escape(clave), simbolo_estilo), Paragraph(escape(descripcion), compacto)]],
-                                 colWidths=[58, ancho_derecho - 70], splitInRow=1, cornerRadii=[5] * 4,
-                                 style=[("BOX", (0, 0), (-1, -1), .5, colors.HexColor("#a5b6d0")),
-                                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff5fd")),
-                                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                                        ("TOPPADDING", (0, 0), (-1, -1), 7),
-                                        ("BOTTOMPADDING", (0, 0), (-1, -1), 7)])
+                caja = LongTable(
+                    [
+                        [
+                            Paragraph(escape(clave), simbolo_estilo),
+                            Paragraph(escape(descripcion), compacto),
+                        ]
+                    ],
+                    colWidths=[58, ancho_derecho - 70],
+                    splitInRow=1,
+                    cornerRadii=[5] * 4,
+                    style=[
+                        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#a5b6d0")),
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff5fd")),
+                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                        ("TOPPADDING", (0, 0), (-1, -1), 7),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                    ],
+                )
                 derecha.extend([caja, Spacer(1, 5)])
             derecha.append(Spacer(1, 7))
-        elementos.append(LongTable([[izquierda, derecha]], colWidths=[ancho_izquierdo, ancho_derecho + 12],
-                                   splitInRow=1, style=[("VALIGN", (0, 0), (-1, -1), "TOP"),
-                                                       ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                                                       ("RIGHTPADDING", (0, 0), (-1, -1), 12)]))
+        elementos.append(
+            LongTable(
+                [[izquierda, derecha]],
+                colWidths=[ancho_izquierdo, ancho_derecho + 12],
+                splitInRow=1,
+                style=[
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+                ],
+            )
+        )
         elementos.append(Spacer(1, 10))
 
     parrafo(titulo, principal)
@@ -411,11 +548,20 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
         if not filas:
             continue
         parrafo(grupo, encabezado)
-        celdas = [[Paragraph(escape(texto), normal) for texto in fila]
-                  for fila in (("Dato", "Valor"), *filas)]
-        tabla = LongTable(celdas, colWidths=(160, A4[0] - 260), repeatRows=1, splitInRow=1,
-                          style=[("VALIGN", (0, 0), (-1, -1), "TOP"),
-                                 ("GRID", (0, 0), (-1, -1), 0.35, colors.lightgrey)])
+        celdas = [
+            [Paragraph(escape(texto), normal) for texto in fila]
+            for fila in (("Dato", "Valor"), *filas)
+        ]
+        tabla = LongTable(
+            celdas,
+            colWidths=(160, A4[0] - 260),
+            repeatRows=1,
+            splitInRow=1,
+            style=[
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("GRID", (0, 0), (-1, -1), 0.35, colors.lightgrey),
+            ],
+        )
         elementos.append(tabla)
     parrafo("03 · Método de resolución", encabezado)
     parrafo(analisis.perfil.tipo)
@@ -458,13 +604,23 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
         etiqueta_grafico = ParagraphStyle("Serie", parent=normal, keepWithNext=True)
         for etiqueta, valor in resultado.serie:
             proporcion = valor / limite if limite else 0
-            cifra = (valor_unidad(proporcion * 100, "%", decimales) if composicion
-                     else valor_unidad(valor, resultado.unidad_grafico, decimales))
+            cifra = (
+                valor_unidad(proporcion * 100, "%", decimales)
+                if composicion
+                else valor_unidad(valor, resultado.unidad_grafico, decimales)
+            )
             parrafo(f"{etiqueta} · {cifra}", etiqueta_grafico)
             elementos.append(Barra(proporcion))
     try:
         with destino_atomico(ruta) as temporal:
-            SimpleDocTemplate(str(temporal), pagesize=A4, title=titulo,
-                              leftMargin=44, rightMargin=44, topMargin=44, bottomMargin=44).build(elementos)
+            SimpleDocTemplate(
+                str(temporal),
+                pagesize=A4,
+                title=titulo,
+                leftMargin=44,
+                rightMargin=44,
+                topMargin=44,
+                bottomMargin=44,
+            ).build(elementos)
     except Exception as error:
         raise RuntimeError(f"No se pudo generar el documento. {error}") from error

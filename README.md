@@ -8,6 +8,8 @@ Calculadora de productividad y dirección de operaciones, en el navegador o en e
 
 **Contexto:** proyecto universitario de Dirección de Operaciones, desarrollado como aplicación web y de escritorio para practicar cálculos de productividad y capacidad.
 
+[Recorrido del código en Visual Studio](#recorrido-del-código) · [Inicio rápido](#inicio-rápido) · [Verificación](#verificación)
+
 ### 📌 Práctica a desarrollar
 
 [Abre los ejercicios fijados al inicio de DIROPE Calc](https://12focus21.github.io/dirope-operaciones/#practica). La edición de escritorio también los muestra en **Inicio → Práctica a desarrollar**. Cada acceso abre una copia editable del ejercicio.
@@ -103,7 +105,7 @@ En **Inicio → Banco de práctica** hay **1 000 ejercicios sintéticos: 100 por
 
 Las fórmulas y expresiones tienen recuadros que explican variables, términos y operaciones. Se sitúan a la derecha cuando hay espacio y debajo en ventanas estrechas. El componente se comparte entre método, pasos y detalles auxiliares; las explicaciones de los términos se mantienen en `src/dirope/leyendas.py`. Una fórmula futura con símbolos nuevos debe añadir sus descripciones y pruebas: no se interpreta automáticamente el significado de variables desconocidas.
 
-`python generar_banco.py` escribe los enunciados, datos y respuestas de referencia en `ejemplos/banco_generado.json`. La semilla fija permite repetir exactamente las pruebas y no modifica la biblioteca personal.
+`python herramientas/generar_banco.py` escribe los enunciados, datos y respuestas de referencia en `ejemplos/banco_generado.json`. La semilla fija permite repetir exactamente las pruebas y no modifica la biblioteca personal.
 
 Al final de **Resultados → Informe completo**, puedes leer el ejercicio de corrido, o usar **Exportar** para guardar PDF o HTML. El HTML se adapta al ancho de la pantalla y muestra fórmula, sustitución y resultado en cada paso, sin una tabla de procedimiento. Para generar PDF A4 directamente, instala la dependencia opcional ReportLab una vez:
 
@@ -127,6 +129,23 @@ Alternativa: `python iniciar.py --diagnostico` en Windows o `python3 iniciar.py 
 
 Comparte el diagnóstico, el método, el paso exacto y las últimas líneas de `registro.log` relacionadas con el error. En Windows puedes abrir `%LOCALAPPDATA%\DIROPE Calc` desde el Explorador. No compartas toda la carpeta: contiene ejercicios personales. El diagnóstico no lee esos ejercicios, pero las rutas pueden mostrar tu nombre de usuario.
 
+## Recorrido del código
+
+Abre la carpeta que contiene `iniciar.py` en Visual Studio o Visual Studio Code. Para ejecutar la aplicación de escritorio desde la terminal, usa `python iniciar.py` con Python 3.10 o posterior y Tkinter.
+
+Para seguir un cálculo, elige **Un factor → Comparar escenarios**. Con 240 piezas en 30 horas y luego 360 en 36 horas, la productividad pasa de 8 a 10 piezas por hora. El cambio es del 25 %. Puedes seguir esos valores en este orden.
+
+| Paso | Archivo y punto de entrada |
+|---|---|
+| 1. Abrir la ventana | [iniciar.py](iniciar.py) llama a [`ejecutar`](src/dirope/interfaz/ventana.py). La clase `Aplicacion` gestiona el inicio y crea un panel por módulo. |
+| 2. Leer los datos | En [asistente.py](src/dirope/interfaz/asistente.py), `Panel.obtener_resultado` recoge los campos y llama a [`errores_entrada`](src/dirope/entradas.py). |
+| 3. Aplicar las fórmulas | [productividad.py](src/dirope/modulos/productividad.py) dirige el caso a [`factor_flexible`](src/dirope/modulos/variantes.py). En [nucleo.py](src/dirope/nucleo.py), `productividad` divide piezas entre horas y `cambio_pct` compara ambos valores. |
+| 4. Mostrar y guardar | [modelos.py](src/dirope/modelos.py) define `Paso` y `Resultado`. [informe.py](src/dirope/informe.py) genera el informe y [historial.py](src/dirope/historial.py) guarda los ejercicios de escritorio. |
+
+En el navegador, [web/app.js](web/app.js) recoge el formulario y [web/motor.js](web/motor.js) ejecuta Python en segundo plano. [`resolver`](src/dirope/web.py) usa los mismos cálculos y el mismo informe HTML que el escritorio.
+
+Los [ejercicios del curso](src/dirope/practica_inicial.py) y el [banco generado](ejemplos/) están separados. En [pruebas/](pruebas/) encontrarás los casos de regresión y en [herramientas/](herramientas/) los scripts para generar ejemplos, comprobar el contraste y empaquetar ambas ediciones. El recorrido automático de escritorio está en [comprobacion.py](src/dirope/interfaz/comprobacion.py) y se ejecuta con `python iniciar.py --comprobar-interfaz`.
+
 ## Verificación
 
 ```text
@@ -134,7 +153,7 @@ python -m unittest discover -s pruebas -v
 python iniciar.py --comprobar-interfaz
 python pruebas/comprobar_banco_interfaz.py
 python pruebas/comprobar_navegacion.py
-python verificar_contraste.py
+python herramientas/verificar_contraste.py
 ```
 
 La comprobación de interfaz recorre nueve ejemplos, datos propios, cambios de módulo, edición, duplicación de insumos, acceso directo a resultados, guardado y reapertura, informes y gráficos. Consulta los [requisitos pendientes para la versión 1.0](docs/VIABILIDAD.md).

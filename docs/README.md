@@ -2,6 +2,7 @@
 
 | Recurso | Dónde encontrarlo |
 |---|---|
+| Dónde están el arranque, los formularios y los cálculos | [Recorrido del código](../README.md#recorrido-del-código) |
 | Descargar, instalar y resolver problemas al abrir | [Inicio rápido](INICIO_RAPIDO.md) |
 | Ejercicios del curso fijados al inicio | [Práctica a desarrollar](https://12focus21.github.io/dirope-operaciones/#practica) |
 | Flujo de pantallas y decisiones visuales | [Diseño de interfaz](diseno/INTERFAZ.md) · [Tema Aurora](diseno/AURORA.md) |

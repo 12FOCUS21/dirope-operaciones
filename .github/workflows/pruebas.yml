@@ -43,4 +43,4 @@ jobs:
         shell: cmd
         run: call Abrir_programa.bat --diagnostico
       - name: Comprobar contraste
-        run: python verificar_contraste.py
+        run: python herramientas/verificar_contraste.py

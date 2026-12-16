@@ -14,10 +14,14 @@ def decimal_exacto(valor: object, nombre: str) -> Decimal:
     try:
         return Decimal(str(valor).strip().replace(" ", "").replace("\u00a0", ""))
     except DecimalException:
-        raise ValueError(f"{nombre}: la magnitud o el exponente está fuera del rango admitido.") from None
+        raise ValueError(
+            f"{nombre}: la magnitud o el exponente está fuera del rango admitido."
+        ) from None
 
 
-def validar_numero(valor: object, nombre: str, positivo: bool = False, *, admitir_negativo: bool = False) -> float:
+def validar_numero(
+    valor: object, nombre: str, positivo: bool = False, *, admitir_negativo: bool = False
+) -> float:
     """Admite números con punto decimal y espacios de miles, no valores infinitos."""
     if isinstance(valor, bool):
         raise ValueError(f"{nombre}: ingresa un número, no un valor lógico.")
@@ -28,21 +32,32 @@ def validar_numero(valor: object, nombre: str, positivo: bool = False, *, admiti
     if " " in texto:
         entero, _, fraccion = texto.partition(".")
         grupos = entero.lstrip("+-").split(" ")
-        if (not 1 <= len(grupos[0]) <= 3 or not grupos[0].isdigit()
-                or any(len(g) != 3 or not g.isdigit() for g in grupos[1:])
-                or " " in fraccion):
+        if (
+            not 1 <= len(grupos[0]) <= 3
+            or not grupos[0].isdigit()
+            or any(len(g) != 3 or not g.isdigit() for g in grupos[1:])
+            or " " in fraccion
+        ):
             raise ValueError(f"{nombre}: usa espacios solo para agrupar miles, por ejemplo 1 500.")
         texto = texto.replace(" ", "")
     try:
         numero = float(texto)
     except (TypeError, ValueError):
-        raise ValueError(f"{nombre}: ingresa un número con punto decimal (por ejemplo, 2.5).") from None
+        raise ValueError(
+            f"{nombre}: ingresa un número con punto decimal (por ejemplo, 2.5)."
+        ) from None
     if not math.isfinite(numero):
-        raise ValueError(f"{nombre}: escribe un número finito, por ejemplo 12. No uses infinito, NaN ni un valor demasiado grande.")
+        raise ValueError(
+            f"{nombre}: escribe un número finito, por ejemplo 12. No uses infinito, NaN ni un valor demasiado grande."
+        )
     if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", texto):
-        raise ValueError(f"{nombre}: usa cifras de 0 a 9 y punto decimal; no uses comas ni guiones bajos.")
+        raise ValueError(
+            f"{nombre}: usa cifras de 0 a 9 y punto decimal; no uses comas ni guiones bajos."
+        )
     if numero == 0 and decimal_exacto(texto, nombre) != 0:
-        raise ValueError(f"{nombre}: el número es demasiado pequeño para calcular sin convertirlo en cero.")
+        raise ValueError(
+            f"{nombre}: el número es demasiado pequeño para calcular sin convertirlo en cero."
+        )
     if (positivo and numero <= 0) or (not admitir_negativo and numero < 0):
         condicion = "mayor que cero" if positivo else "mayor o igual que cero"
         raise ValueError(f"{nombre}: debe ser {condicion}.")
@@ -57,6 +72,7 @@ def finito(valor: float) -> float:
 
 
 def productividad(salida: float, insumo: float) -> float:
+    """Divide la producción entre un recurso estrictamente positivo."""
     return finito(validar_numero(salida, "Producción") / validar_numero(insumo, "Insumo", True))
 
 
@@ -83,6 +99,7 @@ def costo_total(insumos: list[Insumo]) -> float:
 
 
 def multifactor(salida: float, insumos: list[Insumo]) -> float:
+    """Expresa la producción por unidad monetaria del costo total de los insumos."""
     return productividad(salida, costo_total(insumos))
 
 

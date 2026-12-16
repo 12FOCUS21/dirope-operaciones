@@ -46,8 +46,10 @@ class Temas(unittest.TestCase):
 
     def test_contraste_minimo_de_textos(self):
         def luminancia(color):
-            canales = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-            lineales = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in canales]
+            canales = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+            lineales = [
+                v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in canales
+            ]
             return sum(v * peso for v, peso in zip(lineales, (0.2126, 0.7152, 0.0722)))
 
         for tema, colores in PALETAS.items():
@@ -56,9 +58,16 @@ class Temas(unittest.TestCase):
                     with self.subTest(tema=tema, texto=texto, fondo=fondo):
                         a, b = sorted((luminancia(colores[texto]), luminancia(colores[fondo])))
                         self.assertGreaterEqual((b + 0.05) / (a + 0.05), 4.5)
-            for texto, fondo in (("nota", "fondo_nota"), ("resultado", "fondo_resultado"),
-                                 ("nota", "superficie"), ("resultado", "superficie"), ("enlace", "campo"),
-                                 ("secundario", "cabecera"), ("secundario", "suave"), ("blanco", "primario")):
+            for texto, fondo in (
+                ("nota", "fondo_nota"),
+                ("resultado", "fondo_resultado"),
+                ("nota", "superficie"),
+                ("resultado", "superficie"),
+                ("enlace", "campo"),
+                ("secundario", "cabecera"),
+                ("secundario", "suave"),
+                ("blanco", "primario"),
+            ):
                 with self.subTest(tema=tema, texto=texto, fondo=fondo):
                     a, b = sorted((luminancia(colores[texto]), luminancia(colores[fondo])))
                     self.assertGreaterEqual((b + 0.05) / (a + 0.05), 4.5)

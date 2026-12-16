@@ -8,3 +8,5 @@ registro.log
 build/
 dist/
 node_modules/
+.vs/
+.ruff_cache/

@@ -45,11 +45,15 @@ def ayuda_insumo(clave, *, calidad=False):
     """Guía común para las columnas de gastos y categorías."""
     guias = {
         "escenario": "Elige a qué opción pertenece esta fila: Inicial es antes del cambio.",
-        "nombre": "Texto obligatorio. Ejemplo: Primera calidad." if calidad else "Texto obligatorio. Ejemplo: Madera.",
-        "cantidad": "Número de piezas de esta categoría. Ejemplo: 12." if calidad else
-                    "Número usado. Ejemplo: 12. Si usas costo directo, puede quedar vacío salvo en trabajo.",
-        "precio": "Valor de una pieza. Ejemplo: 2.5." if calidad else
-                  "Costo de una unidad. Ejemplo: 2.5. Déjalo vacío si llenas costo directo.",
+        "nombre": "Texto obligatorio. Ejemplo: Primera calidad."
+        if calidad
+        else "Texto obligatorio. Ejemplo: Madera.",
+        "cantidad": "Número de piezas de esta categoría. Ejemplo: 12."
+        if calidad
+        else "Número usado. Ejemplo: 12. Si usas costo directo, puede quedar vacío salvo en trabajo.",
+        "precio": "Valor de una pieza. Ejemplo: 2.5."
+        if calidad
+        else "Costo de una unidad. Ejemplo: 2.5. Déjalo vacío si llenas costo directo.",
         "directo": "Costo total de esta fila. Ejemplo: 30. Déjalo vacío si indicaste el costo unitario.",
         "unidad": "Texto opcional. Ejemplo: kg. Si marcas trabajo, usa h-persona.",
         "es_laboral": "Marca solo si esta fila mide trabajo. Escribe las horas totales en Cantidad.",
@@ -60,8 +64,16 @@ def ayuda_insumo(clave, *, calidad=False):
 def regla_campo(clave, datos):
     """Regla contextual: (opcional, positivo, mínimo, máximo, entero)."""
     modo = datos.get("modo")
-    opcional = clave in ("plantilla", "produccion_otra") or (clave == "actual" and modo == "Meta directa")
-    positivo = clave in ("insumo_antes", "insumo_despues", "productividad", "horas", "horas_calidad")
+    opcional = clave in ("plantilla", "produccion_otra") or (
+        clave == "actual" and modo == "Meta directa"
+    )
+    positivo = clave in (
+        "insumo_antes",
+        "insumo_despues",
+        "productividad",
+        "horas",
+        "horas_calidad",
+    )
     positivo |= clave == "ritmo" and modo == "Recurso requerido"
     positivo |= clave in ("antes", "despues") and modo == "Comparar conformidad"
     minimo = -100 if clave == "crecimiento" else 0
@@ -74,13 +86,18 @@ def ayuda_campo(clave, datos):
     if clave in TEXTOS:
         return f"Texto obligatorio. {GUIAS[clave]}"
     if clave == "medida_calidad":
-        return "Selecciona Cantidad o %. En cantidad, no superes la producción; en %, usa de 0 a 100."
+        return (
+            "Selecciona Cantidad o %. En cantidad, no superes la producción; en %, usa de 0 a 100."
+        )
     if clave.startswith("defecto_"):
         medida = datos.get("medida_calidad", "Cantidad")
-        return ("Obligatorio: porcentaje de unidades que no cumplen calidad, entre 0 y 100. "
-                "Ejemplo: para 4 %, escribe 4. Si no hubo, escribe 0." if medida == "%" else
-                "Obligatorio: cantidad de unidades que no cumplen calidad; no puede superar la producción "
-                "del escenario. Ejemplo: de 125, 5 no conformes → escribe 5. Si no hubo, escribe 0.")
+        return (
+            "Obligatorio: porcentaje de unidades que no cumplen calidad, entre 0 y 100. "
+            "Ejemplo: para 4 %, escribe 4. Si no hubo, escribe 0."
+            if medida == "%"
+            else "Obligatorio: cantidad de unidades que no cumplen calidad; no puede superar la producción "
+            "del escenario. Ejemplo: de 125, 5 no conformes → escribe 5. Si no hubo, escribe 0."
+        )
     opcional, positivo, minimo, maximo, entero = regla_campo(clave, datos)
     guia = GUIAS[clave]
     if clave == "antes" and datos.get("modo") == "Recurso requerido":
@@ -89,8 +106,15 @@ def ayuda_campo(clave, datos):
         guia = "Cuánto recurso tienes disponible. Ejemplo: 40."
     if clave in ("antes", "despues") and datos.get("modo") == "Comparar conformidad":
         guia += " Incluye lo que salió bien y lo que no cumplió."
-    dominio = ("Número entero, sin decimales" if entero else "Número mayor que 0" if positivo else
-               "Número desde -100" if minimo < 0 else "Número desde 0")
+    dominio = (
+        "Número entero, sin decimales"
+        if entero
+        else "Número mayor que 0"
+        if positivo
+        else "Número desde -100"
+        if minimo < 0
+        else "Número desde 0"
+    )
     tipo = "Opcional" if opcional else "Obligatorio"
     return f"{tipo}. {guia} {dominio}."
 
@@ -119,13 +143,18 @@ def errores_entrada(modulo, datos):
         try:
             if clave.startswith("defecto_") and not str(valor).strip():
                 medida = "el porcentaje" if datos.get("medida_calidad") == "%" else "la cantidad"
-                raise ValueError(f"{nombre}: el campo está vacío. Indica {medida} de unidades no conformes. "
-                                 "Si no hubo, escribe 0.")
+                raise ValueError(
+                    f"{nombre}: el campo está vacío. Indica {medida} de unidades no conformes. "
+                    "Si no hubo, escribe 0."
+                )
             validar_numero(valor, nombre, positivo, admitir_negativo=clave == "crecimiento")
             exacto = decimal_exacto(valor, nombre)
             if exacto < minimo or (maximo is not None and exacto > maximo):
-                raise ValueError(f"{nombre}: debe estar entre {minimo} y {maximo}." if maximo is not None
-                                 else f"{nombre}: no puede ser inferior a {minimo}.")
+                raise ValueError(
+                    f"{nombre}: debe estar entre {minimo} y {maximo}."
+                    if maximo is not None
+                    else f"{nombre}: no puede ser inferior a {minimo}."
+                )
             if entero and exacto != exacto.to_integral_value():
                 raise ValueError(f"{nombre}: escribe un número entero de personas (0, 1, 2…).")
             valores[clave] = exacto
@@ -135,20 +164,29 @@ def errores_entrada(modulo, datos):
         for escenario in ("antes", "despues"):
             clave = f"defecto_{escenario}"
             if clave in valores and escenario in valores and valores[clave] > valores[escenario]:
-                errores[clave] = "Los no conformes no pueden superar la producción del mismo escenario."
+                errores[clave] = (
+                    "Los no conformes no pueden superar la producción del mismo escenario."
+                )
     filas = datos.get("insumos", ())
     if modo == "Comparar alternativas":
         escenarios = {fila.get("escenario", "Inicial") for fila in filas}
         tercera = bool(str(datos.get("produccion_otra", "")).strip())
         if "Alternativa 2" in escenarios and not tercera:
-            errores["produccion_otra"] = "Escribe la producción de Alternativa 2 o quita las filas de esa opción."
+            errores["produccion_otra"] = (
+                "Escribe la producción de Alternativa 2 o quita las filas de esa opción."
+            )
         requeridos = ESCENARIOS if tercera else ESCENARIOS[:2]
         faltantes = [escenario for escenario in requeridos if escenario not in escenarios]
         if faltantes:
-            errores["insumos"] = "Añade al menos una fila de insumos para: " + ", ".join(faltantes) + "."
+            errores["insumos"] = (
+                "Añade al menos una fila de insumos para: " + ", ".join(faltantes) + "."
+            )
     elif modulo == "multifactor" and not filas:
-        errores["insumos"] = ("Añade al menos una categoría y escribe su cantidad y su valor unitario."
-                               if modo == "Valor por calidad" else "Añade al menos una fila de insumos.")
+        errores["insumos"] = (
+            "Añade al menos una categoría y escribe su cantidad y su valor unitario."
+            if modo == "Valor por calidad"
+            else "Añade al menos una fila de insumos."
+        )
     for indice, fila in enumerate(filas):
         prefijo = f"insumos.{indice}."
         calidad = modo == "Valor por calidad"
@@ -164,8 +202,11 @@ def errores_entrada(modulo, datos):
             if directo and clave in ("cantidad", "precio") and not str(valor).strip():
                 continue
             try:
-                etiqueta = {"cantidad": "Cantidad", "precio": "Valor unitario" if calidad else "Costo unitario",
-                            "directo": "Costo directo"}[clave]
+                etiqueta = {
+                    "cantidad": "Cantidad",
+                    "precio": "Valor unitario" if calidad else "Costo unitario",
+                    "directo": "Costo directo",
+                }[clave]
                 validar_numero(valor, etiqueta)
             except ValueError as error:
                 errores[prefijo + clave] = str(error)
@@ -174,12 +215,20 @@ def errores_entrada(modulo, datos):
         if not calidad and fila.get("es_laboral"):
             unidad = str(fila.get("unidad", "")).strip().casefold()
             if unidad and unidad not in ("h", "hora", "horas", "h-persona", "horas-persona"):
-                errores[prefijo + "unidad"] = "Para trabajo usa h-persona (o h, hora, horas, horas-persona)."
+                errores[prefijo + "unidad"] = (
+                    "Para trabajo usa h-persona (o h, hora, horas, horas-persona)."
+                )
             try:
                 validar_numero(fila.get("cantidad", ""), "Horas-persona")
             except ValueError as error:
                 errores[prefijo + "cantidad"] = str(error)
         moneda = str(fila.get("moneda", "")).strip()
-        if not calidad and moneda and moneda.casefold() != str(datos.get("moneda", "")).strip().casefold():
-            errores[prefijo + "moneda"] = f"Usa la moneda común del ejercicio: {datos.get('moneda', '')}."
+        if (
+            not calidad
+            and moneda
+            and moneda.casefold() != str(datos.get("moneda", "")).strip().casefold()
+        ):
+            errores[prefijo + "moneda"] = (
+                f"Usa la moneda común del ejercicio: {datos.get('moneda', '')}."
+            )
     return errores

@@ -13,6 +13,8 @@ class Insumo:
 
 @dataclass(frozen=True)
 class Paso:
+    """Reúne la fórmula, los valores sustituidos y el resultado de una operación."""
+
     titulo: str
     explicacion: str
     formula: str
@@ -24,6 +26,8 @@ class Paso:
 
 @dataclass(frozen=True)
 class Resultado:
+    """Agrupa los pasos e indicadores que comparten las pantallas y los informes."""
+
     pasos: tuple[Paso, ...]
     interpretacion: str
     indicadores: tuple[Paso, ...] = ()

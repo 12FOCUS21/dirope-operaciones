@@ -7,7 +7,12 @@ const motores = require("../../web/node_modules/playwright");
 
 const raiz = resolve(__dirname, "../../build/web");
 const prefijo = "/dirope-operaciones/";
-const tipos = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm" };
+const tipos = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".wasm": "application/wasm",
+};
 let bloquear = false;
 let esperaMotor;
 const servidor = createServer(async (req, res) => {
@@ -19,7 +24,10 @@ const servidor = createServer(async (req, res) => {
     const interior = relative(raiz, archivo);
     if (interior.startsWith("..") || isAbsolute(interior)) throw new Error();
     const bytes = await readFile(archivo);
-    res.writeHead(200, { "Content-Type": tipos[extname(archivo)] || "application/octet-stream", "Cache-Control": "no-store" });
+    res.writeHead(200, {
+      "Content-Type": tipos[extname(archivo)] || "application/octet-stream",
+      "Cache-Control": "no-store",
+    });
     res.end(bytes);
   } catch {
     res.writeHead(404).end();
@@ -27,7 +35,11 @@ const servidor = createServer(async (req, res) => {
 });
 
 async function listo(page) {
-  await page.waitForFunction(() => document.querySelector("#estado").textContent.startsWith("Motor listo"), null, { timeout: 60000 });
+  await page.waitForFunction(
+    () => document.querySelector("#estado").textContent.startsWith("Motor listo"),
+    null,
+    { timeout: 60000 },
+  );
 }
 
 async function probar(tipo, local) {
@@ -36,7 +48,9 @@ async function probar(tipo, local) {
   try {
     if (!process.env.DIROPE_URL) {
       let soltar;
-      esperaMotor = new Promise(resolve => { soltar = resolve; });
+      esperaMotor = new Promise((resolve) => {
+        soltar = resolve;
+      });
       const lento = await browser.newPage();
       try {
         await lento.goto(local);
@@ -49,7 +63,7 @@ async function probar(tipo, local) {
         soltar();
         await listo(lento);
         assert.equal(await nombre.inputValue(), "Editable antes de cargar el motor");
-        assert.equal(await nombre.evaluate(el => el === document.activeElement), true);
+        assert.equal(await nombre.evaluate((el) => el === document.activeElement), true);
         await lento.locator("#calcular").click();
         await lento.locator("#resultado").waitFor({ state: "visible" });
       } finally {
@@ -68,7 +82,10 @@ async function probar(tipo, local) {
       bloquear = false;
       await fallo.locator("#reintentar").click();
       await listo(fallo);
-      assert.equal(await fallo.locator("#nombre").inputValue(), "Edición durante un fallo de carga");
+      assert.equal(
+        await fallo.locator("#nombre").inputValue(),
+        "Edición durante un fallo de carga",
+      );
       await fallo.close();
     }
     const context = await browser.newContext({ viewport: { width: 360, height: 780 } });
@@ -77,28 +94,40 @@ async function probar(tipo, local) {
     await page.addInitScript(() => {
       const enviar = Worker.prototype.postMessage;
       Worker.prototype.postMessage = function (mensaje) {
-        if (!window.simularMotorBloqueado || mensaje.tipo !== "calcular") enviar.call(this, mensaje);
+        if (!window.simularMotorBloqueado || mensaje.tipo !== "calcular")
+          enviar.call(this, mensaje);
       };
     });
     const errores = [];
     const solicitudes = [];
-    context.on("request", solicitud => {
+    context.on("request", (solicitud) => {
       if (/^https?:/.test(solicitud.url())) solicitudes.push(solicitud.url());
     });
-    page.on("pageerror", error => errores.push(error.message));
-    page.on("dialog", dialogo => dialogo.accept());
+    page.on("pageerror", (error) => errores.push(error.message));
+    page.on("dialog", (dialogo) => dialogo.accept());
     await page.goto(process.env.DIROPE_URL || local);
     await listo(page);
     assert.equal(await page.locator("#metodo option").count(), 10);
     const oficiales = await page.locator("#casos-practica button").allTextContents();
-    assert.deepEqual(oficiales.map(nombre => nombre.split(" · ")[0]), ["1", "2", "3", "4", "5", "6", "7"]);
-    assert.deepEqual(oficiales.map(nombre => nombre.split("Problema ")[1]), ["1.1", "1.5", "1.8", "1.9", "1.13", "1.17", "1.14"]);
+    assert.deepEqual(
+      oficiales.map((nombre) => nombre.split(" · ")[0]),
+      ["1", "2", "3", "4", "5", "6", "7"],
+    );
+    assert.deepEqual(
+      oficiales.map((nombre) => nombre.split("Problema ")[1]),
+      ["1.1", "1.5", "1.8", "1.9", "1.13", "1.17", "1.14"],
+    );
     const extras = await page.locator("#casos-complementarios button").allTextContents();
-    assert.deepEqual(extras.map(nombre => nombre.split(" · ")[0]), ["8A", "8B", "9"]);
-    const secciones = await page.locator("main > #practica, main > #complementarios, main > form").evaluateAll(els => els.map(el => el.id));
+    assert.deepEqual(
+      extras.map((nombre) => nombre.split(" · ")[0]),
+      ["8A", "8B", "9"],
+    );
+    const secciones = await page
+      .locator("main > #practica, main > #complementarios, main > form")
+      .evaluateAll((els) => els.map((el) => el.id));
     assert.deepEqual(secciones, ["practica", "complementarios", "calculadora"]);
     const origen = new URL(process.env.DIROPE_URL || local).origin;
-    assert.ok(solicitudes.every(url => url.startsWith(`${origen}/`)));
+    assert.ok(solicitudes.every((url) => url.startsWith(`${origen}/`)));
     const numeroSolicitudes = solicitudes.length;
 
     for (let indice = 0; indice < 10; indice++) {
@@ -110,16 +139,34 @@ async function probar(tipo, local) {
       await informe.locator(".leyenda-formula").first().waitFor({ state: "visible" });
       const respuesta = informe.locator("#procedimiento .calculos .respuesta").first();
       assert.match(await respuesta.textContent(), /Resultado:.*\d/);
-      assert.equal(await respuesta.evaluate(el => el.ownerDocument.documentElement.scrollWidth <= el.ownerDocument.documentElement.clientWidth), true);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      assert.equal(
+        await respuesta.evaluate(
+          (el) =>
+            el.ownerDocument.documentElement.scrollWidth <=
+            el.ownerDocument.documentElement.clientWidth,
+        ),
+        true,
+      );
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        true,
+      );
     }
 
-    await page.locator("#casos-practica").getByRole("button", { name: /7.*Contratación o batidora/ }).click();
+    await page
+      .locator("#casos-practica")
+      .getByRole("button", { name: /7.*Contratación o batidora/ })
+      .click();
     assert.match(await page.locator("#nombre").inputValue(), /^7.*Problema 1.14$/);
     assert.match(await page.locator("#enunciado").inputValue(), /1\s875/);
-    await page.locator("#casos-complementarios").getByRole("button", { name: /9.*Mesa de ayuda/ }).click();
+    await page
+      .locator("#casos-complementarios")
+      .getByRole("button", { name: /9.*Mesa de ayuda/ })
+      .click();
     assert.equal(await page.locator("#entrada-antes").inputValue(), "150");
-    const placas = page.locator("#casos-complementarios").getByRole("button", { name: /8A.*Calidad y productividad laboral/ });
+    const placas = page
+      .locator("#casos-complementarios")
+      .getByRole("button", { name: /8A.*Calidad y productividad laboral/ });
     await placas.click();
     assert.match(await page.locator("#nombre").inputValue(), /Placas/);
     assert.match(await page.locator("#nota-texto").textContent(), /120 conformes/);
@@ -133,12 +180,19 @@ async function probar(tipo, local) {
     await page.locator("#calcular").click();
     await error.waitFor({ state: "visible" });
     assert.match(await error.textContent(), /entre 0 y 100/);
-    assert.equal(await noConformes.evaluate(el => el === document.activeElement), true);
+    assert.equal(await noConformes.evaluate((el) => el === document.activeElement), true);
     await noConformes.fill("4");
     await page.locator("#entrada-antes").fill("125");
     await page.locator("#calcular").click();
-    await page.frameLocator("#informe").getByText("120.000000 placas", { exact: false }).first().waitFor();
-    const [descarga] = await Promise.all([page.waitForEvent("download"), page.locator("#descargar-informe").click()]);
+    await page
+      .frameLocator("#informe")
+      .getByText("120.000000 placas", { exact: false })
+      .first()
+      .waitFor();
+    const [descarga] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#descargar-informe").click(),
+    ]);
     assert.equal(descarga.suggestedFilename(), "DIROPE-informe.html");
     assert.match(await readFile(await descarga.path(), "utf8"), /120\.000000 placas/);
     await placas.click();
@@ -152,19 +206,34 @@ async function probar(tipo, local) {
     await filas.last().getByLabel("Escenario", { exact: true }).selectOption("Alternativa 2");
     await page.locator("#calcular").click();
     await page.locator("#entrada-produccion_otra-error").waitFor({ state: "visible" });
-    assert.match(await page.locator("#entrada-produccion_otra-error").textContent(), /Alternativa 2/);
-    assert.equal(await filas.last().getByText("Costo de una unidad.", { exact: false }).isVisible(), true);
-    assert.equal(solicitudes.length, numeroSolicitudes, "Calcular no debe generar solicitudes de red");
+    assert.match(
+      await page.locator("#entrada-produccion_otra-error").textContent(),
+      /Alternativa 2/,
+    );
+    assert.equal(
+      await filas.last().getByText("Costo de una unidad.", { exact: false }).isVisible(),
+      true,
+    );
+    assert.equal(
+      solicitudes.length,
+      numeroSolicitudes,
+      "Calcular no debe generar solicitudes de red",
+    );
 
     // Bloquear la respuesta, reiniciar durante el cálculo y volver a editar sin perder borradores.
     const produccionAlterna = page.locator("#entrada-produccion_otra");
     await produccionAlterna.fill("2,5");
-    await page.evaluate(() => { window.simularMotorBloqueado = true; });
+    await page.evaluate(() => {
+      window.simularMotorBloqueado = true;
+    });
     await page.locator("#calcular").click();
     await page.locator("#refrescar").click();
     await listo(page);
     assert.equal(await produccionAlterna.inputValue(), "2,5");
-    assert.equal(await filas.last().getByLabel("Escenario", { exact: true }).inputValue(), "Alternativa 2");
+    assert.equal(
+      await filas.last().getByLabel("Escenario", { exact: true }).inputValue(),
+      "Alternativa 2",
+    );
     await placas.click();
     await noConformes.fill("4");
     await page.locator("#calcular").click();
@@ -172,7 +241,9 @@ async function probar(tipo, local) {
     await page.clock.fastForward(31000);
     await page.locator("#reintentar").waitFor({ state: "visible" });
     assert.match(await page.locator("#estado").textContent(), /cálculo tardó demasiado/);
-    await page.evaluate(() => { window.simularMotorBloqueado = false; });
+    await page.evaluate(() => {
+      window.simularMotorBloqueado = false;
+    });
     await page.locator("#reintentar").click();
     await listo(page);
     assert.equal(await noConformes.inputValue(), "4");
@@ -181,7 +252,9 @@ async function probar(tipo, local) {
     await page.locator("#metodo").selectOption({ label: "Comparar alternativas" });
     assert.equal(await produccionAlterna.inputValue(), "2,5");
     assert.deepEqual(errores, []);
-    console.log(`${tipo}: 10 métodos, práctica, validación, descarga, móvil y recuperación con borradores verificados.`);
+    console.log(
+      `${tipo}: 10 métodos, práctica, validación, descarga, móvil y recuperación con borradores verificados.`,
+    );
   } finally {
     await browser.close();
   }
@@ -190,7 +263,8 @@ async function probar(tipo, local) {
 servidor.listen(0, "127.0.0.1", async () => {
   try {
     const url = `http://127.0.0.1:${servidor.address().port}${prefijo}`;
-    for (const tipo of (process.env.DIROPE_NAVEGADORES || "chromium").split(",")) await probar(tipo, url);
+    for (const tipo of (process.env.DIROPE_NAVEGADORES || "chromium").split(","))
+      await probar(tipo, url);
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

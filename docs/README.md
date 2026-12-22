@@ -9,6 +9,8 @@
 | Decisiones de frontend, backend y portabilidad | [Arquitectura](diseno/ARQUITECTURA.md) |
 | Pruebas realizadas y requisitos pendientes | [Verificación](VERIFICACION.md) · [Viabilidad](VIABILIDAD.md) |
 | Banco reproducible de práctica | [Ejemplos](../ejemplos/) |
+| Integración de gráficos y herramientas de calidad | [Calidad](INTEGRACION_CALIDAD.md) |
+| Recorrido breve para exponer la aplicación | [Guía de presentación](GUIA_PRESENTACION.md) |
 | Versiones, hashes y licencias de los paquetes | [Dependencias](../dependencias/README.md) |
 | Desarrollo y publicación de ZIP | [Contribuir](../CONTRIBUTING.md) |
 

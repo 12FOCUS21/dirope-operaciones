@@ -12,6 +12,7 @@ from ..diagnostico import informacion_entorno
 from ..banco import generar_banco
 from ..modulos import MODULOS
 from ..practica_inicial import casos_complementarios, casos_practica
+from ..calidad_datos import casos_calidad
 from .asistente import Panel, pagina_desplazable
 from .temas import actualizar_controles, vincular_colores
 from .componentes import (
@@ -73,7 +74,9 @@ class Aplicacion(tk.Tk):
         self.cabecera.pack(fill="x")
         identidad = ttk.Frame(self.cabecera, style="Header.TFrame")
         self.cabecera.create_window(24, ALTURAS["cabecera"] // 2, window=identidad, anchor="w")
-        marca = ttk.Label(identidad, text="  DIROPE Calc", compound="left", style="HeaderTitle.TLabel")
+        marca = ttk.Label(
+            identidad, text="  DIROPE Calc", compound="left", style="HeaderTitle.TLabel"
+        )
         vincular_icono(marca, "un_factor", "acento")
         marca.pack(side="left")
         ttk.Label(identidad, text="Operaciones", style="HeaderMuted.TLabel").pack(
@@ -89,6 +92,7 @@ class Aplicacion(tk.Tk):
             ("un_factor", "Un factor"),
             ("multifactor", "Multifactor"),
             ("capacidad", "Capacidad y\npersonal"),
+            ("calidad", "Gestión de\ncalidad"),
         ):
             boton = ttk.Button(
                 lateral,
@@ -221,23 +225,31 @@ class Aplicacion(tk.Tk):
         ttk.Button(
             encabezado, text="Mi biblioteca", style="Primary.TButton", command=self.administrar
         ).pack(side="right")
-        ttk.Button(
-            encabezado, text="Banco de práctica", command=self.abrir_banco
-        ).pack(side="right", padx=10)
+        ttk.Button(encabezado, text="Banco de práctica", command=self.abrir_banco).pack(
+            side="right", padx=10
+        )
         ttk.Label(encabezado, text="Nuevo cálculo", style="Title.TLabel").pack(side="left")
         tarjetas = ttk.Frame(pagina)
         tarjetas.pack(fill="x", pady=(0, 20))
-        for indice, (clave, nombre) in enumerate((
-            ("un_factor", "Un factor"),
-            ("multifactor", "Multifactor"),
-            ("capacidad", "Capacidad y personal"),
-        )):
+        for indice, (clave, nombre) in enumerate(
+            (
+                ("un_factor", "Un factor"),
+                ("multifactor", "Multifactor"),
+                ("capacidad", "Capacidad y personal"),
+                ("calidad", "Gestión de calidad"),
+            )
+        ):
             tarjeta = ttk.Frame(tarjetas, style="Panel.TFrame", padding=(16, 14))
-            tarjeta.grid(row=0, column=indice, sticky="nsew", padx=(0, 12 if indice < 2 else 0))
-            tarjetas.columnconfigure(indice, weight=1, uniform="tarjetas")
+            tarjeta.grid(
+                row=indice // 2, column=indice % 2, sticky="nsew", padx=(0, 12), pady=(0, 10)
+            )
+            tarjetas.columnconfigure(indice % 2, weight=1, uniform="tarjetas")
             descripcion = ttk.Label(
-                tarjeta, text=DESCRIPCIONES[clave][1], style="CardMuted.TLabel",
-                compound="left", anchor="w",
+                tarjeta,
+                text=DESCRIPCIONES[clave][1],
+                style="CardMuted.TLabel",
+                compound="left",
+                anchor="w",
             )
             vincular_icono(descripcion, clave, "acento", 22)
             descripcion.pack(fill="x", pady=(0, 12))
@@ -256,6 +268,12 @@ class Aplicacion(tk.Tk):
             "Practica con otros casos. El ejercicio 8 se divide en dos partes.",
             casos_complementarios(),
         )
+        self.botones_calidad = self.construir_lista_casos(
+            pagina,
+            "Ejemplos de gestión de calidad",
+            "13 casos editables con diagramas, tablas y procedimiento. Aporte del compañero adaptado a DIROPE.",
+            casos_calidad(),
+        )
         bloque = ttk.Frame(pagina, style="Panel.TFrame", padding=16)
         bloque.pack(fill="x")
         ttk.Label(bloque, text="Ejercicios recientes", style="CardTitle.TLabel").pack(anchor="w")
@@ -271,13 +289,11 @@ class Aplicacion(tk.Tk):
         return contenedor
 
     def construir_lista_casos(self, pagina, titulo, descripcion, casos):
-        bloque = ttk.Frame(
-            pagina, style="Panel.TFrame", padding=(16, 12)
-        )
+        bloque = ttk.Frame(pagina, style="Panel.TFrame", padding=(16, 12))
         bloque.pack(fill="x", pady=(0, 18))
-        ttk.Label(
-            bloque, text=titulo, style="CardTitle.TLabel"
-        ).grid(row=0, column=0, columnspan=3, sticky="w")
+        ttk.Label(bloque, text=titulo, style="CardTitle.TLabel").grid(
+            row=0, column=0, columnspan=3, sticky="w"
+        )
         ttk.Label(
             bloque,
             text=descripcion,
@@ -460,7 +476,9 @@ class Aplicacion(tk.Tk):
                 )
             total = len(lista.get_children())
             if not total:
-                resumen = "Sin coincidencias. Prueba con otro filtro." if indice else "Biblioteca vacía."
+                resumen = (
+                    "Sin coincidencias. Prueba con otro filtro." if indice else "Biblioteca vacía."
+                )
             else:
                 resumen = "1 ejercicio" if total == 1 else f"{total} ejercicios"
             if errores:
@@ -623,7 +641,10 @@ class Aplicacion(tk.Tk):
                     )
                     for fila in filas
                 )
-                or (panel.modulo.tabla_insumos and "insumos" not in datos)
+                or (
+                    (panel.modulo.tabla_insumos or panel.editor_calidad is not None)
+                    and "insumos" not in datos
+                )
             ):
                 raise ValueError("El cálculo guardado contiene entradas dañadas.")
         except (OSError, ValueError, TypeError, RecursionError) as error:

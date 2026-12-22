@@ -2,9 +2,18 @@
 
 from .modulos.campos import CAMPOS_COMUNES, MODOS
 from .nucleo import decimal_exacto, validar_numero
+from .calidad_datos import GUIAS_CALIDAD
 
 
-TEXTOS = {"unidad_salida", "unidad_recurso", "recurso", "moneda", "periodo"}
+TEXTOS = {
+    "unidad_salida",
+    "unidad_recurso",
+    "recurso",
+    "moneda",
+    "periodo",
+    "unidad_medida",
+    "efecto",
+}
 FORMATO = "En los campos numéricos, escribe solo el número: 12, 2.5 o 1 500 son ejemplos. Usa punto decimal (2.5, no 2,5). No agregues unidades, signos de moneda ni % al número."
 NOTA_NO_CONFORMES = (
     "Son las unidades producidas que no cumplen los requisitos de calidad (por ejemplo, piezas dañadas "
@@ -83,6 +92,8 @@ def regla_campo(clave, datos):
 
 def ayuda_campo(clave, datos):
     """Describe el tipo y el dominio admitidos, incluidos los campos opcionales."""
+    if clave in GUIAS_CALIDAD:
+        return GUIAS_CALIDAD[clave]
     if clave in TEXTOS:
         return f"Texto obligatorio. {GUIAS[clave]}"
     if clave == "medida_calidad":
@@ -121,6 +132,10 @@ def ayuda_campo(clave, datos):
 
 def errores_entrada(modulo, datos):
     """Devuelve todos los errores de campo; el motor comprueba además las relaciones globales."""
+    if modulo == "calidad":
+        from .modulos.calidad import errores_calidad
+
+        return errores_calidad(datos)
     errores = {}
     modo = datos.get("modo")
     if not isinstance(modo, str) or modo not in MODOS.get(modulo, {}):

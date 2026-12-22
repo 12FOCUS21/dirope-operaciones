@@ -5,8 +5,11 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+import csv
+from io import StringIO
 
-from .formato import cifra_paso, unir_unidad, valor_unidad
+from .formato import cifra_paso, numero, unir_unidad, valor_unidad
+from .graficos import COLORES, componer_grafico, grafico_svg
 from .notacion import PATRON_NUMERO, componer
 from .leyendas import (
     leyenda_formula,
@@ -45,6 +48,40 @@ def guardar_informe_html(ruta, contenido):
     """Guarda HTML UTF-8 sin dejar un archivo parcial en caso de error."""
     with destino_atomico(ruta) as temporal:
         temporal.write_text(contenido, encoding="utf-8")
+
+
+def resultados_csv(resultado):
+    """Formato largo: conserva cada paso y celda, con valores numéricos sin formatear."""
+    salida = StringIO(newline="")
+    escritor = csv.writer(salida)
+    escritor.writerow(("Sección", "Fila", "Dato", "Valor", "Unidad"))
+
+    def escribir(fila):
+        # Mantiene el texto editable como texto al abrirlo en una hoja de cálculo.
+        escritor.writerow(
+            "'" + v if isinstance(v, str) and v.startswith(("=", "+", "-", "@", "\t", "\r")) else v
+            for v in fila
+        )
+
+    for i, paso in enumerate(resultado.pasos, 1):
+        escribir(("Procedimiento", i, paso.titulo, paso.resultado, paso.unidad))
+    for tabla in resultado.tablas:
+        for i, fila in enumerate(tabla.filas, 1):
+            for columna, valor in zip(tabla.columnas, fila):
+                escribir((tabla.titulo, i, columna, valor, ""))
+    return salida.getvalue()
+
+
+def guardar_resultados_csv(ruta, resultado):
+    """Exporta sin reemplazar el archivo anterior si se interrumpe la escritura."""
+    with destino_atomico(ruta) as temporal:
+        temporal.write_text(resultados_csv(resultado), encoding="utf-8-sig", newline="")
+
+
+def celda_tabla(valor, decimales):
+    if isinstance(valor, int):
+        return numero(valor, 0)
+    return numero(valor, decimales) if isinstance(valor, float) else str(valor)
 
 
 def valor_paso(paso, decimales):
@@ -98,6 +135,16 @@ def secciones_informe(enunciado, analisis, resultado, decimales):
             *(f"{p.titulo}: {valor_paso(p, decimales)}" for p in indicadores_informe(resultado)),
             "",
             resultado.interpretacion,
+            *(
+                linea
+                for tabla in resultado.tablas
+                for linea in (
+                    "",
+                    tabla.titulo,
+                    " · ".join(tabla.columnas),
+                    *(" · ".join(celda_tabla(v, decimales) for v in fila) for fila in tabla.filas),
+                )
+            ),
         ],
     )
 
@@ -238,6 +285,17 @@ def informe_html(titulo, enunciado, analisis, resultado, decimales):
                 f"<span class='barra' style='width:{ancho:.6f}%'></span></span></p>"
             )
         grafico = f"<h3>{escape(resultado.titulo_grafico)}</h3>{''.join(barras)}"
+    for figura in resultado.graficos:
+        grafico += f'<div class="grafico-vectorial" tabindex="0" aria-label="Gráfico desplazable">{grafico_svg(figura, decimales)}</div>'
+    for tabla in resultado.tablas:
+        cabecera = "".join(f'<th scope="col">{escape(c)}</th>' for c in tabla.columnas)
+        filas = "".join(
+            "<tr>"
+            + "".join(f"<td>{escape(celda_tabla(v, decimales))}</td>" for v in fila)
+            + "</tr>"
+            for fila in tabla.filas
+        )
+        grafico += f'<div class="tabla-resultados" tabindex="0"><table><caption>{escape(tabla.titulo)}</caption><thead><tr>{cabecera}</tr></thead><tbody>{filas}</tbody></table></div>'
     return f"""<!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -294,6 +352,13 @@ summary {{ cursor:pointer; font-size:1.25rem; font-weight:700; }}
 .pista,.barra {{ display:block; height:.55rem; border-radius:.25rem; print-color-adjust:exact; }}
 .pista {{ background:#eaf1fb; margin-top:.3rem; }}
 .barra {{ background:#164cca; }}
+.grafico-vectorial,.tabla-resultados {{ overflow-x:auto; margin:1rem 0; }}
+.tabla-resultados table {{ border-collapse:collapse; width:100%; font-size:.9rem; }}
+caption {{ text-align:left; font-weight:bold; padding:.6rem 0; }}
+th,td {{ padding:.5rem; border:1px solid #d1deee; text-align:left; }}
+th {{ background:#eff5fd; }}
+@media print {{ .grafico-vectorial,.tabla-resultados {{ overflow:visible; }}
+ .grafico-vectorial svg {{ min-width:0!important; }} .grafico-vectorial {{ break-inside:avoid; }} }}
 </style>
 <main>
 <header><p class="rotulo">DIROPE Calc · Informe del ejercicio</p><h1>{escape(titulo)}</h1>
@@ -611,6 +676,86 @@ def informe_pdf(ruta, titulo, enunciado, analisis, resultado, decimales):
             )
             parrafo(f"{etiqueta} · {cifra}", etiqueta_grafico)
             elementos.append(Barra(proporcion))
+
+    class GraficoPDF(Flowable):
+        """Reutiliza los mismos trazos vectoriales y permite dividir diagramas largos."""
+
+        def __init__(self, escena, inicio=0, fin=None):
+            super().__init__()
+            self.escena, self.inicio = escena, inicio
+            self.fin = escena[1] if fin is None else fin
+            self.escala = ancho_util / escena[0]
+            self.width, self.height = ancho_util, (self.fin - inicio) * self.escala
+
+        def wrap(self, ancho, alto):
+            return self.width, self.height
+
+        def split(self, ancho, alto):
+            if alto < 80:
+                return []
+            corte = self.inicio + alto / self.escala
+            return [
+                GraficoPDF(self.escena, self.inicio, corte),
+                GraficoPDF(self.escena, corte, self.fin),
+            ]
+
+        def draw(self):
+            c = self.canv
+            c.saveState()
+            area = c.beginPath()
+            area.rect(0, 0, self.width, self.height)
+            c.clipPath(area, stroke=0)
+            c.scale(self.escala, self.escala)
+            for t in self.escena[2]:
+                p = t.puntos
+                c.setFillColor(colors.HexColor(COLORES[t.color]))
+                c.setStrokeColor(colors.HexColor(COLORES[t.color]))
+                c.setLineWidth(1.6)
+                c.setDash([6, 4] if t.discontinuo else [])
+                if t.tipo == "texto":
+                    c.setFont(normal.fontName, t.tamano)
+                    dibujar = {
+                        "start": c.drawString,
+                        "end": c.drawRightString,
+                        "middle": c.drawCentredString,
+                    }[t.ancla]
+                    dibujar(p[0], self.fin - p[1], t.texto)
+                elif t.tipo == "rectangulo":
+                    c.rect(p[0], self.fin - p[3], p[2] - p[0], p[3] - p[1], fill=1, stroke=0)
+                elif t.tipo == "circulo":
+                    c.circle(p[0], self.fin - p[1], p[2], fill=1, stroke=0)
+                elif len(p) >= 4:
+                    camino = c.beginPath()
+                    camino.moveTo(p[0], self.fin - p[1])
+                    for x, y in zip(p[2::2], p[3::2]):
+                        camino.lineTo(x, self.fin - y)
+                    if t.tipo == "poligono":
+                        camino.close()
+                    c.drawPath(camino, stroke=t.tipo != "poligono", fill=t.tipo == "poligono")
+            c.restoreState()
+
+    for figura in resultado.graficos:
+        elementos.append(GraficoPDF(componer_grafico(figura, decimales=decimales)))
+        elementos.append(Spacer(1, 12))
+    for tabla in resultado.tablas:
+        parrafo(tabla.titulo, encabezado)
+        celdas = [
+            [Paragraph(escape(celda_tabla(v, decimales)), compacto) for v in fila]
+            for fila in (tabla.columnas, *tabla.filas)
+        ]
+        elementos.append(
+            LongTable(
+                celdas,
+                colWidths=[ancho_util / len(tabla.columnas)] * len(tabla.columnas),
+                repeatRows=1,
+                splitInRow=1,
+                style=[
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("GRID", (0, 0), (-1, -1), 0.35, colors.lightgrey),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#eff5fd")),
+                ],
+            )
+        )
     try:
         with destino_atomico(ruta) as temporal:
             SimpleDocTemplate(

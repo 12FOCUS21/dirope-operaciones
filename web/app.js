@@ -16,7 +16,8 @@ let worker,
   listo = false,
   pendiente = null,
   secuencia = 0,
-  informeURL;
+  informeURL,
+  csvURL;
 let revision,
   demorar,
   esperaCalculo,
@@ -124,8 +125,14 @@ function invalidar({ conservarErrores = false } = {}) {
     $("informe").removeAttribute("src");
     $("abrir-informe").removeAttribute("href");
     $("descargar-informe").removeAttribute("href");
+    $("ver-graficos").removeAttribute("href");
     URL.revokeObjectURL(informeURL);
     informeURL = undefined;
+  }
+  if (csvURL) {
+    $("descargar-csv").removeAttribute("href");
+    URL.revokeObjectURL(csvURL);
+    csvURL = undefined;
   }
   if (!conservarErrores) {
     for (const clave of erroresVisibles.keys()) retirarError(clave);
@@ -267,7 +274,10 @@ function mostrarCasos(lista, casos) {
       boton.append(nodo("span", "numero-caso", numero), nodo("span", "separador", " · "));
       const detalle = nodo("span", "detalle-caso", partes.join(" · "));
       if (referencia) {
-        detalle.append(nodo("span", "separador", " · "), nodo("span", "referencia-caso", referencia));
+        detalle.append(
+          nodo("span", "separador", " · "),
+          nodo("span", "referencia-caso", referencia),
+        );
       }
       boton.append(detalle);
       boton.type = "button";
@@ -395,6 +405,11 @@ function presentar(resultado) {
   $("informe").src = `${informeURL}#procedimiento`;
   $("abrir-informe").href = informeURL;
   $("descargar-informe").href = informeURL;
+  $("ver-graficos").href = `${informeURL}#resultados`;
+  csvURL = URL.createObjectURL(
+    new Blob(["\ufeff", resultado.csv], { type: "text/csv;charset=utf-8" }),
+  );
+  $("descargar-csv").href = csvURL;
   $("resultado").hidden = false;
   $("h-resultado").focus();
 }
@@ -416,7 +431,9 @@ $("agregar").addEventListener("click", () => {
   invalidar({ conservarErrores: true });
   editado = true;
   revisar();
-  controles.get(`insumos.${indice}.nombre`).entrada.focus();
+  const columna =
+    modos[activo].tabla.campos.find((c) => c.clave === "nombre") || modos[activo].tabla.campos[0];
+  controles.get(`insumos.${indice}.${columna.clave}`).entrada.focus();
 });
 form.addEventListener("input", ({ target }) => {
   if (target === metodo || target === $("ejemplo")) return;
@@ -467,6 +484,7 @@ function cargarCatalogo() {
   mostrarModo();
   mostrarCasos("casos-practica", datos.practica);
   mostrarCasos("casos-complementarios", datos.complementarios);
+  mostrarCasos("casos-calidad", datos.calidad);
   $("complementarios").hidden = !datos.complementarios.length;
   $("controles").disabled = false;
 }

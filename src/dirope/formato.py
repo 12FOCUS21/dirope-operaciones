@@ -54,7 +54,10 @@ def cifra_paso(paso, decimales):
     # «personas» también puede ser una unidad elegida por el usuario: no basta para redondear.
     return numero(
         paso.resultado,
-        0 if paso.unidad == "personas" and isinstance(paso.resultado, int) else decimales,
+        0
+        if paso.unidad in ("personas", "casos", "causas", "muestras", "hipótesis")
+        and isinstance(paso.resultado, int)
+        else decimales,
     )
 
 

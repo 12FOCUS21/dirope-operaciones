@@ -244,7 +244,9 @@ def valor_aproximado(fraccion):
             "Los valores son demasiado grandes para calcular. Reduce su magnitud."
         ) from None
     if fraccion and not resultado:
-        raise ValueError("El resultado es demasiado pequeño para representarlo sin perder su valor.")
+        raise ValueError(
+            "El resultado es demasiado pequeño para representarlo sin perder su valor."
+        )
     return resultado
 
 
@@ -465,6 +467,9 @@ def multifactor_flexible(datos):
             tuple([*pasos, valor, productividad]),
             "Este indicador mide valor por hora-persona, no unidades físicas ni utilidad.",
             (valor, productividad),
+            serie=tuple((p.titulo.removeprefix("Valor · "), p.resultado) for p in pasos),
+            unidad_grafico=moneda,
+            titulo_grafico="Valor producido por categoría",
             principal=productividad,
         )
     comparar = modo == "Comparar alternativas"

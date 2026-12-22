@@ -13,7 +13,8 @@ from .entradas import (
     ayuda_insumo,
     errores_entrada,
 )
-from .informe import informe_html, valor_paso
+from .informe import informe_html, resultados_csv, valor_paso
+from .calidad_datos import COLUMNAS, casos_calidad
 from .modulos import MODULOS
 from .modulos.campos import CAMPOS_COMUNES, MODOS, grupos_datos
 from .practica_inicial import casos_complementarios, casos_practica
@@ -35,6 +36,15 @@ def _campo(clave, modo):
 
 
 def _tabla(modulo, modo):
+    if modulo.clave == "calidad":
+        if not COLUMNAS[modo]:
+            return None
+        return dict(
+            titulo="Observaciones",
+            ayuda="Añade una fila completa por observación. Conserva el orden temporal de las muestras.",
+            campos=[dict(clave=c, etiqueta=e, tipo=t, ayuda=a) for c, e, t, a in COLUMNAS[modo]],
+            filas=[{}],
+        )
     if not modulo.tabla_insumos:
         return None
     calidad = modo == "Valor por calidad"
@@ -105,12 +115,13 @@ def _ejemplos(modulo, modo, caso):
                 datos=dict(campos, modo=modo, insumos=datos.get("insumos", [])),
             )
         )
-    ejemplos.append({clave: caso[clave] for clave in ("nombre", "enunciado", "datos")})
+    if caso is not None:
+        ejemplos.append({clave: caso[clave] for clave in ("nombre", "enunciado", "datos")})
     return ejemplos
 
 
 def catalogo():
-    """Devuelve las definiciones de formulario y ejemplos de los diez modos."""
+    """Devuelve las definiciones y ejemplos de productividad, capacidad y calidad."""
     banco = {(caso["modulo"], caso["datos"]["modo"]): caso for caso in generar_banco(1)}
     modulos = []
     for modulo in MODULOS:
@@ -127,7 +138,7 @@ def catalogo():
                     grupos=grupos,
                     tabla=_tabla(modulo, modo),
                     nota=NOTA_NO_CONFORMES if modo == "Comparar conformidad" else "",
-                    ejemplos=_ejemplos(modulo, modo, banco[modulo.clave, modo]),
+                    ejemplos=_ejemplos(modulo, modo, banco.get((modulo.clave, modo))),
                 )
             )
         modulos.append(dict(clave=modulo.clave, nombre=modulo.nombre, modos=modos))
@@ -137,6 +148,7 @@ def catalogo():
             formato=FORMATO,
             practica=casos_practica(),
             complementarios=casos_complementarios(),
+            calidad=casos_calidad(),
         ),
         ensure_ascii=False,
     )
@@ -165,6 +177,7 @@ def resolver(solicitud):
             if principal
             else None,
             interpretacion=resultado.interpretacion,
+            csv=resultados_csv(resultado),
             html=informe_html(
                 titulo, peticion["enunciado"].strip(), analisis, resultado, decimales
             ),

@@ -107,7 +107,8 @@ async function probar(tipo, local) {
     page.on("dialog", (dialogo) => dialogo.accept());
     await page.goto(process.env.DIROPE_URL || local);
     await listo(page);
-    assert.equal(await page.locator("#metodo option").count(), 10);
+    assert.equal(await page.locator("#metodo option").count(), 15);
+    assert.equal(await page.locator("#casos-calidad button").count(), 13);
     const oficiales = await page.locator("#casos-practica button").allTextContents();
     assert.equal(await page.locator("#casos-practica .numero-caso").count(), 7);
     assert.equal(await page.locator("#casos-practica .referencia-caso").count(), 7);
@@ -147,7 +148,7 @@ async function probar(tipo, local) {
     await page.locator("#entrada-antes-error").waitFor({ state: "hidden" });
     assert.match(await page.locator("#validacion").textContent(), /Revisa/);
 
-    for (let indice = 0; indice < 10; indice++) {
+    for (let indice = 0; indice < 15; indice++) {
       await page.locator("#metodo").selectOption({ index: indice });
       await page.locator("#cargar").click();
       await page.locator("#calcular").click();
@@ -168,7 +169,34 @@ async function probar(tipo, local) {
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         true,
       );
+      if (indice >= 10) {
+        assert.ok(await informe.locator("svg[role=img]").count());
+        assert.ok(await informe.locator(".tabla-resultados tbody tr").count());
+        await page.locator("#ver-graficos").click();
+        await informe.locator("#resultados svg").first().waitFor({ state: "visible" });
+        const [csv] = await Promise.all([
+          page.waitForEvent("download"),
+          page.locator("#descargar-csv").click(),
+        ]);
+        assert.match(await readFile(await csv.path(), "utf8"), /Sección,Fila,Dato,Valor,Unidad/);
+      }
     }
+
+    // Las tablas de calidad permiten añadir, validar, corregir y quitar una fila.
+    await page.locator("#metodo").selectOption({ label: "Gráfica p" });
+    await page.locator("#cargar").click();
+    await page.locator("#agregar").click();
+    const ultima = page.locator("#filas fieldset").last();
+    const defectos = ultima.getByLabel("No conformes", { exact: true });
+    assert.equal(await defectos.evaluate((el) => el === document.activeElement), true);
+    await defectos.fill("101");
+    await ultima.getByLabel("Inspeccionados", { exact: true }).fill("100");
+    await page.locator("#calcular").click();
+    await ultima.getByText("Los no conformes no pueden superar los inspeccionados.").waitFor();
+    await defectos.fill("1");
+    await page.locator("#calcular").click();
+    await page.locator("#resultado").waitFor({ state: "visible" });
+    await ultima.locator(".quitar").click();
 
     await page
       .locator("#casos-practica")
@@ -284,7 +312,7 @@ async function probar(tipo, local) {
     assert.equal(await produccionAlterna.inputValue(), "2,5");
     assert.deepEqual(errores, []);
     console.log(
-      `${tipo}: 10 métodos, práctica, validación, descarga, móvil y recuperación con borradores verificados.`,
+      `${tipo}: 15 métodos, gráficos de calidad, CSV, práctica, validación, móvil y recuperación verificados.`,
     );
   } finally {
     await browser.close();

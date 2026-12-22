@@ -21,6 +21,14 @@
 
 En Windows x64 con CPython 3.10–3.14, el ZIP incluye los paquetes para instalar sin conexión. Si ya usas DIROPE, puedes extraer esta copia en otra carpeta: los ejercicios guardados residen en la carpeta de datos, no en la carpeta del programa.
 
+## Herramientas de calidad y gráficos
+
+En **Inicio → Gestión de calidad** elige Pareto, Ishikawa, medias y rangos, gráfica p o Cp/Cpk. Pulsa **Cargar ejemplo**, revisa sus campos y filas en **Datos** y usa **Ver resultado**. Hay 13 ejemplos de calidad también accesibles desde Inicio.
+
+Los resultados incluyen gráficos y tablas. Puedes añadir y quitar filas, cambiar la unidad física cuando corresponda y volver al desarrollo. **Exportar** ofrece HTML, PDF y CSV. En la web, **Ver gráficos y tablas** abre esa sección del informe. El CSV conserva las cifras del cálculo, independientemente de los decimales visibles.
+
+Para exponer la aplicación, consulta `GUIA_PRESENTACION.md`.
+
 ## Si algo no abre
 
 - **Si un campo no responde o un cálculo se queda esperando**, pulsa **Refrescar aplicación**. En escritorio está en la cabecera y también se activa con **Ctrl+R**: abre de nuevo la interfaz y conserva los datos, los borradores y la biblioteca. En la web recarga el motor sin cerrar la pestaña ni borrar los borradores; si el motor falla, usa **Reintentar**. No recargues la pestaña con el navegador si quieres conservar lo que escribiste.

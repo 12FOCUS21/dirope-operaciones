@@ -1,4 +1,48 @@
-# Revisión de estabilidad — 27 de noviembre de 2026
+# Verificación de DIROPE Calc
+
+## Integración de calidad — 22 de diciembre de 2026
+
+Entorno de esta revisión: Windows 11, Python 3.12.7, Tcl/Tk 8.6, Pillow 13.0.0 y ReportLab 4.5.1. Las pruebas usan bibliotecas temporales.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Suite completa | **187 pruebas aprobadas**, sin omisiones, en 243.851 s |
+| Calidad sin paquetes opcionales | **23 pruebas aprobadas** con `python -S`; 13 ejemplos y referencias numéricas independientes |
+| Escritorio sin paquetes opcionales | Recorrido aprobado de **22 ejemplos**, persistencia, borradores, navegación, gráficos y tamaños 960×600 y 1280×760 |
+| Edición y gráficos Tk | Añadir/quitar filas, errores por celda, cambio de tema, rueda sobre los gráficos, guardado, copia y reapertura aprobados en la suite completa |
+| Navegador real | **15 métodos** en Chrome mediante Playwright/Chromium; ancho de 360 px, gráficos, tablas, HTML, CSV y recuperación del motor aprobados |
+| Cálculo web local | Sin nuevas solicitudes HTTP al calcular después de cargar el motor |
+| Exportaciones | HTML y PDF reales de los 15 métodos y sus ejemplos; CSV sin redondeo visual y escrituras atómicas |
+| Fórmulas | Cobertura completa de símbolos, constantes, funciones y operadores en el banco y ejemplos |
+| Contraste | **162 pares**, cero fallos |
+| Sintaxis y diagnóstico | Compilación Python y diagnóstico local aprobados; revisión Ruff de errores de sintaxis y nombres indefinidos aprobada |
+
+La revisión corrigió falsas señales de la gráfica p en límites exactos, truncamiento de medias al usar una unidad editable como «casos», pérdida de probabilidades pequeñas próximas a la media, leyendas incompletas y foco incorrecto al añadir filas en la web. Los conteos de las tablas usan espacio sin salto para miles; el CSV conserva los valores numéricos.
+
+En ejecuciones previas aparecieron dos fallos intermitentes de visibilidad de controles Tk. Los recorridos aislados, la suite completa final y la comprobación general sin paquetes opcionales terminaron correctamente. Se mantienen las comprobaciones de visibilidad; no se omiten ni se atribuye una causa no confirmada.
+
+Comandos principales ejecutados desde la raíz:
+
+```text
+python -m unittest discover -s pruebas -v
+python -S -m unittest pruebas.test_calidad -v
+python -S iniciar.py --comprobar-interfaz
+python herramientas/verificar_contraste.py
+python -m compileall -q src pruebas herramientas iniciar.py preparar.py
+python iniciar.py --diagnostico
+python herramientas/preparar_web.py
+```
+
+Prueba web en este Windows:
+
+```powershell
+$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node pruebas/web/navegador.cjs
+```
+
+La integración continua comprueba también la web en los pull requests. Esta sección acredita las ejecuciones locales; los resultados remotos se consultan en GitHub Actions. Firefox, WebKit, macOS y Linux no se volvieron a validar localmente para esta integración. El alcance funcional y los requisitos pendientes siguen documentados en [Integración de calidad](INTEGRACION_CALIDAD.md) y [Viabilidad](VIABILIDAD.md).
+
+## Historial: revisión de estabilidad — 27 de noviembre de 2026
 
 Entorno local: Windows, Python 3.12.7, Tcl/Tk 8.6 y ReportLab 4.5.1.
 Los ensayos de biblioteca emplean carpetas temporales, no los ejercicios personales.

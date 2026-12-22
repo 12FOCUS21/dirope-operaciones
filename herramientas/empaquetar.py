@@ -18,6 +18,10 @@ INCLUIR = (
     "src",
     "cargar_practica.py",
     "docs/INICIO_RAPIDO.md",
+    "docs/GUIA_PRESENTACION.md",
+    "docs/INTEGRACION_CALIDAD.md",
+    "docs/VERIFICACION.md",
+    "docs/VIABILIDAD.md",
 )
 
 

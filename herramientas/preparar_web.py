@@ -15,6 +15,9 @@ MODULOS = (
     "__init__.py",
     "analisis.py",
     "banco.py",
+    "calidad_datos.py",
+    "ejemplos_calidad.json",
+    "graficos.py",
     "entradas.py",
     "formato.py",
     "informe.py",
@@ -29,6 +32,7 @@ MODULOS = (
     "modulos/campos.py",
     "modulos/productividad.py",
     "modulos/variantes.py",
+    "modulos/calidad.py",
 )
 PUBLICOS = ("index.html", "estilos.css", "app.js", "motor.js")
 RUNTIME = (

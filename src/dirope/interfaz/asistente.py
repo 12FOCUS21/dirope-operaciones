@@ -26,6 +26,7 @@ from ..informe import (
     informe_pdf,
     secciones_informe,
     valor_paso,
+    guardar_resultados_csv,
 )
 from ..modulos.variantes import costo_fila
 from ..modulos.campos import CAMPOS_COMUNES, MODOS, GRUPOS_DATOS, grupos_datos
@@ -80,6 +81,7 @@ class Panel(FondoAmbiental):
         super().__init__(padre, padding=(24, 4, 24, 16))
         self.modulo, self.decimales, self.movimiento = modulo, decimales, movimiento
         self.variables, self.filas, self.entradas = {}, [], []
+        self.editor_calidad = None
         self.borrador = False
         self.identificador = None
         self.preparado = None
@@ -347,6 +349,10 @@ class Panel(FondoAmbiental):
             self.marcos[clave] = (marco, entrada)
         for columna in range(2):
             self.formulario.columnconfigure(columna, weight=1, uniform="datos")
+        if self.modulo.clave == "calidad":
+            from .calidad import EditorCalidad
+
+            self.editor_calidad = EditorCalidad(editor, self.datos_modificados, self.lienzos[1])
         if self.modulo.tabla_insumos:
             zona = ttk.Frame(editor, style="Panel.TFrame", padding=16)
             zona.pack(fill="x", pady=(12, 0))
@@ -525,6 +531,10 @@ class Panel(FondoAmbiental):
             if self.focus_get() is primero and primero.winfo_viewable():
                 primero.event_generate("<FocusIn>")
             self.enfocar(primero)
+        if self.editor_calidad is not None:
+            celda = self.editor_calidad.revisar(errores, mostrar_todos)
+            if enfocar and primero is None and celda is not None:
+                self.enfocar(celda)
         return errores
 
     def preparar(self):
@@ -609,6 +619,8 @@ class Panel(FondoAmbiental):
             )
             return True
         self.modo_actual = nuevo
+        if self.editor_calidad is not None:
+            self.editor_calidad.configurar(nuevo)
         self.guia_metodo.configure(text=TAREAS[nuevo])
         self.campos_revisados.clear()
         self.filas_revisadas = False
@@ -785,6 +797,9 @@ class Panel(FondoAmbiental):
         self.titulo_grafico.pack(fill="x")
         self.grafico = GraficoBarras(self.tarjeta_grafico, self.movimiento)
         self.grafico.pack(fill="x")
+        from .calidad import GraficosCalidad
+
+        self.graficos_calidad = GraficosCalidad(self.resumen)
         acciones = ttk.Frame(pagina, style="Panel.TFrame", padding=18)
         acciones.pack(fill="x", pady=(16, 4))
         ttk.Label(acciones, text="Informe completo", style="CardTitle.TLabel").pack(anchor="w")
@@ -806,7 +821,11 @@ class Panel(FondoAmbiental):
             (
                 (
                     "Exportar",
-                    (("Exportar PDF", self.exportar_pdf), ("Exportar HTML", self.exportar)),
+                    (
+                        ("Exportar PDF", self.exportar_pdf),
+                        ("Exportar HTML", self.exportar),
+                        ("Exportar CSV", self.exportar_csv),
+                    ),
                 ),
                 (
                     "Biblioteca",
@@ -1070,6 +1089,8 @@ class Panel(FondoAmbiental):
                     self.quitar_fila(registro)
                 for fila in datos.get("insumos", ()):
                     self.agregar_fila(fila)
+            if self.editor_calidad is not None:
+                self.editor_calidad.cargar(self.objetivo.get(), datos.get("insumos", []))
             self.cambiar_modo()
         finally:
             self.actualizando = False
@@ -1111,6 +1132,8 @@ class Panel(FondoAmbiental):
     def datos_del_modo(self, modo):
         datos = {clave: self.variables[clave].get() for clave in self.modos[modo]}
         datos["modo"] = modo
+        if self.editor_calidad is not None:
+            datos["insumos"] = self.editor_calidad.recoger()
         if self.modulo.tabla_insumos:
             calidad = modo == "Valor por calidad"
             datos["insumos"] = [
@@ -1377,6 +1400,12 @@ class Panel(FondoAmbiental):
         else:
             self.tarjeta_grafico.pack_forget()
         self.grafico.presentar(serie, unidad, self.decimales.get(), self.resultado.tipo_grafico)
+        if self.resultado.graficos or self.resultado.tablas:
+            self.graficos_calidad.pack(fill="x")
+            self.graficos_calidad.presentar(self.resultado, self.decimales.get())
+            habilitar_desplazamiento(self.graficos_calidad, self.lienzos[4])
+        else:
+            self.graficos_calidad.pack_forget()
 
     def informe_completo(self):
         if self.resultado is None:
@@ -1426,6 +1455,25 @@ class Panel(FondoAmbiental):
             self.estado.set("Informe exportado.")
             self.aviso.configure(style="Muted.TLabel")
 
+    def exportar_csv(self):
+        if self.resultado is None or self.etapa != 4:
+            return
+        ruta = filedialog.asksaveasfilename(
+            parent=self,
+            title="Exportar resultados sin redondear",
+            defaultextension=".csv",
+            filetypes=[("CSV", "*.csv")],
+        )
+        if ruta:
+            try:
+                guardar_resultados_csv(ruta, self.resultado)
+            except (OSError, ValueError) as error:
+                self.estado.set(f"No se pudo exportar el CSV: {error}")
+            else:
+                self.estado.set(
+                    "CSV exportado con los valores del cálculo sin redondeo de presentación."
+                )
+
     def exportar_pdf(self):
         if self.resultado is None or self.etapa != 4:
             return
@@ -1473,6 +1521,8 @@ class Panel(FondoAmbiental):
             if self.modulo.tabla_insumos:
                 self.escenario.set("Inicial")
                 self.agregar_fila()
+            if self.editor_calidad is not None:
+                self.editor_calidad.cargar(self.objetivo.get(), [])
             self.cambiar_modo()
         finally:
             self.actualizando = False

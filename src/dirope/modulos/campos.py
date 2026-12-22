@@ -1,6 +1,7 @@
 """Modos y campos del espacio de trabajo."""
 
 from .base import Campo
+from ..calidad_datos import MODOS_CALIDAD
 
 CAMPOS_COMUNES = {
     "unidad_salida": Campo("unidad_salida", "Unidad de producción", "unidades"),
@@ -26,10 +27,19 @@ CAMPOS_COMUNES = {
     "horas": Campo("horas", "Horas por persona en el período"),
     "plantilla": Campo("plantilla", "Plantilla disponible (opcional)"),
     "periodo": Campo("periodo", "Período", "mes"),
+    "unidad_medida": Campo("unidad_medida", "Unidad de medida", "unidades"),
+    "efecto": Campo("efecto", "Efecto que se investiga"),
+    "subgrupo": Campo("subgrupo", "Piezas por subgrupo", "4"),
+    "centro": Campo("centro", "Centro nominal (opcional)"),
+    "lie": Campo("lie", "Límite inferior de especificación"),
+    "lse": Campo("lse", "Límite superior de especificación"),
+    "media": Campo("media", "Media del proceso"),
+    "sigma": Campo("sigma", "Desviación estándar del proceso"),
 }
 
 # El escritorio y la web usan este orden para construir el formulario de cada método.
 MODOS = {
+    "calidad": MODOS_CALIDAD,
     "un_factor": {
         "Comparar escenarios": (
             "unidad_salida",
@@ -114,6 +124,10 @@ GRUPOS_DATOS = (
     ),
     ("Producción y objetivo", ("actual", "meta", "crecimiento", "ritmo")),
     ("Trabajo y personal", ("horas_calidad", "productividad", "horas", "plantilla")),
+    (
+        "Gestión de calidad",
+        ("unidad_medida", "efecto", "subgrupo", "centro", "lie", "lse", "media", "sigma"),
+    ),
 )
 
 

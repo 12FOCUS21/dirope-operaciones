@@ -105,7 +105,7 @@ class UnidadesFormulas(unittest.TestCase):
             "Comparar conformidad": ("%", "cajas/h-persona"),
             "Escenario individual": ("cajas/$", "$"),
             "Comparar alternativas": ("cajas/$", "cajas/$"),  # el caso del banco tiene base cero
-            "Valor por calidad": ("$/h-persona", ""),
+            "Valor por calidad": ("$/h-persona", "$"),
             "Crecimiento porcentual": ("personas", "cajas/día"),
             "Meta directa": ("personas", ""),
         }

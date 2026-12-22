@@ -16,6 +16,7 @@ from dirope.analisis import PERFILES, analizar_datos
 from dirope.informe import informe_pdf
 from dirope.leyendas import (
     ELEMENTOS,
+    OPERADORES,
     elementos_formula,
     leyenda_formula,
     leyenda_sustitucion,
@@ -109,7 +110,9 @@ class Leyendas(unittest.TestCase):
                 resto = patron.sub("", formula)
                 # La conjunción «o» no es una variable ni una operación matemática.
                 resto = re.sub(r"\bo\b", "", resto)
-                resto = re.sub(r"[\s=+−×/()%]", "", resto)
+                for operador in OPERADORES:
+                    resto = resto.replace(operador, "")
+                resto = re.sub(r"[\s()]", "", resto)
                 self.assertEqual(resto, "", "Hay elementos sin explicar")
 
     def test_operadores_y_sustituciones_no_confunden_cifras_con_constantes(self):
@@ -123,6 +126,10 @@ class Leyendas(unittest.TestCase):
         self.assertIn("1:", leyenda_formula("Meta = Q × (1 + g / 100)"))
         self.assertIn("precio unitario:", leyenda_formula("Cᵢ = cantidad × precio unitario"))
         self.assertIn("horas por persona:", leyenda_formula("N = H / horas por persona"))
+        self.assertIn("√:", leyenda_sustitucion("√(0.2 × 0.8 / 100)"))
+        self.assertIn("≥:", leyenda_formula("k = mínimo índice con acumulado ≥ 80 %"))
+        self.assertIn(",:", leyenda_sustitucion("mínimo(1, 0.3 + 3 × 0.1)"))
+        self.assertNotIn("3:", leyenda_sustitucion("3 × 0.1"))
 
     def test_calidad_distingue_cantidad_y_porcentaje(self):
         self.assertEqual(
@@ -170,7 +177,7 @@ class Leyendas(unittest.TestCase):
         casos = [(c["modulo"], c["datos"]) for c in generar_banco(1)]
         casos.extend((m.clave, datos) for m in MODULOS for datos in m.ejemplos.values())
         self.assertEqual(
-            len({(clave, datos["modo"]) for clave, datos in casos if "modo" in datos}), 10
+            len({(clave, datos["modo"]) for clave, datos in casos if "modo" in datos}), 15
         )
         with TemporaryDirectory() as carpeta:
             for indice, (clave, datos) in enumerate(casos):

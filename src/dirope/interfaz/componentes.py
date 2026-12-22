@@ -32,6 +32,7 @@ DESCRIPCIONES = {
     "un_factor": ("Productividad de un factor", "Rendimiento por recurso"),
     "multifactor": ("Productividad multifactor", "Costos y alternativas"),
     "capacidad": ("Capacidad y personal", "Demanda, horas y plantilla"),
+    "calidad": ("Gestión de calidad", "Causas, control y variación"),
 }
 
 
@@ -67,8 +68,8 @@ def habilitar_desplazamiento(widget, lienzo):
 
     if getattr(widget, "_lienzo_desplazamiento", None) is not lienzo:
         widget._lienzo_desplazamiento = lienzo
-        # Los selectores y el texto conservan sus comportamientos de rueda nativos.
-        if not isinstance(widget, (ttk.Combobox, tk.Text)):
+        # Selectores, texto y tablas conservan sus comportamientos de rueda nativos.
+        if not isinstance(widget, (ttk.Combobox, ttk.Treeview, tk.Text)):
             widget.bind("<MouseWheel>", rueda)
             widget.bind("<Button-4>", rueda)
             widget.bind("<Button-5>", rueda)
@@ -521,8 +522,13 @@ class Indicadores(ttk.Frame):
                 # El contenedor asigna el ancho. Si lo decide el texto, cada salto de
                 # línea puede volver a cambiar el número de columnas indefinidamente.
                 etiqueta = ttk.Label(
-                    tarjeta, text=texto, style=estilo, anchor="w", justify="left",
-                    width=1, wraplength=170,
+                    tarjeta,
+                    text=texto,
+                    style=estilo,
+                    anchor="w",
+                    justify="left",
+                    width=1,
+                    wraplength=170,
                 )
                 etiqueta.pack(fill="x", pady=margen)
                 etiqueta.bind("<Configure>", self.ajustar_texto)

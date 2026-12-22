@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Calcula productividad, costos y capacidad con el motor local de DIROPE Calc.">
+    <meta name="description" content="Calcula productividad, costos, capacidad y gestión de calidad con gráficos y el motor local de DIROPE Calc.">
     <title>DIROPE Calc · Edición web</title>
     <link rel="stylesheet" href="estilos.css?v=__REVISION_WEB__">
     <script src="app.js?v=__REVISION_WEB__" defer></script>
@@ -23,7 +23,7 @@
     <main class="contenedor">
       <section class="portada" aria-labelledby="titulo">
         <p class="rotulo">Dirección de operaciones</p>
-        <h1 id="titulo" tabindex="-1">Calculadora de productividad y capacidad</h1>
+        <h1 id="titulo" tabindex="-1">Productividad, capacidad y calidad</h1>
         <p>Usa tus datos o abre un ejercicio del curso para ver el cálculo paso a paso.</p>
         <nav class="acciones" aria-label="Accesos rápidos">
           <a class="boton" href="#h-metodo">Ir a la calculadora</a>
@@ -77,6 +77,12 @@
         <h2 id="h-complementarios">Ejercicios complementarios</h2>
         <p>Practica con otros casos. El ejercicio 8 se divide en dos partes.</p>
         <ul id="casos-complementarios" class="grilla lista-casos"></ul>
+      </section>
+
+      <section id="calidad" class="tarjeta" aria-labelledby="h-calidad">
+        <h2 id="h-calidad">Ejemplos de gestión de calidad</h2>
+        <p>Pareto, Ishikawa, control X̄–R y p, y capacidad Cp/Cpk. 13 ejemplos editables con gráficos.</p>
+        <ul id="casos-calidad" class="grilla lista-casos"></ul>
       </section>
 
       <form id="calculadora" novalidate>
@@ -151,13 +157,15 @@
         <div class="acciones">
           <a id="abrir-informe" class="boton" target="_blank" rel="noopener">Abrir informe para imprimir</a>
           <a id="descargar-informe" class="boton secundario" download="DIROPE-informe.html">Descargar HTML</a>
+          <a id="descargar-csv" class="boton secundario" download="DIROPE-resultados.csv">Descargar CSV</a>
+          <a id="ver-graficos" class="boton secundario" target="resolucion">Ver gráficos y tablas</a>
           <a href="#h-datos" class="volver">Editar datos</a>
         </div>
         <p class="muted">
           Para guardar un PDF, abre el informe y elige Imprimir → Guardar como PDF si tu navegador
           lo permite.
         </p>
-        <iframe id="informe" title="Informe del ejercicio: fórmula, sustitución e interpretación" sandbox></iframe>
+        <iframe id="informe" name="resolucion" title="Informe del ejercicio: fórmula, sustitución, gráficos e interpretación" sandbox></iframe>
       </section>
     </main>
     <footer class="contenedor pie">

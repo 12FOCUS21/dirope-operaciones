@@ -18,6 +18,16 @@ from dirope.nucleo import validar_numero
 
 
 class Entradas(unittest.TestCase):
+    def test_objetos_y_textos_invalidos_se_senalan_sin_excepciones(self):
+        for datos in (None, [], "datos", True):
+            self.assertIn("modo", errores_entrada("un_factor", datos))
+        for modulo in (None, [], {}, "inexistente"):
+            self.assertIn("modo", errores_entrada(modulo, {}))
+        caso = generar_banco(1)[0]
+        for valor in (None, [], {}, True, 25):
+            datos = dict(caso["datos"], unidad_salida=valor)
+            self.assertIn("unidad_salida", errores_entrada(caso["modulo"], datos))
+
     @classmethod
     def setUpClass(cls):
         cls.casos = generar_banco()

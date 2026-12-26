@@ -9,6 +9,8 @@
 3. Pulsa **Calcular** cuando se habilite. Si hay un aviso junto a un recuadro, corrígelo y vuelve a calcular.
 4. Descarga el informe HTML si lo quieres conservar. Puedes abrirlo para imprimir o guardar en PDF si tu navegador lo ofrece. La web no guarda la biblioteca al cerrar la página.
 
+En la cabecera puedes elegir **Claro, Oscuro o Aurora**. El navegador recuerda tu tema; cambiarlo conserva el formulario y el resultado abierto. Las tarjetas de área recuperan el último método usado y su borrador durante la sesión. Las herramientas de calidad incluyen las guías **Qué necesitas / Qué obtienes**.
+
 ## En el escritorio (sin conexión)
 
 **[Descargar DIROPE-Calc.zip](https://github.com/12FOCUS21/dirope-operaciones/releases/latest/download/DIROPE-Calc.zip)** · [Versiones publicadas](https://github.com/12FOCUS21/dirope-operaciones/releases)

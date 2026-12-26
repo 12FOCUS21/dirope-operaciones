@@ -8,6 +8,7 @@ const clavesEntrada = new WeakMap();
 const erroresVisibles = new Map();
 const revisionWeb = new URL(document.currentScript.src).search;
 const borradores = new Map();
+const ultimoModo = new Map();
 const modos = [];
 const revisados = new Set();
 let worker,
@@ -150,9 +151,6 @@ function campo(def, clave, valor) {
   const casilla = def.tipo === "casilla";
   const etiqueta = nodo("label", casilla ? "casilla" : "", def.etiqueta);
   const entrada = nodo(def.tipo === "opciones" ? "select" : "input");
-  clavesEntrada.set(entrada, clave);
-  entrada.id = `entrada-${clave.replaceAll(".", "-")}`;
-  etiqueta.htmlFor = entrada.id;
   if (def.tipo === "opciones") {
     for (const opcion of def.opciones) entrada.add(new Option(opcion));
   } else {
@@ -172,14 +170,27 @@ function campo(def, clave, valor) {
   }
   const ayuda = nodo("small", "", def.ayuda || "");
   const error = nodo("small", "error");
-  ayuda.id = `${entrada.id}-ayuda`;
-  error.id = `${entrada.id}-error`;
   error.hidden = true;
-  entrada.setAttribute("aria-describedby", def.ayuda ? `${ayuda.id} ${error.id}` : error.id);
   if (def.ayuda) caja.append(ayuda);
   caja.append(error);
-  controles.set(clave, { entrada, error, ayuda, def });
+  registrarCampo({ entrada, etiqueta, error, ayuda, def }, clave);
   return caja;
+}
+
+function registrarCampo(control, clave) {
+  const { entrada, etiqueta, ayuda, error, def } = control;
+  clavesEntrada.set(entrada, clave);
+  entrada.id = `entrada-${clave.replaceAll(".", "-")}`;
+  etiqueta.htmlFor = entrada.id;
+  ayuda.id = `${entrada.id}-ayuda`;
+  error.id = `${entrada.id}-error`;
+  entrada.setAttribute("aria-describedby", def.ayuda ? `${ayuda.id} ${error.id}` : error.id);
+  controles.set(clave, control);
+}
+
+function contarFilas() {
+  const total = $("filas").childElementCount;
+  $("cantidad-filas").textContent = `${total} ${total === 1 ? "fila" : "filas"}`;
 }
 
 function valorDe(entrada) {
@@ -200,30 +211,50 @@ function leerFilas() {
 function crearFila(valores, indice) {
   const tabla = modos[activo].tabla;
   const fila = nodo("fieldset", "fila");
+  fila.dataset.indice = indice;
   const grilla = nodo("div", "grilla");
   for (const def of tabla.campos)
     grilla.append(campo(def, `insumos.${indice}.${def.clave}`, valores[def.clave]));
   const quitar = nodo("button", "secundario quitar", "Quitar fila");
   quitar.type = "button";
   quitar.setAttribute("aria-label", `Quitar fila ${indice + 1}`);
-  quitar.onclick = () => {
-    const actuales = leerFilas();
-    actuales.splice(indice, 1);
-    renderizarFilas(actuales);
-    invalidar();
-    editado = true;
-    revisarFilasDeNuevo();
-    revisar();
-    $("agregar").focus();
-  };
+  quitar.onclick = () => quitarFila(fila);
   fila.append(nodo("legend", "", `Fila ${indice + 1}`), grilla, quitar);
   return fila;
 }
 
+function quitarFila(fila) {
+  const indice = Number(fila.dataset.indice);
+  const anteriores = new Map(controles);
+  const visitados = new Set(revisados);
+  invalidar();
+  fila.remove();
+  for (const clave of controles.keys()) if (clave.startsWith("insumos.")) controles.delete(clave);
+  revisarFilasDeNuevo();
+  // Reindexa las etiquetas y la validación sin destruir los campos que siguen en uso.
+  Array.from($("filas").children).forEach((actual, i) => {
+    const anterior = actual.dataset.indice;
+    actual.dataset.indice = i;
+    actual.querySelector("legend").textContent = `Fila ${i + 1}`;
+    actual.querySelector(".quitar").setAttribute("aria-label", `Quitar fila ${i + 1}`);
+    for (const def of modos[activo].tabla.campos) {
+      const previa = `insumos.${anterior}.${def.clave}`;
+      const clave = `insumos.${i}.${def.clave}`;
+      registrarCampo(anteriores.get(previa), clave);
+      if (visitados.has(previa)) revisados.add(clave);
+    }
+  });
+  editado = true;
+  contarFilas();
+  revisar();
+  const siguiente = $("filas").children[indice] || $("filas").lastElementChild;
+  (siguiente?.querySelector("input, select") || $("agregar")).focus();
+}
+
 function renderizarFilas(filas) {
   for (const clave of controles.keys()) if (clave.startsWith("insumos.")) controles.delete(clave);
-  if (!modos[activo].tabla) return $("filas").replaceChildren();
-  $("filas").replaceChildren(...filas.map(crearFila));
+  $("filas").replaceChildren(...(modos[activo].tabla ? filas.map(crearFila) : []));
+  contarFilas();
 }
 
 function leerEjercicio() {
@@ -257,7 +288,13 @@ function mostrarModo(caso) {
   activo = metodo.selectedIndex;
   const modo = modos[activo];
   const borrador = borradores.get(activo) || {};
+  ultimoModo.set(modo.modulo, activo);
+  for (const boton of $("modulos").children)
+    boton.setAttribute("aria-pressed", String(boton.dataset.modulo === modo.modulo));
   $("objetivo").textContent = modo.ayuda;
+  $("orientacion").hidden = !modo.orientacion;
+  $("orientacion-entrada").textContent = modo.orientacion?.[0] || "";
+  $("orientacion-salida").textContent = modo.orientacion?.[1] || "";
   $("ejemplo").replaceChildren(...modo.ejemplos.map((e, i) => new Option(e.nombre, i)));
   if (!caso && borrador.ejemplo !== undefined) $("ejemplo").value = borrador.ejemplo;
   mostrarCampos(caso ? { ...caso, titulo: caso.nombre, abrir: true } : borrador);
@@ -268,7 +305,8 @@ function mostrarCasos(lista, casos) {
     ...casos.map((caso) => {
       const item = nodo("li");
       const boton = nodo("button", "secundario");
-      const [numero, ...partes] = caso.nombre.split(" · ");
+      const [prefijo, ...partes] = caso.nombre.split(" · ");
+      const numero = caso.modulo === "calidad" ? caso.codigo : prefijo;
       const referencia = partes.at(-1)?.startsWith("Problema ") ? partes.pop() : "";
       boton.setAttribute("aria-label", caso.nombre);
       boton.append(nodo("span", "numero-caso", numero), nodo("span", "separador", " · "));
@@ -428,6 +466,7 @@ $("cargar").addEventListener("click", () => {
 $("agregar").addEventListener("click", () => {
   const indice = $("filas").childElementCount;
   $("filas").append(crearFila({}, indice));
+  contarFilas();
   invalidar({ conservarErrores: true });
   editado = true;
   revisar();
@@ -471,6 +510,21 @@ function cargarCatalogo() {
   const datos = JSON.parse($("catalogo-web").textContent);
   const orden = document.createDocumentFragment();
   for (const modulo of datos.modulos) {
+    const primero = modos.length;
+    const acceso = nodo("button", "acceso-modulo");
+    acceso.type = "button";
+    acceso.dataset.modulo = modulo.clave;
+    acceso.append(
+      nodo("span", "acceso-nombre", modulo.nombre),
+      nodo("span", "acceso-detalle", `${modulo.modos.length} métodos`),
+    );
+    acceso.onclick = () => {
+      guardarBorrador();
+      metodo.selectedIndex = ultimoModo.get(modulo.clave) ?? primero;
+      mostrarModo();
+      metodo.focus();
+    };
+    $("modulos").append(acceso);
     const grupo = nodo("optgroup");
     grupo.label = modulo.nombre;
     for (const modo of modulo.modos) {

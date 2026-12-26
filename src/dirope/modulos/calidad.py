@@ -50,6 +50,8 @@ def exacto(valor, nombre, *, negativo=False, positivo=False, entero=False):
 
 def errores_calidad(datos):
     """Errores por celda, con las mismas claves en escritorio y web."""
+    if not isinstance(datos, dict):
+        return {"modo": "Los datos del ejercicio deben ser un objeto con campos."}
     modo = datos.get("modo")
     if not isinstance(modo, str) or modo not in MODOS_CALIDAD:
         return {"modo": "Selecciona una herramienta de calidad disponible."}
@@ -115,6 +117,8 @@ def errores_calidad(datos):
 
 
 def validar(datos, modo):
+    if not isinstance(datos, dict):
+        raise ValueError("Los datos del ejercicio deben ser un objeto con campos.")
     errores = errores_calidad(dict(datos, modo=modo))
     if errores:
         raise ValueError(next(iter(errores.values())))
@@ -632,6 +636,8 @@ def capacidad_proceso(datos):
 
 
 def calcular(datos):
+    if not isinstance(datos, dict):
+        raise ValueError("Los datos del ejercicio deben ser un objeto con campos.")
     funciones = {
         PARETO: pareto,
         ISHIKAWA: ishikawa,

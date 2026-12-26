@@ -116,6 +116,31 @@ def configurar_estilos(raiz):
         "HeaderTitle.TLabel", background=colores["cabecera"], font=(display, -20, "bold")
     )
     estilo.configure("HeaderMuted.TLabel", background=colores["cabecera"], foreground=SECUNDARIO)
+    estilo.configure("Welcome.TFrame", background=colores["cabecera"])
+    estilo.configure(
+        "WelcomeTitle.TLabel",
+        background=colores["cabecera"],
+        foreground=TEXTO,
+        font=(display, -29, "bold"),
+    )
+    estilo.configure(
+        "Welcome.TLabel",
+        background=colores["cabecera"],
+        foreground=SECUNDARIO,
+        font=(familia, -14),
+    )
+    estilo.configure(
+        "WelcomeTag.TLabel",
+        background=colores["cabecera"],
+        foreground=ACENTO,
+        font=(semibold, -12, "bold"),
+    )
+    estilo.configure(
+        "CardTag.TLabel",
+        background=SUPERFICIE,
+        foreground=ACENTO,
+        font=(semibold, -12, "bold"),
+    )
     estilo.configure("Data.TFrame", background=SUAVE)
     estilo.configure(
         "DataKey.TLabel", background=SUAVE, foreground=SECUNDARIO, font=("Segoe UI", 10)

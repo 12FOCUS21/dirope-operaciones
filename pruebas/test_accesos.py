@@ -44,6 +44,16 @@ class Accesos(unittest.TestCase):
                     self.assertLess(boton.winfo_rooty(), app.botones_practica[0].winfo_rooty())
                     self.assertGreaterEqual(boton.winfo_width(), boton.winfo_reqwidth())
                 self.assertFalse(any(b.cget("text") == "Abrir →" for b in botones))
+                for ancho in (960, 1280):
+                    app.geometry(f"{ancho}x600")
+                    app.update()
+                    for control in descendientes(app.inicio):
+                        if isinstance(control, ttk.Label) and str(control.cget("width")) == "1":
+                            self.assertLessEqual(
+                                int(control.cget("wraplength")),
+                                control.winfo_width(),
+                                control.cget("text"),
+                            )
             finally:
                 app.destroy()
 
@@ -74,8 +84,11 @@ class Accesos(unittest.TestCase):
                         campo.event_generate("<Return>")
                         abrir.assert_called_once_with(lista.get_children()[0], ventana)
                     app.historial.guardar("capacidad", "Cajas nuevas", "", {})
-                    next(w for w in widgets if isinstance(w, ttk.Button)
-                         and w.cget("text") == "Actualizar").invoke()
+                    next(
+                        w
+                        for w in widgets
+                        if isinstance(w, ttk.Button) and w.cget("text") == "Actualizar"
+                    ).invoke()
                     self.assertEqual(len(lista.get_children()), 2)
                     self.assertEqual(leer.call_count, 2)
             finally:

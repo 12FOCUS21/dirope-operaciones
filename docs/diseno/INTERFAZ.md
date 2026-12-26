@@ -1,11 +1,23 @@
 # Diseño de interfaz
 
-La [referencia de Inicio](referencias/inicio.png) guía los colores, la cabecera y las tarjetas. La barra lateral azul marino aparece dentro de los módulos. Inicio destaca **Práctica a desarrollar** (1–7 en el orden de `DIROPE.01.docx`) por encima de **Ejercicios complementarios** (8A, 8B y 9), las tarjetas de módulos y la biblioteca personal. Cada botón abre una copia editable del ejercicio de referencia.
+Inicio presenta una cabecera de análisis, cuatro tarjetas con la finalidad y el número de métodos de cada área, y accesos a la biblioteca y al banco de práctica. A continuación aparecen **Práctica del curso** (1–7 en el orden de `DIROPE.01.docx`), **Ejercicios complementarios** (8A, 8B y 9), ejemplos de calidad y ejercicios recientes. Los ejemplos se distribuyen según el ancho disponible. Cada botón abre una copia editable.
 
-- **Planteamiento.** Título y enunciado opcionales, selector de cálculo y ejemplos editables.
+La [referencia anterior de Inicio](referencias/inicio.png) se conserva como antecedente. El diseño actual utiliza superficies claras neutras, títulos azul tinta y acentos azul y verde azulado. Oscuro mantiene su contraste por capas; Aurora conserva su fondo ambiental.
+
+- **Planteamiento.** Título y enunciado opcionales, selector de cálculo y ejemplos editables. Las herramientas de calidad describen «Qué necesitas» y «Qué obtienes».
 - **Datos.** Campos según el modo. La vista previa comparte el resultado con el flujo guiado y señala qué entrada necesita revisión. La tabla multifactor permite cambiar de escenario, duplicar el inicial y desplazarse horizontalmente cuando las columnas exceden el ancho.
 - **Identificación y desarrollo.** Datos utilizados y supuestos, seguidos por el procedimiento principal. Cada paso abre desde arriba y coloca fórmula, sustitución y resultado antes de sus explicaciones. El detalle desplegable lleva directamente a los costos individuales y otros cálculos auxiliares.
-- **Resultados.** Respuesta principal, indicadores pertinentes, gráfica cuando hay datos e interpretación. Desde esta etapa se accede al procedimiento, copia, PDF, HTML y guardado.
+- **Resultados.** Respuesta principal, indicadores pertinentes, gráficos, tablas e interpretación. Desde esta etapa se accede al procedimiento, copia, PDF, HTML, CSV y guardado.
+
+## Gráficos y tablas de calidad
+
+Ishikawa muestra categorías en bandas, causas conectadas a la espina y el efecto en un bloque diferenciado. El alto se adapta a los textos, incluido el efecto; más de seis categorías se distribuyen en paneles consecutivos. El diagrama conserva todas las hipótesis y su tabla de consulta.
+
+Las observaciones tienen numeración, contador y ayudas de columna. Añadir o eliminar una fila mantiene las entradas restantes y coloca el foco en una posición útil. Los avisos de campos vacíos permanecen visibles después de intentar calcular. Los gráficos de tema oscuro usan la paleta de trazos de alto contraste, independiente del azul de los botones.
+
+En la web, cuatro tarjetas de área preceden al selector de método. Cada área recupera el método y borrador usados durante la sesión. Las guías son las mismas que en escritorio y se apilan en pantallas estrechas. Las acciones y los datos conservan controles nativos de teclado.
+
+La cabecera web ofrece Claro, Oscuro y Aurora. `web/tema.js` aplica la preferencia antes de presentar la página; `web/estilos.css` usa variables semánticas para superficies, campos, avisos y resultados. La selección no vuelve a crear el formulario ni el informe. Solo se persiste el tema; si el almacenamiento está bloqueado o contiene un valor desconocido, la calculadora sigue disponible. Los informes conservan su presentación de impresión.
 
 Las entradas válidas habilitan **Ver resultado**. Editar los datos invalida el resultado anterior. Cambiar de módulo conserva los borradores. El guardado automático en Desarrollo y Resultados conserva las entradas y una instantánea del procedimiento en JSON. Abrir recalcula; consultar la resolución guardada muestra la instantánea. La biblioteca permite buscar, filtrar y guardar variantes como copias.
 

@@ -10,8 +10,10 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from dirope.calidad_datos import CP, ISHIKAWA, P, PARETO, casos_calidad
-from dirope.interfaz.calidad import LienzoGrafico
+from dirope.interfaz.graficos import LienzoGrafico
+from dirope.graficos import componer_grafico
 from dirope.interfaz.ventana import Aplicacion
+from dirope.interfaz.temas import paleta
 
 
 class CalidadInterfaz(unittest.TestCase):
@@ -53,7 +55,7 @@ class CalidadInterfaz(unittest.TestCase):
                 self.assertEqual(panel.recoger_datos(), caso["datos"])
                 figuras = [
                     c
-                    for bloque in panel.graficos_calidad.winfo_children()
+                    for bloque in panel.graficos_resultado.winfo_children()
                     for c in bloque.winfo_children()
                     if isinstance(c, LienzoGrafico)
                 ]
@@ -127,7 +129,7 @@ class CalidadInterfaz(unittest.TestCase):
                 self.assertTrue(self.panel.siguiente.winfo_viewable())
         lienzo = self.panel.lienzos[4]
         lienzo.yview_moveto(0)
-        figura = self.panel.graficos_calidad.winfo_children()[0].winfo_children()[0]
+        figura = self.panel.graficos_resultado.winfo_children()[0].winfo_children()[0]
         figura.event_generate("<MouseWheel>", delta=-120)
         self.app.update()
         self.assertGreater(lienzo.yview()[0], 0)
@@ -144,4 +146,64 @@ class CalidadInterfaz(unittest.TestCase):
             self.assertIn(
                 "<svg" if extension == ".html" else "Sección,Fila,Dato,Valor,Unidad", contenido
             )
+        self.assertEqual(self.errores, [])
+
+    def test_tabla_conserva_controles_y_avisos_de_vacios(self):
+        self.cargar(next(c for c in casos_calidad() if c["datos"]["modo"] == PARETO))
+        editor = self.panel.editor_calidad
+        primera, segunda = editor.filas[:2]
+        primera[0]["frecuencia"].set("")
+        self.assertFalse(self.panel.ver_resultado())
+        self.panel.previsualizar()
+        self.assertIn("invalid", primera[1]["frecuencia"].state())
+        self.assertIn("vacío", primera[1]["aviso"].cget("text"))
+        editor.quitar(primera)
+        self.assertIs(editor.filas[0], segunda)
+        self.assertEqual(segunda[1]["numero"].cget("text"), "1")
+        segunda[0]["frecuencia"].set("20")
+        self.assertTrue(self.panel.ver_resultado())
+        for registro in list(editor.filas):
+            editor.quitar(registro)
+        self.assertFalse(self.panel.ver_resultado())
+        self.panel.previsualizar()
+        self.assertIn("Añade", editor.aviso.cget("text"))
+        self.assertIs(editor.primera_entrada(), editor.boton_agregar)
+        self.assertEqual(self.errores, [])
+
+    def test_resultado_directo_construye_identificacion_solo_al_visitarla(self):
+        self.cargar(next(c for c in casos_calidad() if c["datos"]["modo"] == PARETO))
+        self.assertTrue(self.panel.ver_resultado())
+        self.assertEqual(self.panel.revision.winfo_children(), [])
+        self.panel.mostrar_etapa(2)
+        controles = self.panel.revision.winfo_children()
+        self.assertTrue(controles)
+        self.panel.mostrar_etapa(4)
+        self.panel.mostrar_etapa(2)
+        self.assertEqual(self.panel.revision.winfo_children(), controles)
+        self.assertEqual(self.errores, [])
+
+    def test_grafico_reutiliza_trazos_y_cancela_redibujado_al_destruir(self):
+        self.cargar(next(c for c in casos_calidad() if c["datos"]["modo"] == ISHIKAWA))
+        self.assertTrue(self.panel.ver_resultado())
+        figura = self.panel.graficos_resultado.winfo_children()[0].winfo_children()[0]
+        self.app.update()
+        trazos = figura.find_all()
+        with patch("dirope.interfaz.graficos.componer_grafico", wraps=componer_grafico) as componer:
+            for _ in range(20):
+                figura.programar()
+            self.app.update_idletasks()
+            componer.assert_not_called()
+            self.assertEqual(figura.find_all(), trazos)
+            self.app.nombre_tema = "Oscuro"
+            figura.dibujar()
+            componer.assert_called_once()
+            self.assertIn(
+                paleta(figura)["graficos"][0],
+                [figura.itemcget(i, "fill") for i in figura.find_all()],
+            )
+        figura.programar()
+        tarea = figura.tarea
+        figura.destroy()
+        self.assertNotIn(tarea, self.app.tk.call("after", "info"))
+        self.app.update()
         self.assertEqual(self.errores, [])

@@ -2,7 +2,7 @@
 
 ## Alcance local
 
-Integración sobre `mejora/interfaz-y-precision`, tomando como referencia el commit `9260705` y el archivo importado `DIROPE_Calc_2.zip`. La aplicación reúne cuatro módulos y quince métodos. Los siete ejercicios oficiales mantienen su numeración y referencias.
+Integración sobre `mejora/interfaz-y-precision`, tomando como referencia el commit `9260705` y el archivo importado `DIROPE_Calc_2.zip`, conservado ahora en `local/aportes/`. La aplicación reúne cuatro módulos y quince métodos. Los siete ejercicios oficiales mantienen su numeración y referencias.
 
 ## Aportes incorporados
 

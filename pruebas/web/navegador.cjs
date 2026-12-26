@@ -42,6 +42,62 @@ async function listo(page) {
   );
 }
 
+async function comprobarTemas(page) {
+  const datos = await page
+    .locator("#calculadora input")
+    .evaluateAll((entradas) => entradas.map((entrada) => [entrada.id, entrada.value]));
+  const informe = await page.locator("#informe").getAttribute("src");
+  for (const tema of ["claro", "oscuro", "aurora"]) {
+    await page.locator("#tema").selectOption(tema);
+    assert.equal(await page.locator("html").getAttribute("data-tema"), tema);
+    assert.deepEqual(
+      await page
+        .locator("#calculadora input")
+        .evaluateAll((entradas) => entradas.map((entrada) => [entrada.id, entrada.value])),
+      datos,
+    );
+    assert.equal(await page.locator("#informe").getAttribute("src"), informe);
+    for (const ancho of [360, 1280]) {
+      await page.setViewportSize({ width: ancho, height: 780 });
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        true,
+        `${tema}, ${ancho} px`,
+      );
+    }
+    const contrastes = await page.evaluate(() => {
+      function luminancia(color) {
+        const canales = color
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number)
+          .map((v) => {
+            v /= 255;
+            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          });
+        return canales.reduce((total, v, i) => total + v * [0.2126, 0.7152, 0.0722][i], 0);
+      }
+      return [
+        ["body", ":root"],
+        [".tarjeta .muted", ".tarjeta"],
+        [".orientacion h3", ".orientacion"],
+        ["#tema", "#tema"],
+        ["#calcular", "#calcular"],
+        [".numero-caso", ".numero-caso"],
+        ["#respuesta-valor", "#principal"],
+        [".pie a", ":root"],
+      ].map(([texto, fondo]) => {
+        const a = luminancia(getComputedStyle(document.querySelector(texto)).color);
+        const b = luminancia(getComputedStyle(document.querySelector(fondo)).backgroundColor);
+        return [texto, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)];
+      });
+    });
+    for (const [selector, ratio] of contrastes)
+      assert.ok(ratio >= 4.5, `${tema}: ${selector}, contraste ${ratio}`);
+  }
+  await page.setViewportSize({ width: 360, height: 780 });
+}
+
 async function probar(tipo, local) {
   const executablePath = tipo === "chromium" ? process.env.CHROME_BIN : undefined;
   const browser = await motores[tipo].launch({ executablePath });
@@ -182,6 +238,32 @@ async function probar(tipo, local) {
       }
     }
 
+    await comprobarTemas(page);
+
+    // Las áreas recuperan el último método y sus entradas durante la sesión.
+    await page.locator("#metodo").selectOption({ label: "Diagrama de Ishikawa" });
+    await page.locator("#cargar").click();
+    await page.locator("#entrada-efecto").fill("Retrasos del proceso de atención");
+    await page.locator('#modulos button[data-modulo="capacidad"]').click();
+    await page.locator('#modulos button[data-modulo="calidad"]').click();
+    assert.equal(
+      await page.locator("#metodo option:checked").textContent(),
+      "Diagrama de Ishikawa",
+    );
+    assert.equal(
+      await page.locator("#entrada-efecto").inputValue(),
+      "Retrasos del proceso de atención",
+    );
+    assert.equal(
+      await page.locator('#modulos button[data-modulo="calidad"]').getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.equal(await page.locator("#orientacion").isVisible(), true);
+    assert.match(
+      await page.locator("#orientacion-salida").textContent(),
+      /no demuestra causalidad/,
+    );
+
     // Las tablas de calidad permiten añadir, validar, corregir y quitar una fila.
     await page.locator("#metodo").selectOption({ label: "Gráfica p" });
     await page.locator("#cargar").click();
@@ -197,6 +279,37 @@ async function probar(tipo, local) {
     await page.locator("#calcular").click();
     await page.locator("#resultado").waitFor({ state: "visible" });
     await ultima.locator(".quitar").click();
+    const conservada = await page.locator("#filas fieldset").nth(2).elementHandle();
+    await page
+      .locator("#filas fieldset")
+      .nth(2)
+      .getByLabel("No conformes", { exact: true })
+      .fill("999");
+    await page.locator("#filas fieldset").nth(1).locator(".quitar").click();
+    assert.equal(await conservada.evaluate((el) => el.isConnected), true);
+    assert.equal(
+      await page
+        .locator("#filas fieldset")
+        .nth(1)
+        .getByLabel("No conformes", { exact: true })
+        .inputValue(),
+      "999",
+    );
+    await page.locator("#calcular").click();
+    await page.locator("#entrada-insumos-1-no_conformes-error").waitFor({ state: "visible" });
+    assert.equal(
+      await page
+        .locator("#entrada-insumos-1-no_conformes")
+        .evaluate((el) => el === document.activeElement),
+      true,
+    );
+    await page.locator("#entrada-insumos-1-no_conformes").fill("1");
+    await page.locator("#calcular").click();
+    await page.locator("#resultado").waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator("#cantidad-filas").textContent(),
+      `${await page.locator("#filas fieldset").count()} filas`,
+    );
 
     await page
       .locator("#casos-practica")
@@ -310,9 +423,32 @@ async function probar(tipo, local) {
     await page.frameLocator("#informe").locator(".leyenda-formula").first().waitFor();
     await page.locator("#metodo").selectOption({ label: "Comparar alternativas" });
     assert.equal(await produccionAlterna.inputValue(), "2,5");
+    const preferencias = await context.newPage();
+    preferencias.on("pageerror", (error) => errores.push(error.message));
+    try {
+      await preferencias.goto(process.env.DIROPE_URL || local);
+      assert.equal(await preferencias.locator("#tema").inputValue(), "aurora");
+      assert.equal(await preferencias.locator("html").getAttribute("data-tema"), "aurora");
+      await preferencias.evaluate(() => localStorage.setItem("dirope-tema", "desconocido"));
+      await preferencias.reload();
+      assert.equal(await preferencias.locator("#tema").inputValue(), "claro");
+      await preferencias.addInitScript(() => {
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("Almacenamiento bloqueado", "SecurityError");
+          },
+        });
+      });
+      await preferencias.reload();
+      await preferencias.locator("#tema").selectOption("oscuro");
+      assert.equal(await preferencias.locator("html").getAttribute("data-tema"), "oscuro");
+      assert.equal(await preferencias.locator("#metodo option").count(), 15);
+    } finally {
+      await preferencias.close();
+    }
     assert.deepEqual(errores, []);
     console.log(
-      `${tipo}: 15 métodos, gráficos de calidad, CSV, práctica, validación, móvil y recuperación verificados.`,
+      `${tipo}: 15 métodos, gráficos de calidad, CSV, práctica, validación, móvil, recuperación y tres temas con persistencia y contraste verificados.`,
     );
   } finally {
     await browser.close();

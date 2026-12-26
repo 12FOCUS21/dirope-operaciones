@@ -34,7 +34,7 @@ En **Ejercicios complementarios**, fuera del Word del curso, están **8A: Placas
 
 Abre el enlace en un navegador moderno con JavaScript y WebAssembly. Puedes elegir un ejercicio o editar sus datos mientras se carga el motor. La primera apertura necesita internet; el botón **Calcular** se habilita cuando el motor está listo. Los cálculos se realizan dentro del navegador, sin enviar los datos. Cada recuadro explica qué escribir y señala qué corregir.
 
-La web incluye los diez métodos y el informe con fórmulas, sustituciones y gráficos, descargable en HTML. Para un PDF, abre el informe y usa la impresión del navegador. La edición web no guarda ejercicios al cerrar la página ni sincroniza la biblioteca de escritorio. Si no carga, usa **Reintentar** o el ZIP de escritorio.
+La web incluye los quince métodos y el informe con fórmulas, sustituciones y gráficos, descargable en HTML y con resultados en CSV. Para un PDF, abre el informe y usa la impresión del navegador. Las tarjetas de área permiten cambiar de módulo y recuperar el último método usado durante la sesión. La edición web no guarda ejercicios al cerrar la página ni sincroniza la biblioteca de escritorio. Si no carga, usa **Reintentar** o el ZIP de escritorio.
 
 ### Escritorio
 
@@ -57,11 +57,11 @@ En **Inicio**, abre una de las cuatro tarjetas o continúa un cálculo guardado.
 
 Usa punto decimal y espacios para agrupar miles, como `1 500.25`. Las comparaciones comparten unidades y moneda. Mantén el mismo período para la producción y los recursos de cada escenario. La aplicación usa los datos estructurados que ingresas y el enunciado es opcional.
 
-### Apariencia clara u oscura
+### Apariencia: Claro, Oscuro y Aurora
 
-En la cabecera, **Tema → Claro / Oscuro** cambia la apariencia al instante, sin reiniciar ni perder entradas o resultados. Ambos temas distinguen cabecera, área de trabajo y tarjetas con distintos azules; el verde identifica resultados y el ámbar, notas y supuestos. La preferencia queda en `ajustes/preferencias.json`, separada de los ejercicios. Los diálogos de archivos y la barra de título conservan el aspecto del sistema operativo; las exportaciones usan su propio diseño de impresión.
+En la cabecera, **Tema → Claro / Oscuro / Aurora** cambia la apariencia al instante, sin reiniciar ni perder entradas o resultados, tanto en escritorio como en navegador. Las paletas distinguen cabecera, área de trabajo y tarjetas; el verde identifica resultados y el ámbar, notas y supuestos. En escritorio, la preferencia queda en `ajustes/preferencias.json`; en la web, se guarda únicamente el tema en el almacenamiento local del navegador. Si ese almacenamiento está bloqueado, puedes cambiar la apariencia durante la visita. Los informes exportados conservan su diseño claro de impresión.
 
-También puedes elegir **Tema → Aurora**: fondo ambiental lavanda–cian que se aclara hacia abajo, tarjetas blancas, texto azul tinta y acciones principales azul oscuro. El degradado ocupa el entorno del contenido, no solo una banda decorativa; los campos permanecen sobre superficies opacas. El texto mantiene alto contraste. Los tres temas se conservan al volver a abrir la aplicación. Consulta el [diseño de Aurora](docs/diseno/AURORA.md).
+**Aurora** usa un fondo ambiental lavanda–cian, tarjetas blancas, texto azul tinta y acciones principales azul oscuro. El degradado ocupa el entorno del contenido; los campos permanecen sobre superficies opacas. Consulta el [diseño de Aurora en escritorio](docs/diseno/AURORA.md).
 
 ### Entradas y mensajes de ayuda
 
@@ -88,6 +88,8 @@ En **Inicio → Ejemplos de gestión de calidad** hay 13 casos editables aportad
 Los gráficos son vectoriales y se incluyen en HTML y PDF; las tablas conservan los valores para consulta y exportación. En navegador, **Ver gráficos y tablas** lleva a los resultados del informe. El módulo de valor por calidad también muestra el valor producido por categoría. La integración no añade paquetes de ejecución: funciona con Python/Tkinter y el motor web existente; PDF continúa usando ReportLab opcional.
 
 Consulta el [detalle de integración](docs/INTEGRACION_CALIDAD.md) y el [recorrido para la presentación](docs/GUIA_PRESENTACION.md).
+
+Cada herramienta de calidad detalla **Qué necesitas** y **Qué obtienes**. Las filas están numeradas y conservarán sus datos al añadir o eliminar otras. Ishikawa adapta el espacio al texto de las causas y al efecto; sus categorías y leyendas comparten el diseño de escritorio, HTML y PDF.
 
 El desarrollo muestra la fórmula, los valores sustituidos y el resultado con su unidad. En capacidad se ven las cifras exactas que justifican redondear el personal hacia arriba. Un cambio de 94 % a 98 % de conformidad se muestra como **4 puntos porcentuales**; no se confunde con la variación porcentual de productividad.
 
@@ -145,6 +147,8 @@ Alternativa: `python iniciar.py --diagnostico` en Windows o `python3 iniciar.py 
 Comparte el diagnóstico, el método, el paso exacto y las últimas líneas de `registro.log` relacionadas con el error. En Windows puedes abrir `%LOCALAPPDATA%\DIROPE Calc` desde el Explorador. No compartas toda la carpeta: contiene ejercicios personales. El diagnóstico no lee esos ejercicios, pero las rutas pueden mostrar tu nombre de usuario.
 
 ## Recorrido del código
+
+La [arquitectura y organización de carpetas](docs/diseno/ARQUITECTURA.md) explica qué se edita, qué se genera y cómo limpiar cachés. Los aportes originales y PDF de presentación se conservan localmente en `local/`.
 
 Abre la carpeta que contiene `iniciar.py` en Visual Studio o Visual Studio Code. Para ejecutar la aplicación de escritorio desde la terminal, usa `python iniciar.py` con Python 3.10 o posterior y Tkinter.
 

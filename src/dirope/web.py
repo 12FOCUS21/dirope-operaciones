@@ -14,7 +14,7 @@ from .entradas import (
     errores_entrada,
 )
 from .informe import informe_html, resultados_csv, valor_paso
-from .calidad_datos import COLUMNAS, casos_calidad
+from .calidad_datos import COLUMNAS, ORIENTACION, casos_calidad
 from .modulos import MODULOS
 from .modulos.campos import CAMPOS_COMUNES, MODOS, grupos_datos
 from .practica_inicial import casos_complementarios, casos_practica
@@ -41,7 +41,7 @@ def _tabla(modulo, modo):
             return None
         return dict(
             titulo="Observaciones",
-            ayuda="Añade una fila completa por observación. Conserva el orden temporal de las muestras.",
+            ayuda=ORIENTACION[modo][0],
             campos=[dict(clave=c, etiqueta=e, tipo=t, ayuda=a) for c, e, t, a in COLUMNAS[modo]],
             filas=[{}],
         )
@@ -135,6 +135,7 @@ def catalogo():
                 dict(
                     nombre=modo,
                     ayuda=TAREAS[modo],
+                    orientacion=ORIENTACION.get(modo),
                     grupos=grupos,
                     tabla=_tabla(modulo, modo),
                     nota=NOTA_NO_CONFORMES if modo == "Comparar conformidad" else "",
@@ -154,10 +155,27 @@ def catalogo():
     )
 
 
+def leer_solicitud(solicitud):
+    """Comprueba el contrato JSON antes de acceder a sus campos."""
+    try:
+        peticion = json.loads(solicitud)
+    except (ValueError, TypeError):
+        raise ValueError("La solicitud debe contener un objeto JSON válido.") from None
+    if not isinstance(peticion, dict):
+        raise ValueError("La solicitud debe contener un objeto JSON válido.")
+    for clave in ("titulo", "enunciado"):
+        if not isinstance(peticion.get(clave, ""), str):
+            raise ValueError("El título y el enunciado deben ser textos.")
+    return peticion
+
+
 def resolver(solicitud):
     """Valida las entradas y devuelve el resumen y el mismo informe HTML del núcleo."""
-    peticion = json.loads(solicitud)
-    clave, datos = peticion["modulo"], peticion["datos"]
+    try:
+        peticion = leer_solicitud(solicitud)
+    except ValueError as error:
+        return json.dumps(dict(mensaje=str(error)), ensure_ascii=False)
+    clave, datos = peticion.get("modulo"), peticion.get("datos")
     errores = errores_entrada(clave, datos)
     if errores:
         return json.dumps(dict(errores=errores), ensure_ascii=False)
@@ -168,7 +186,7 @@ def resolver(solicitud):
     except ValueError as error:
         return json.dumps(dict(mensaje=str(error)), ensure_ascii=False)
 
-    titulo = peticion["titulo"].strip() or datos["modo"]
+    titulo = peticion.get("titulo", "").strip() or datos["modo"]
     decimales = 6
     principal = resultado.principal
     return json.dumps(
@@ -179,7 +197,7 @@ def resolver(solicitud):
             interpretacion=resultado.interpretacion,
             csv=resultados_csv(resultado),
             html=informe_html(
-                titulo, peticion["enunciado"].strip(), analisis, resultado, decimales
+                titulo, peticion.get("enunciado", "").strip(), analisis, resultado, decimales
             ),
         ),
         ensure_ascii=False,
@@ -188,5 +206,10 @@ def resolver(solicitud):
 
 def revisar(solicitud):
     """Devuelve avisos de entrada sin volver a calcular ni producir un informe."""
-    peticion = json.loads(solicitud)
-    return json.dumps(errores_entrada(peticion["modulo"], peticion["datos"]), ensure_ascii=False)
+    try:
+        peticion = leer_solicitud(solicitud)
+    except ValueError as error:
+        return json.dumps(dict(modo=str(error)), ensure_ascii=False)
+    return json.dumps(
+        errores_entrada(peticion.get("modulo"), peticion.get("datos")), ensure_ascii=False
+    )

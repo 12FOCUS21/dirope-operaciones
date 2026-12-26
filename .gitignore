@@ -10,3 +10,4 @@ dist/
 node_modules/
 .vs/
 .ruff_cache/
+local/

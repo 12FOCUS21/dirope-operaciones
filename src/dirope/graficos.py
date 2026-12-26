@@ -6,7 +6,7 @@ from math import ceil
 from textwrap import wrap
 from sys import float_info
 
-from .formato import numero, numero_formula
+from .formato import numero
 
 
 COLORES = {
@@ -44,53 +44,72 @@ def componer_grafico(grafico, ancho=900, decimales=4):
 
     texto(18, 25, grafico.titulo, tamano=18)
     if grafico.tipo == "ishikawa":
-        # Espina central con ramas alternas; hasta seis categorías por panel legible.
-        y = 60
+        # Hasta seis categorías por panel; cada causa reserva sus propias líneas.
+        # El efecto también determina la altura para que un texto largo no se recorte.
+        texto(18, 49, "Categorías de análisis · causas posibles por verificar", "acento", tamano=13)
+        efecto = wrap(grafico.efecto, 20)
+        alto_efecto = 54 + len(efecto) * 18
+        fin_espina = ancho - 205
+        y = 85
         for inicio in range(0, len(grafico.grupos), 6):
             grupos = grafico.grupos[inicio : inicio + 6]
-            columnas = (ancho - 195) / ceil(len(grupos) / 2)
+            columnas = (fin_espina - 32) / ceil(len(grupos) / 2)
             bloques = [
                 (
-                    wrap(categoria, max(16, int((columnas - 30) / 7))),
-                    [wrap(causa, max(12, int((columnas - 90) / 7))) for causa in causas],
+                    wrap(categoria, max(10, int((columnas - 25) / 8))),
+                    [wrap(causa, max(10, int((columnas * 0.72 - 12) / 7))) for causa in causas],
                 )
                 for categoria, causas in grupos
             ]
             alturas = [
-                sum(len(c) * 18 + 12 for c in causas) + len(titulo) * 19 + 30
+                sum(len(c) * 18 + 12 for c in causas) + len(titulo) * 19 + 55
                 for titulo, causas in bloques
             ]
-            superior = max(110, *alturas[::2])
-            inferior = max([110, *alturas[1::2]])
+            superior = max(140, alto_efecto / 2 + 12, *alturas[::2])
+            inferior = max(140, alto_efecto / 2 + 12, *alturas[1::2])
             eje = y + superior
-            linea(20, eje, ancho - 155, eje, "primario")
-            linea(ancho - 165, eje - 7, ancho - 155, eje, "primario")
-            linea(ancho - 165, eje + 7, ancho - 155, eje, "primario")
+            linea(24, eje, ancho - 188, eje, "primario")
+            linea(ancho - 198, eje - 6, ancho - 188, eje, "primario")
+            linea(ancho - 198, eje + 6, ancho - 188, eje, "primario")
             for j, (titulo, causas) in enumerate(bloques):
-                x = 25 + (j // 2) * columnas
+                x = 24 + (j // 2) * columnas
                 arriba_rama = j % 2 == 0
-                extremo_y = (
-                    y + len(titulo) * 19 if arriba_rama else eje + inferior - len(titulo) * 19
+                alto_titulo = len(titulo) * 19 + 12
+                titulo_y = y if arriba_rama else eje + inferior - alto_titulo
+                trazos.append(
+                    Trazo(
+                        "rectangulo",
+                        (x, titulo_y, x + columnas - 12, titulo_y + alto_titulo),
+                        "suave",
+                    )
                 )
-                extremo_x, union_x = x + columnas * 0.76, x + columnas * 0.96
+                extremo_y = titulo_y + alto_titulo + 8 if arriba_rama else titulo_y - 8
+                extremo_x, union_x = x + columnas * 0.78, x + columnas * 0.97
                 linea(extremo_x, extremo_y, union_x, eje, "acento")
-                titulo_y = y if arriba_rama else eje + inferior - len(titulo) * 19 + 24
                 for k, contenido in enumerate(titulo):
-                    texto(x, titulo_y + k * 19, contenido, "acento")
-                cursor = extremo_y + 22 if arriba_rama else eje + 35
+                    texto(x + 7, titulo_y + 20 + k * 19, contenido, "texto", tamano=14)
+                cursor = extremo_y + 24 if arriba_rama else eje + 32
                 for causa in causas:
                     for contenido in causa:
-                        texto(x + 4, cursor, contenido, tamano=13)
+                        texto(x + 6, cursor, contenido, tamano=13)
                         cursor += 18
-                    rama_y = cursor - 12
+                    rama_y = cursor - 14
                     fraccion = (rama_y - extremo_y) / (eje - extremo_y)
                     rama_x = extremo_x + fraccion * (union_x - extremo_x)
-                    linea(x + 2, rama_y + 4, rama_x, rama_y + 4, "acento")
+                    linea(x + 6, rama_y, rama_x, rama_y, "suave")
                     cursor += 12
-            efecto = wrap(grafico.efecto, 17)
+            efecto_y = eje - alto_efecto / 2
+            trazos.append(
+                Trazo(
+                    "rectangulo",
+                    (ancho - 180, efecto_y, ancho - 18, efecto_y + alto_efecto),
+                    "suave",
+                )
+            )
+            texto(ancho - 168, efecto_y + 22, "EFECTO", "acento", tamano=12)
             for k, contenido in enumerate(efecto):
-                texto(ancho - 140, eje - len(efecto) * 9 + k * 18, contenido, tamano=13)
-            y = eje + inferior + 60
+                texto(ancho - 168, efecto_y + 46 + k * 18, contenido, tamano=13)
+            y = eje + inferior + 45
         texto(18, y, "Causas posibles: verificar con evidencia del proceso.", "acento")
         return ancho, y + 25, tuple(trazos)
 
@@ -215,15 +234,28 @@ def componer_grafico(grafico, ancho=900, decimales=4):
         texto(
             18,
             alto,
-            f"{nombre}: z = {numero_formula(valor)}"
+            f"{nombre}: z = {numero(valor, decimales)}"
             + (" (fuera del área mostrada)" if not minx <= valor <= maxx else ""),
             tamano=13,
         )
         alto += 19
     if grafico.tipo == "control":
+        for contenido in wrap(
+            "LCI: límite inferior · LC: línea central · LCS: límite superior",
+            int((ancho - 40) / 7),
+        ):
+            texto(18, alto, contenido, tamano=13)
+            alto += 19
         lista = ", ".join(str(i + 1) for i in grafico.alertas) or "ninguna"
         for contenido in wrap("● Fuera de límites: " + lista, int((ancho - 40) / 7)):
-            texto(18, alto, contenido, "error", tamano=13)
+            texto(18, alto, contenido, "error" if grafico.alertas else "acento", tamano=13)
+            alto += 19
+    if grafico.tipo == "normal":
+        for contenido in wrap(
+            "El sombreado identifica la parte visible dentro de las especificaciones LIE–LSE.",
+            int((ancho - 40) / 7),
+        ):
+            texto(18, alto, contenido, "acento", tamano=13)
             alto += 19
     return ancho, alto + 12, tuple(trazos)
 

@@ -1,4 +1,4 @@
-# Lectura y navegación en DIROPE Calc
+# Histórico: lectura y navegación en DIROPE Calc — 16 de diciembre de 2026
 
 Se mantienen los temas, los métodos y la práctica del curso. Desde Inicio se podrá
 ir directamente a un cálculo. Los textos describirán la acción y su efecto,

@@ -57,6 +57,29 @@ AYUDAS = {
     CP: "Compara la variación y el centrado del proceso con sus límites de especificación.",
 }
 
+ORIENTACION = {
+    PARETO: (
+        "Una fila por causa, con su frecuencia entera. Usa el mismo período; las causas con el mismo nombre se suman.",
+        "Causas ordenadas, participación y porcentaje acumulado. El grupo prioritario incluye la causa que alcanza el 80 %.",
+    ),
+    ISHIKAWA: (
+        "Describe el efecto y registra una causa posible por fila. Repite la categoría para agrupar causas; puedes usar las 6 M o categorías propias.",
+        "Espina de pescado por categorías y tabla completa de hipótesis. El diagrama organiza la investigación; no demuestra causalidad.",
+    ),
+    XR: (
+        "Indica el tamaño común de subgrupo (2–10), su media y su rango. Conserva el orden de las muestras. El centro nominal es opcional.",
+        "Dos cartas: medias X̄ y rangos R, con LCI, centro y LCS. Se identifican muestras fuera de límites, sin evaluar corridas.",
+    ),
+    P: (
+        "Una fila por muestra, en orden temporal: artículos no conformes y total inspeccionado. Ambos son enteros; los tamaños pueden variar.",
+        "Proporción central ponderada, límites por muestra y señales. Cuenta artículos no conformes, no varios defectos en el mismo artículo.",
+    ),
+    CP: (
+        "Usa límites inferior y superior, media y desviación estándar positiva en la misma unidad. Los índices requieren un proceso estable.",
+        "Cp, Cpu, Cpl y Cpk; curva y conformidad estimada bajo normalidad. Los límites de especificación son distintos de los de control.",
+    ),
+}
+
 GUIAS_CALIDAD = {
     "unidad_medida": "Texto obligatorio. Unidad común de las medidas, por ejemplo mm o g.",
     "efecto": "Texto obligatorio. Problema que se quiere investigar, por ejemplo entregas tardías.",

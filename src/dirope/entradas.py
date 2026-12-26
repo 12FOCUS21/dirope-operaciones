@@ -132,6 +132,10 @@ def ayuda_campo(clave, datos):
 
 def errores_entrada(modulo, datos):
     """Devuelve todos los errores de campo; el motor comprueba además las relaciones globales."""
+    if not isinstance(modulo, str) or modulo not in MODOS:
+        return {"modo": "Selecciona un módulo disponible."}
+    if not isinstance(datos, dict):
+        return {"modo": "Los datos del ejercicio deben ser un objeto con campos."}
     if modulo == "calidad":
         from .modulos.calidad import errores_calidad
 
@@ -145,7 +149,7 @@ def errores_entrada(modulo, datos):
         valor = datos.get(clave, "")
         nombre = CAMPOS_COMUNES[clave].etiqueta
         if clave in TEXTOS:
-            if not str(valor).strip():
+            if not isinstance(valor, str) or not valor.strip():
                 errores[clave] = f"{nombre}: {ayuda_campo(clave, datos)}"
             continue
         if clave == "medida_calidad":
@@ -182,9 +186,16 @@ def errores_entrada(modulo, datos):
                 errores[clave] = (
                     "Los no conformes no pueden superar la producción del mismo escenario."
                 )
-    filas = datos.get("insumos", ())
+    filas = datos.get("insumos", [])
+    if not isinstance(filas, list) or any(not isinstance(fila, dict) for fila in filas):
+        errores["insumos"] = "La tabla debe contener filas de datos válidas."
+        return errores
     if modo == "Comparar alternativas":
-        escenarios = {fila.get("escenario", "Inicial") for fila in filas}
+        escenarios = [
+            fila.get("escenario", "Inicial")
+            for fila in filas
+            if isinstance(fila.get("escenario", "Inicial"), str)
+        ]
         tercera = bool(str(datos.get("produccion_otra", "")).strip())
         if "Alternativa 2" in escenarios and not tercera:
             errores["produccion_otra"] = (
@@ -207,7 +218,7 @@ def errores_entrada(modulo, datos):
         calidad = modo == "Valor por calidad"
         if modo == "Comparar alternativas" and fila.get("escenario", "Inicial") not in ESCENARIOS:
             errores[prefijo + "escenario"] = "Elige Inicial, Alternativa o Alternativa 2."
-        if not str(fila.get("nombre", "")).strip():
+        if not isinstance(fila.get("nombre", ""), str) or not fila.get("nombre", "").strip():
             errores[prefijo + "nombre"] = ayuda_insumo("nombre", calidad=calidad)
         directo = not calidad and bool(str(fila.get("directo", "")).strip())
         for clave in ("cantidad", "precio", "directo"):

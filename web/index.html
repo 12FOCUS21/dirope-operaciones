@@ -4,7 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Calcula productividad, costos, capacidad y gestión de calidad con gráficos y el motor local de DIROPE Calc.">
+    <meta name="theme-color" content="#f1f5fa">
     <title>DIROPE Calc · Edición web</title>
+    <script src="tema.js?v=__REVISION_WEB__"></script>
     <link rel="stylesheet" href="estilos.css?v=__REVISION_WEB__">
     <script src="app.js?v=__REVISION_WEB__" defer></script>
   </head>
@@ -12,22 +14,34 @@
     <header class="cabecera">
       <div class="contenedor franja">
         <a class="marca" href="#titulo"><span class="sigla" aria-hidden="true">D</span> DIROPE Calc</a>
-        <a
-          class="enlace-cabecera"
-          href="https://github.com/12FOCUS21/dirope-operaciones/releases/latest/download/DIROPE-Calc.zip"
-        >
-          Descargar para escritorio
-        </a>
+        <div class="ajustes-cabecera">
+          <div class="selector-tema">
+            <label for="tema">Tema</label>
+            <select id="tema">
+              <option value="claro">Claro</option>
+              <option value="oscuro">Oscuro</option>
+              <option value="aurora">Aurora</option>
+            </select>
+          </div>
+          <a
+            class="enlace-cabecera"
+            href="https://github.com/12FOCUS21/dirope-operaciones/releases/latest/download/DIROPE-Calc.zip"
+          >
+            Descargar para escritorio
+          </a>
+        </div>
       </div>
     </header>
     <main class="contenedor">
       <section class="portada" aria-labelledby="titulo">
         <p class="rotulo">Dirección de operaciones</p>
-        <h1 id="titulo" tabindex="-1">Productividad, capacidad y calidad</h1>
-        <p>Usa tus datos o abre un ejercicio del curso para ver el cálculo paso a paso.</p>
+        <h1 id="titulo" tabindex="-1">De los datos a la decisión</h1>
+        <p>Analiza productividad, planifica recursos e investiga la calidad. Cada resultado incluye datos, fórmulas e interpretación.</p>
+        <p class="resumen-portada">4 áreas · 15 métodos · 13 ejemplos de calidad</p>
         <nav class="acciones" aria-label="Accesos rápidos">
           <a class="boton" href="#h-metodo">Ir a la calculadora</a>
           <a class="boton secundario" href="#practica">Ver ejercicios</a>
+          <a class="boton secundario" href="#calidad">Gestión de calidad</a>
         </nav>
         <p class="privacidad">Procesamiento local. Descarga el informe antes de cerrar la página.</p>
         <svg class="ilustracion" viewBox="0 0 320 220" aria-hidden="true" fill="none">
@@ -91,12 +105,23 @@
             <p class="rotulo">01 · Método</p>
             <h2 id="h-metodo" tabindex="-1">¿Qué quieres calcular?</h2>
             <p class="muted">Elige un método. Si quieres probarlo primero, pulsa <strong>Cargar ejemplo</strong>.</p>
+            <div id="modulos" class="modulos" role="group" aria-label="Áreas de análisis"></div>
             <div class="campo">
               <label for="metodo">Método de cálculo</label>
               <select id="metodo" aria-describedby="objetivo">
                 <option>Cargando métodos…</option>
               </select>
               <small id="objetivo"></small>
+            </div>
+            <div id="orientacion" class="orientacion" hidden>
+              <div>
+                <h3>Qué necesitas</h3>
+                <p id="orientacion-entrada"></p>
+              </div>
+              <div>
+                <h3>Qué obtienes</h3>
+                <p id="orientacion-salida"></p>
+              </div>
             </div>
             <div class="acciones ejemplos">
               <div class="campo">
@@ -132,7 +157,10 @@
             <p id="formato" class="muted"></p>
             <div id="campos"></div>
             <section id="insumos" hidden aria-labelledby="insumos-titulo">
-              <h3 id="insumos-titulo"></h3>
+              <div class="cabecera-tabla">
+                <h3 id="insumos-titulo"></h3>
+                <span id="cantidad-filas" class="contador-filas" role="status"></span>
+              </div>
               <p id="insumos-ayuda" class="muted"></p>
               <p id="insumos-error" class="error" role="status" hidden></p>
               <div id="filas"></div>

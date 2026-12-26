@@ -40,6 +40,8 @@ def pares(tema):
     for fondo in fondos_control:
         yield "Borde junto al relleno", "borde_control", fondo, 3
         yield "Foco junto al relleno", "foco", fondo, 3
+    for fondo in ("superficie", "cabecera"):
+        yield "Acentos informativos", "acento_auxiliar", fondo, 4.5
     for fondo in ("relleno_destructivo", "hover_destructivo"):
         yield "Texto destructivo", "texto_destructivo", fondo, 7
         yield "Contorno destructivo", "error", fondo, 3

@@ -248,6 +248,10 @@ class CalculosCalidad(unittest.TestCase):
                 CALIDAD.calcular(d)
 
     def test_relaciones_invalidas_y_tablas_danadas(self):
+        for datos in (None, [], "datos", 3, True):
+            self.assertIn("modo", errores_entrada("calidad", datos))
+            with self.assertRaises(ValueError):
+                CALIDAD.calcular(datos)
         for modo in (PARETO, ISHIKAWA, XR, P):
             for filas in (None, "datos", ["fila"], []):
                 with self.assertRaises(ValueError):
@@ -320,6 +324,31 @@ class CalculosCalidad(unittest.TestCase):
 
 
 class GraficosExportacionesCalidad(unittest.TestCase):
+    def test_ishikawa_adapta_efecto_largo_y_multiples_paneles(self):
+        efecto = "Retrasos de las entregas y variación de los tiempos del proceso " * 12
+        datos = dict(
+            modo=ISHIKAWA,
+            efecto=efecto,
+            insumos=[
+                dict(
+                    categoria=f"Categoría {i} de investigación",
+                    causa=f"Causa {i} por verificar con registros del proceso",
+                )
+                for i in range(8)
+            ],
+        )
+        resultado = CALIDAD.calcular(datos)
+        for ancho in (680, 900, 1280):
+            w, h, trazos = componer_grafico(resultado.graficos[0], ancho)
+            textos = [t for t in trazos if t.tipo == "texto"]
+            self.assertTrue(all(0 <= t.puntos[0] <= w and 0 < t.puntos[1] < h for t in textos))
+            contenido = " ".join(t.texto for t in textos)
+            self.assertIn(efecto.strip(), contenido)
+            for fila in datos["insumos"]:
+                self.assertIn(fila["categoria"], contenido)
+                self.assertIn(fila["causa"], contenido)
+            self.assertEqual(sum(t.texto == "EFECTO" for t in textos), 2)
+
     def test_vectores_finitos_y_svg_valido_de_los_trece_casos(self):
         for datos in CALIDAD.ejemplos.values():
             r = CALIDAD.calcular(datos)

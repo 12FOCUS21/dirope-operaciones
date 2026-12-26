@@ -11,6 +11,7 @@ from ..preferencias import Preferencias, TEMAS
 from ..diagnostico import informacion_entorno
 from ..banco import generar_banco
 from ..modulos import MODULOS
+from ..modulos.campos import MODOS
 from ..practica_inicial import casos_complementarios, casos_practica
 from ..calidad_datos import casos_calidad
 from .asistente import Panel, pagina_desplazable
@@ -220,6 +221,29 @@ class Aplicacion(tk.Tk):
     def construir_inicio(self):
         contenedor, pagina, lienzo = pagina_desplazable(self.contenido)
         pagina.configure(padding=(28, 24, 28, 24))
+        bienvenida = ttk.Frame(pagina, style="Welcome.TFrame", padding=(24, 18))
+        bienvenida.pack(fill="x", pady=(0, 20))
+        ttk.Label(
+            bienvenida, text="DIROPE  /  ANÁLISIS DE OPERACIONES", style="WelcomeTag.TLabel"
+        ).pack(anchor="w")
+        ttk.Label(bienvenida, text="De los datos a la decisión", style="WelcomeTitle.TLabel").pack(
+            anchor="w", pady=(5, 6)
+        )
+        guia = ttk.Label(
+            bienvenida,
+            text="Analiza productividad, planifica recursos e investiga la calidad. "
+            "Cada resultado incluye sus datos, fórmulas e interpretación.",
+            style="Welcome.TLabel",
+            wraplength=700,
+            width=1,
+        )
+        guia.pack(fill="x")
+        guia.bind("<Configure>", lambda e: Panel.ajustar_ayuda(e, guia), add="+")
+        ttk.Label(
+            bienvenida,
+            text="4 módulos  ·  15 métodos  ·  Biblioteca local  ·  Informes exportables",
+            style="WelcomeTag.TLabel",
+        ).pack(anchor="w", pady=(12, 0))
         encabezado = ttk.Frame(pagina)
         encabezado.pack(fill="x", pady=(0, 16))
         ttk.Button(
@@ -231,6 +255,12 @@ class Aplicacion(tk.Tk):
         ttk.Label(encabezado, text="Nuevo cálculo", style="Title.TLabel").pack(side="left")
         tarjetas = ttk.Frame(pagina)
         tarjetas.pack(fill="x", pady=(0, 20))
+        detalles = {
+            "un_factor": "Compara escenarios, calcula recursos y analiza la producción conforme.",
+            "multifactor": "Relaciona producción y costos. Compara alternativas y valor por calidad.",
+            "capacidad": "Convierte una meta de producción en horas y personal necesario.",
+            "calidad": "Prioriza causas, organiza hipótesis y analiza el control y la capacidad del proceso.",
+        }
         for indice, (clave, nombre) in enumerate(
             (
                 ("un_factor", "Un factor"),
@@ -244,15 +274,30 @@ class Aplicacion(tk.Tk):
                 row=indice // 2, column=indice % 2, sticky="nsew", padx=(0, 12), pady=(0, 10)
             )
             tarjetas.columnconfigure(indice % 2, weight=1, uniform="tarjetas")
+            ttk.Label(
+                tarjeta,
+                text=f"0{indice + 1}  /  {len(MODOS[clave])} MÉTODOS",
+                style="CardTag.TLabel",
+            ).pack(anchor="w", pady=(0, 8))
             descripcion = ttk.Label(
                 tarjeta,
                 text=DESCRIPCIONES[clave][1],
-                style="CardMuted.TLabel",
+                style="CardSection.TLabel",
                 compound="left",
                 anchor="w",
             )
             vincular_icono(descripcion, clave, "acento", 22)
-            descripcion.pack(fill="x", pady=(0, 12))
+            descripcion.pack(fill="x", pady=(0, 8))
+            detalle = ttk.Label(
+                tarjeta,
+                text=detalles[clave],
+                style="CardMuted.TLabel",
+                width=1,
+                wraplength=340,
+                justify="left",
+            )
+            detalle.pack(fill="x", pady=(0, 14))
+            detalle.bind("<Configure>", lambda e, c=detalle: Panel.ajustar_ayuda(e, c), add="+")
             ttk.Button(
                 tarjeta, text=nombre, style="Card.TButton", command=lambda c=clave: self.mostrar(c)
             ).pack(fill="x", side="bottom")
@@ -291,15 +336,16 @@ class Aplicacion(tk.Tk):
     def construir_lista_casos(self, pagina, titulo, descripcion, casos):
         bloque = ttk.Frame(pagina, style="Panel.TFrame", padding=(16, 12))
         bloque.pack(fill="x", pady=(0, 18))
-        ttk.Label(bloque, text=titulo, style="CardTitle.TLabel").grid(
-            row=0, column=0, columnspan=3, sticky="w"
-        )
-        ttk.Label(
+        encabezado = ttk.Label(bloque, text=titulo, style="CardTitle.TLabel")
+        encabezado.grid(row=0, column=0, columnspan=3, sticky="w")
+        ayuda = ttk.Label(
             bloque,
             text=descripcion,
             style="CardMuted.TLabel",
             wraplength=650,
-        ).grid(row=1, column=0, columnspan=3, sticky="w", pady=(4, 8))
+            width=1,
+        )
+        ayuda.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(4, 8))
         botones = []
         for indice, caso in enumerate(casos):
             boton = ttk.Button(
@@ -314,6 +360,30 @@ class Aplicacion(tk.Tk):
             botones.append(boton)
         for columna in range(3):
             bloque.columnconfigure(columna, weight=1, uniform="casos")
+        columnas_actuales = None
+
+        def distribuir(evento):
+            nonlocal columnas_actuales
+            disponible = max(1, evento.width - 32)
+            if int(ayuda.cget("wraplength")) != disponible:
+                ayuda.configure(wraplength=disponible)
+            ancho_boton = max((b.winfo_reqwidth() + 6 for b in botones), default=1)
+            columnas = min(3, max(1, disponible // ancho_boton))
+            if columnas == columnas_actuales:
+                return
+            columnas_actuales = columnas
+            for columna in range(3):
+                bloque.columnconfigure(
+                    columna,
+                    weight=int(columna < columnas),
+                    uniform="casos" if columna < columnas else "",
+                )
+            encabezado.grid_configure(columnspan=columnas)
+            ayuda.grid_configure(columnspan=columnas)
+            for indice, boton in enumerate(botones):
+                boton.grid_configure(row=2 + indice // columnas, column=indice % columnas)
+
+        bloque.bind("<Configure>", distribuir, add="+")
         return botones
 
     def abrir_ejemplo(self, clave, nombre):

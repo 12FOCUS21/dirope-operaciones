@@ -15,6 +15,7 @@ from ..entradas import (
     NOTA_NO_CONFORMES,
 )
 from ..banco import TAREAS, generar_banco
+from ..calidad_datos import ORIENTACION
 from .opciones import MenuRedondeado, SelectorRedondeado, cerrar_opciones
 
 from ..analisis import analizar_datos, describir_ejemplo
@@ -92,6 +93,7 @@ class Panel(FondoAmbiental):
         self.bind("<Map>", self.enfocar_panel, add="+")
         self.resultado = None
         self.analisis = None
+        self.identificacion_presentada = None
         self.etapa = 0
         self.habilitada = 0
         self.paso_actual = 0
@@ -149,7 +151,6 @@ class Panel(FondoAmbiental):
         self.anterior.pack(side="left")
         ttk.Button(pie, text="+ Nuevo problema", command=self.limpiar).pack(side="left", padx=8)
         self.siguiente = ttk.Button(pie, style="Primary.TButton", command=self.avanzar)
-        self.siguiente.bind("<Map>", self.enfocar_al_mapear, add="+")
         self.siguiente.pack(side="right")
         self.directo = ttk.Button(pie, text="Ver resultado", command=self.ver_resultado)
         self.directo.pack(side="right", padx=8)
@@ -183,7 +184,6 @@ class Panel(FondoAmbiental):
         )
         self.entrada_titulo = ttk.Entry(pagina, textvariable=self.titulo)
         self.entrada_titulo.pack(fill="x", pady=(6, 3))
-        self.entrada_titulo.bind("<Map>", self.enfocar_al_mapear, add="+")
         ttk.Label(
             pagina, text="Ponle un nombre. Ejemplo: Las cajas del lunes.", style="InputHint.TLabel"
         ).pack(anchor="w", pady=(0, 10))
@@ -237,6 +237,20 @@ class Panel(FondoAmbiental):
         )
         self.guia_metodo.pack(fill="x", pady=(0, 10))
         pagina.bind("<Configure>", lambda e: self.ajustar_ayuda(e, self.guia_metodo), add="+")
+        self.orientacion = ttk.Frame(pagina, style="Card.TFrame")
+        self.textos_orientacion = []
+        for titulo in ("QUÉ NECESITAS", "QUÉ OBTIENES"):
+            ttk.Label(self.orientacion, text=titulo, style="CardTag.TLabel").pack(
+                anchor="w", pady=(8, 4)
+            )
+            texto = ttk.Label(
+                self.orientacion, style="InputHint.TLabel", width=1, wraplength=550, justify="left"
+            )
+            texto.pack(fill="x", pady=(0, 4))
+            self.orientacion.bind(
+                "<Configure>", lambda e, c=texto: self.ajustar_ayuda(e, c), add="+"
+            )
+            self.textos_orientacion.append(texto)
         self.nota_metodo_calidad = ttk.Frame(pagina, style="Note.TFrame", padding=12)
         ttk.Label(
             self.nota_metodo_calidad,
@@ -331,7 +345,6 @@ class Panel(FondoAmbiental):
             else:
                 entrada = ttk.Entry(marco, textvariable=variable, width=14)
             entrada.pack(fill="x", pady=(5, 0))
-            entrada.bind("<Map>", self.enfocar_al_mapear, add="+")
             ayuda = ttk.Label(
                 marco, style="InputHint.TLabel", wraplength=220, justify="left", width=1
             )
@@ -352,7 +365,13 @@ class Panel(FondoAmbiental):
         if self.modulo.clave == "calidad":
             from .calidad import EditorCalidad
 
-            self.editor_calidad = EditorCalidad(editor, self.datos_modificados, self.lienzos[1])
+            self.editor_calidad = EditorCalidad(
+                editor,
+                self.datos_modificados,
+                self.lienzos[1],
+                revisar=self.revisar_entradas,
+                enfocar=self.enfocar,
+            )
         if self.modulo.tabla_insumos:
             zona = ttk.Frame(editor, style="Panel.TFrame", padding=16)
             zona.pack(fill="x", pady=(12, 0))
@@ -543,7 +562,6 @@ class Panel(FondoAmbiental):
             self.analisis = analizar_datos(
                 self.modulo.clave, self.datos_calculados, resultado=resultado
             )
-            self.actualizar_identificacion()
         return resultado
 
     def ver_resultado(self):
@@ -622,6 +640,12 @@ class Panel(FondoAmbiental):
         if self.editor_calidad is not None:
             self.editor_calidad.configurar(nuevo)
         self.guia_metodo.configure(text=TAREAS[nuevo])
+        if nuevo in ORIENTACION:
+            for control, texto in zip(self.textos_orientacion, ORIENTACION[nuevo]):
+                control.configure(text=texto)
+            self.orientacion.pack(fill="x", pady=(0, 12), after=self.guia_metodo)
+        else:
+            self.orientacion.pack_forget()
         self.campos_revisados.clear()
         self.filas_revisadas = False
         for marco, _ in self.marcos.values():
@@ -797,9 +821,9 @@ class Panel(FondoAmbiental):
         self.titulo_grafico.pack(fill="x")
         self.grafico = GraficoBarras(self.tarjeta_grafico, self.movimiento)
         self.grafico.pack(fill="x")
-        from .calidad import GraficosCalidad
+        from .graficos import GraficosResultado
 
-        self.graficos_calidad = GraficosCalidad(self.resumen)
+        self.graficos_resultado = GraficosResultado(self.resumen)
         acciones = ttk.Frame(pagina, style="Panel.TFrame", padding=18)
         acciones.pack(fill="x", pady=(16, 4))
         ttk.Label(acciones, text="Informe completo", style="CardTitle.TLabel").pack(anchor="w")
@@ -941,7 +965,6 @@ class Panel(FondoAmbiental):
             control.bind("<FocusIn>", self.revelar_columna, add="+")
         for clave in ("nombre", "cantidad", "precio", "directo", "unidad"):
             controles[clave].bind("<FocusOut>", self.revisar_fila, add="+")
-            controles[clave].bind("<Map>", self.enfocar_al_mapear, add="+")
         for clave in ("nombre", "cantidad", "precio", "directo", "unidad", "es_laboral"):
             controles[clave].bind(
                 "<FocusIn>", lambda _, c=clave: self.mostrar_ayuda_insumo(c), add="+"
@@ -1145,6 +1168,9 @@ class Panel(FondoAmbiental):
         return datos
 
     def actualizar_identificacion(self):
+        if self.identificacion_presentada is self.analisis:
+            return
+        self.identificacion_presentada = self.analisis
         perfil = self.analisis.perfil
         for contenedor in (self.metodo, self.revision):
             for hijo in contenedor.winfo_children():
@@ -1193,6 +1219,8 @@ class Panel(FondoAmbiental):
         if not 0 <= etapa <= self.habilitada:
             return False
         cerrar_opciones(self)
+        if etapa == 2:
+            self.actualizar_identificacion()
         if etapa == 3:
             self.renderizar_paso()
         self.etapa = etapa
@@ -1211,7 +1239,9 @@ class Panel(FondoAmbiental):
                     for c in self.entradas
                     if not c.instate(("readonly",)) and not c.instate(("disabled",))
                 ),
-                self.siguiente,
+                self.editor_calidad.primera_entrada()
+                if self.editor_calidad is not None and self.editor_calidad.columnas
+                else self.siguiente,
             )
             self.enfocar(entrada)
             if self.actualizar_vista is None:
@@ -1221,6 +1251,9 @@ class Panel(FondoAmbiental):
         return True
 
     def enfocar(self, control):
+        if not getattr(control, "_foco_asistente", False):
+            control.bind("<Map>", self.enfocar_al_mapear, add="+")
+            control._foco_asistente = True
         self.foco_pendiente = control
         self.aplicar_foco(control)
 
@@ -1401,11 +1434,11 @@ class Panel(FondoAmbiental):
             self.tarjeta_grafico.pack_forget()
         self.grafico.presentar(serie, unidad, self.decimales.get(), self.resultado.tipo_grafico)
         if self.resultado.graficos or self.resultado.tablas:
-            self.graficos_calidad.pack(fill="x")
-            self.graficos_calidad.presentar(self.resultado, self.decimales.get())
-            habilitar_desplazamiento(self.graficos_calidad, self.lienzos[4])
+            self.graficos_resultado.pack(fill="x")
+            self.graficos_resultado.presentar(self.resultado, self.decimales.get())
+            habilitar_desplazamiento(self.graficos_resultado, self.lienzos[4])
         else:
-            self.graficos_calidad.pack_forget()
+            self.graficos_resultado.pack_forget()
 
     def informe_completo(self):
         if self.resultado is None:

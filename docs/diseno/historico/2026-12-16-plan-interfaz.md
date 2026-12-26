@@ -1,4 +1,4 @@
-# Plan de comprobación de DIROPE Calc
+# Histórico: plan de comprobación de DIROPE Calc — 16 de diciembre de 2026
 
 1. Reproducir los fallos de precisión en pruebas del núcleo y corregir el cálculo
    de costos y los cocientes fuera de rango.

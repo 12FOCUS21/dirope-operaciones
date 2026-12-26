@@ -5,9 +5,11 @@ from math import ceil
 from random import Random
 
 from .modulos.campos import MODOS
+from .calidad_datos import AYUDAS
 
 
 TAREAS = {
+    **AYUDAS,
     "Comparar escenarios": "La jefatura quiere saber si el cambio de proceso mejoró el rendimiento. Compara la productividad inicial y final, su diferencia y su variación porcentual.",
     "Productividad individual": "La jefatura necesita una medida del rendimiento del período. Calcula cuánta producción se obtuvo por cada unidad del recurso utilizado.",
     "Producción requerida": "El equipo conoce el recurso disponible y el rendimiento que se espera alcanzar. Determina cuánto tendría que producir para cumplir ese objetivo.",
@@ -35,6 +37,8 @@ def generar_banco(cantidad=100, semilla=20261125):
     azar = Random(semilla)
     casos = []
     for modulo, modos in MODOS.items():
+        if modulo == "calidad":
+            continue  # Los 13 casos de calidad tienen referencias y pruebas propias.
         for modo in modos:
             for indice in range(cantidad):
                 q = Fraction(azar.randint(1, 50000), 10)

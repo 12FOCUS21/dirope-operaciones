@@ -15,6 +15,9 @@ MODULOS = (
     "__init__.py",
     "analisis.py",
     "banco.py",
+    "calidad_datos.py",
+    "ejemplos_calidad.json",
+    "graficos.py",
     "entradas.py",
     "formato.py",
     "informe.py",
@@ -29,8 +32,9 @@ MODULOS = (
     "modulos/campos.py",
     "modulos/productividad.py",
     "modulos/variantes.py",
+    "modulos/calidad.py",
 )
-PUBLICOS = ("index.html", "estilos.css", "app.js", "motor.js")
+PUBLICOS = ("index.html", "estilos.css", "tema.js", "app.js", "motor.js")
 RUNTIME = (
     "pyodide.js",
     "pyodide.js.map",
@@ -114,7 +118,7 @@ def preparar(salida):
     revision = sha256(
         b"".join(
             (salida / nombre).read_bytes()
-            for nombre in ("app.js", "motor.js", "estilos.css", "dirope.zip")
+            for nombre in ("app.js", "motor.js", "tema.js", "estilos.css", "dirope.zip")
         )
     ).hexdigest()[:12]
     preparar_portada(salida / "index.html", revision)

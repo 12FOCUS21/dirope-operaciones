@@ -18,7 +18,7 @@ from dirope.informe import informe_html, valor_paso
 from dirope.modulos import MODULOS
 from dirope.modulos.campos import MODOS
 from dirope.practica_inicial import casos_complementarios, casos_practica
-from dirope.web import catalogo, resolver
+from dirope.web import catalogo, resolver, revisar
 from preparar_web import empaquetar_nucleo, preparar_portada
 
 
@@ -29,6 +29,27 @@ def calcular(modulo, datos, titulo="Caso", enunciado="Enunciado"):
 
 
 class EdicionWeb(unittest.TestCase):
+    def test_solicitudes_y_tablas_danadas_dejan_el_motor_utilizable(self):
+        for solicitud in ("{", "null", "[]", "{}", '{"modulo": []}', '{"titulo": null}'):
+            with self.subTest(solicitud=solicitud):
+                respuesta = json.loads(resolver(solicitud))
+                self.assertTrue(respuesta.get("errores") or respuesta.get("mensaje"))
+                self.assertTrue(json.loads(revisar(solicitud)))
+        datos = dict(
+            modo="Comparar alternativas",
+            moneda="USD",
+            unidad_salida="cajas",
+            produccion="10",
+            produccion_final="12",
+            produccion_otra="",
+        )
+        for filas in (None, "tabla", [None], [3], [{"escenario": []}]):
+            with self.subTest(filas=filas):
+                respuesta = calcular("multifactor", datos | dict(insumos=filas))
+                self.assertTrue(respuesta["errores"])
+        caso = casos_practica()[0]
+        self.assertIn("html", calcular(caso["modulo"], caso["datos"]))
+
     def test_portada_entrega_el_catalogo_sin_cargar_el_motor(self):
         with TemporaryDirectory() as carpeta:
             pagina = Path(carpeta) / "index.html"
@@ -37,6 +58,7 @@ class EdicionWeb(unittest.TestCase):
         datos = texto.split('id="catalogo-web">', 1)[1].split("</script>", 1)[0]
         self.assertEqual(json.loads(datos), json.loads(catalogo()))
         self.assertIn('src="app.js?v=abcdef123456"', texto)
+        self.assertIn('src="tema.js?v=abcdef123456"', texto)
 
     def test_catalogo_y_ejemplos_coinciden_con_el_motor(self):
         catalogado = json.loads(catalogo())["modulos"]

@@ -8,7 +8,9 @@ Instala Python 3.10+ con Tkinter y Git. Clona el repositorio y entra en su carpe
 
 El archivo `.editorconfig` define cuatro espacios para Python y dos para los archivos web. Los comentarios en español explican decisiones y responsabilidades. Consulta el [recorrido del código](README.md#recorrido-del-código) para seguir un cálculo completo.
 
-Para reproducir el formato desde la raíz, usa `ruff format .` con Ruff 0.11.12 y `npx prettier@3.5.3 --write web/app.js web/motor.js web/estilos.css pruebas/web/navegador.cjs`. Ambas herramientas son opcionales para el desarrollo. Mantén los marcadores de la plantilla [web/index.html](web/index.html) al editarla.
+Consulta la [organización de carpetas](docs/diseno/ARQUITECTURA.md) antes de mover archivos. Edita `src/` y `web/`; `build/web/` es generado. Guarda aportes y capturas personales en `local/`. `python -B herramientas/limpiar.py` elimina las cachés propias; con `--web` elimina también el sitio construido. Las dependencias offline y `node_modules` permiten reconstruir y verificar el proyecto.
+
+Para reproducir el formato desde la raíz, usa `ruff format .` con Ruff 0.11.12 y `npx prettier@3.5.3 --write web/app.js web/motor.js web/tema.js web/estilos.css pruebas/web/navegador.cjs`. Ambas herramientas son opcionales para el desarrollo. Mantén los marcadores de la plantilla [web/index.html](web/index.html) al editarla.
 
 ## Flujo recomendado
 

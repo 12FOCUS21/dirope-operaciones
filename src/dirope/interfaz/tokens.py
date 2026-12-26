@@ -22,7 +22,7 @@ ACENTO = dict(acento_inicio="#2B63D9", acento_fin="#1C47B5", texto_acento="#FFFF
 PALETAS = {
     "Claro": dict(
         **ACENTO,
-        fondo="#DCE4F2",
+        fondo="#F1F5FA",
         superficie="#FFFFFF",
         elevada="#F3F6FC",
         elevada_inicio="#FFFFFF",

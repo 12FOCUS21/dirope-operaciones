@@ -25,6 +25,40 @@ class Paso:
 
 
 @dataclass(frozen=True)
+class SerieGrafico:
+    """Serie numérica ya calculada; los dibujantes solo cambian su presentación."""
+
+    nombre: str
+    valores: tuple[float, ...]
+    estilo: str = "linea"
+    eje: str = "izquierdo"
+
+
+@dataclass(frozen=True)
+class Grafico:
+    """Descripción común para Canvas, SVG y PDF, sin dependencias gráficas."""
+
+    tipo: str
+    titulo: str
+    etiquetas: tuple[str, ...] = ()
+    series: tuple[SerieGrafico, ...] = ()
+    eje_x: str = "Muestra"
+    eje_y: str = ""
+    alertas: tuple[int, ...] = ()
+    grupos: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    efecto: str = ""
+    abscisas: tuple[float, ...] = ()
+    referencias: tuple[tuple[str, float], ...] = ()
+
+
+@dataclass(frozen=True)
+class TablaResultado:
+    titulo: str
+    columnas: tuple[str, ...]
+    filas: tuple[tuple, ...]
+
+
+@dataclass(frozen=True)
 class Resultado:
     """Agrupa los pasos e indicadores que comparten las pantallas y los informes."""
 
@@ -36,6 +70,8 @@ class Resultado:
     titulo_grafico: str = ""
     tipo_grafico: str = "barras"
     principal: Paso | None = None
+    graficos: tuple[Grafico, ...] = ()
+    tablas: tuple[TablaResultado, ...] = ()
 
     @property
     def procedimiento(self):

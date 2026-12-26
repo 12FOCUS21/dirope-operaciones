@@ -1,0 +1,141 @@
+[
+  {
+    "nombre": "Notas bajas",
+    "enunciado": "Ordena las causas e identifica cuáles reúnen al menos el 80 % de los casos.",
+    "datos": {"modo": "Diagrama de Pareto", "insumos": [
+      {"nombre": "Comprensión", "frecuencia": "25"},
+      {"nombre": "Tiempo examen", "frecuencia": "15"},
+      {"nombre": "Distracciones", "frecuencia": "9"},
+      {"nombre": "Llegada tarde", "frecuencia": "7"},
+      {"nombre": "Enfermedad", "frecuencia": "4"},
+      {"nombre": "Olvido fecha", "frecuencia": "3"},
+      {"nombre": "Preparación", "frecuencia": "2"},
+      {"nombre": "Material equivocado", "frecuencia": "2"},
+      {"nombre": "Baterías", "frecuencia": "1"}
+    ]}
+  },
+  {
+    "nombre": "Inscripción",
+    "enunciado": "Clasifica las hipótesis según las 4 M y plantea cómo verificar cada una.",
+    "datos": {"modo": "Diagrama de Ishikawa", "efecto": "Insatisfacción con la inscripción universitaria", "insumos": [
+      {"categoria": "Mano de obra", "causa": "Personal insuficiente"},
+      {"categoria": "Mano de obra", "causa": "Capacitación limitada"},
+      {"categoria": "Mano de obra", "causa": "Atención tardía"},
+      {"categoria": "Método", "causa": "Pasos redundantes"},
+      {"categoria": "Método", "causa": "Horarios confusos"},
+      {"categoria": "Método", "causa": "Validación lenta"},
+      {"categoria": "Máquinas", "causa": "Servidor saturado"},
+      {"categoria": "Máquinas", "causa": "Fallos de conexión"},
+      {"categoria": "Máquinas", "causa": "Portal inestable"},
+      {"categoria": "Materiales", "causa": "Guías desactualizadas"},
+      {"categoria": "Materiales", "causa": "Requisitos ambiguos"},
+      {"categoria": "Materiales", "causa": "Formatos incompletos"}
+    ]}
+  },
+  {
+    "nombre": "Corte de alambre",
+    "enunciado": "Calcula los límites con la media observada e identifica muestras fuera de límites. Indica la unidad de medida usada en tu práctica.",
+    "datos": {"modo": "Medias y rangos", "unidad_medida": "unidades", "subgrupo": "4", "centro": "", "insumos": [
+      {"media": "3.25", "rango": "0.71"}, {"media": "3.1", "rango": "1.18"},
+      {"media": "3.22", "rango": "1.43"}, {"media": "3.39", "rango": "1.26"},
+      {"media": "3.07", "rango": "1.17"}, {"media": "2.86", "rango": "0.32"},
+      {"media": "3.05", "rango": "0.53"}, {"media": "2.65", "rango": "1.13"},
+      {"media": "3.02", "rango": "0.71"}, {"media": "2.85", "rango": "1.33"},
+      {"media": "2.83", "rango": "1.17"}, {"media": "2.97", "rango": "0.4"},
+      {"media": "3.11", "rango": "0.85"}, {"media": "2.83", "rango": "1.31"},
+      {"media": "3.12", "rango": "1.06"}, {"media": "2.84", "rango": "0.5"},
+      {"media": "2.86", "rango": "1.43"}, {"media": "2.74", "rango": "1.29"},
+      {"media": "3.41", "rango": "1.61"}, {"media": "2.89", "rango": "1.09"},
+      {"media": "2.65", "rango": "1.08"}, {"media": "3.28", "rango": "0.46"},
+      {"media": "2.94", "rango": "1.58"}, {"media": "2.64", "rango": "0.97"}
+    ]}
+  },
+  {
+    "nombre": "Pistones · media observada",
+    "enunciado": "Calcula los límites X̄–R con la media observada y revisa las cinco muestras de diez piezas.",
+    "datos": {"modo": "Medias y rangos", "unidad_medida": "mm", "subgrupo": "10", "centro": "", "insumos": [
+      {"media": "156.9", "rango": "4.2"}, {"media": "153.2", "rango": "4.6"},
+      {"media": "153.6", "rango": "4.1"}, {"media": "155.5", "rango": "5"},
+      {"media": "156.6", "rango": "4.5"}
+    ]}
+  },
+  {
+    "nombre": "Pistones · centro nominal",
+    "enunciado": "Calcula los límites X̄–R con centro nominal de 155 mm y revisa las muestras fuera de límites.",
+    "datos": {"modo": "Medias y rangos", "unidad_medida": "mm", "subgrupo": "10", "centro": "155", "insumos": [
+      {"media": "156.9", "rango": "4.2"}, {"media": "153.2", "rango": "4.6"},
+      {"media": "153.6", "rango": "4.1"}, {"media": "155.5", "rango": "5"},
+      {"media": "156.6", "rango": "4.5"}
+    ]}
+  },
+  {
+    "nombre": "Clips · n = 200",
+    "enunciado": "Calcula la proporción no conforme y los límites para diez muestras de 200 artículos.",
+    "datos": {"modo": "Gráfica p", "insumos": [
+      {"no_conformes": "5", "inspeccionados": "200"}, {"no_conformes": "7", "inspeccionados": "200"},
+      {"no_conformes": "4", "inspeccionados": "200"}, {"no_conformes": "4", "inspeccionados": "200"},
+      {"no_conformes": "6", "inspeccionados": "200"}, {"no_conformes": "3", "inspeccionados": "200"},
+      {"no_conformes": "5", "inspeccionados": "200"}, {"no_conformes": "6", "inspeccionados": "200"},
+      {"no_conformes": "2", "inspeccionados": "200"}, {"no_conformes": "8", "inspeccionados": "200"}
+    ]}
+  },
+  {
+    "nombre": "Clips · n = 100",
+    "enunciado": "Calcula la proporción no conforme y compara con el caso de muestras de 200 artículos.",
+    "datos": {"modo": "Gráfica p", "insumos": [
+      {"no_conformes": "5", "inspeccionados": "100"}, {"no_conformes": "7", "inspeccionados": "100"},
+      {"no_conformes": "4", "inspeccionados": "100"}, {"no_conformes": "4", "inspeccionados": "100"},
+      {"no_conformes": "6", "inspeccionados": "100"}, {"no_conformes": "3", "inspeccionados": "100"},
+      {"no_conformes": "5", "inspeccionados": "100"}, {"no_conformes": "6", "inspeccionados": "100"},
+      {"no_conformes": "2", "inspeccionados": "100"}, {"no_conformes": "8", "inspeccionados": "100"}
+    ]}
+  },
+  {
+    "nombre": "Llenado de frascos",
+    "enunciado": "Calcula Cp, Cpk y la conformidad normal estimada. Evalúa el centrado y especifica la unidad de medida de tu práctica.",
+    "datos": {"modo": "Capacidad del proceso · Cp y Cpk", "unidad_medida": "unidades", "lie": "2.85", "lse": "3.15", "media": "3.042", "sigma": "0.034", "insumos": []}
+  },
+  {
+    "nombre": "Mesa de ayuda · Pareto",
+    "enunciado": "Prioriza las causas que reúnen al menos el 80 % de los incidentes.",
+    "datos": {"modo": "Diagrama de Pareto", "insumos": [
+      {"nombre": "Acceso", "frecuencia": "22"}, {"nombre": "Conexión", "frecuencia": "14"},
+      {"nombre": "Software", "frecuencia": "7"}, {"nombre": "Impresión", "frecuencia": "5"},
+      {"nombre": "Otros", "frecuencia": "2"}
+    ]}
+  },
+  {
+    "nombre": "Panadería · Ishikawa",
+    "enunciado": "Clasifica las posibles causas del retraso y plantea cómo verificar cada una.",
+    "datos": {"modo": "Diagrama de Ishikawa", "efecto": "Retraso en la entrega de pedidos de pan", "insumos": [
+      {"categoria": "Mano de obra", "causa": "Ausencias"}, {"categoria": "Mano de obra", "causa": "Falta de práctica"},
+      {"categoria": "Mano de obra", "causa": "Mala coordinación"}, {"categoria": "Método", "causa": "Pedidos sin ordenar"},
+      {"categoria": "Método", "causa": "Lotes mal planificados"}, {"categoria": "Método", "causa": "Sin hora de corte"},
+      {"categoria": "Máquinas", "causa": "Horno averiado"}, {"categoria": "Máquinas", "causa": "Batidora lenta"},
+      {"categoria": "Máquinas", "causa": "Balanza defectuosa"}, {"categoria": "Materiales", "causa": "Harina tardía"},
+      {"categoria": "Materiales", "causa": "Falta de bolsas"}, {"categoria": "Materiales", "causa": "Insumos variables"}
+    ]}
+  },
+  {
+    "nombre": "Peso del pan",
+    "enunciado": "Revisa las medias y rangos de seis subgrupos de cuatro piezas. La quinta media permite practicar la detección de puntos fuera de límites.",
+    "datos": {"modo": "Medias y rangos", "unidad_medida": "unidades", "subgrupo": "4", "centro": "", "insumos": [
+      {"media": "50", "rango": "2"}, {"media": "51", "rango": "2"}, {"media": "49", "rango": "3"},
+      {"media": "50", "rango": "2"}, {"media": "54", "rango": "2"}, {"media": "50", "rango": "3"}
+    ]}
+  },
+  {
+    "nombre": "Envases",
+    "enunciado": "Identifica las muestras con proporción no conforme fuera de sus límites de control.",
+    "datos": {"modo": "Gráfica p", "insumos": [
+      {"no_conformes": "2", "inspeccionados": "100"}, {"no_conformes": "3", "inspeccionados": "100"},
+      {"no_conformes": "2", "inspeccionados": "100"}, {"no_conformes": "1", "inspeccionados": "100"},
+      {"no_conformes": "12", "inspeccionados": "100"}, {"no_conformes": "2", "inspeccionados": "100"}
+    ]}
+  },
+  {
+    "nombre": "Envasado",
+    "enunciado": "Calcula los índices de capacidad y la conformidad normal estimada. Usa la misma unidad para especificaciones, media y desviación.",
+    "datos": {"modo": "Capacidad del proceso · Cp y Cpk", "unidad_medida": "unidades", "lie": "490", "lse": "510", "media": "502", "sigma": "3", "insumos": []}
+  }
+]

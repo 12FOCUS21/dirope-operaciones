@@ -1,4 +1,95 @@
-# Revisión de estabilidad — 27 de noviembre de 2026
+# Verificación de DIROPE Calc
+
+## Adaptación web para publicación — 25 de diciembre de 2026
+
+- **32 pruebas de Python aprobadas**: contrato web, catálogo, ejemplos, validación, fórmulas, gráficos y exportaciones de calidad.
+- **15 métodos aprobados en Chromium** sobre la subruta `/dirope-operaciones/`, con HTML, CSV, recuperación del motor y conservación de borradores.
+- **Claro, Oscuro y Aurora** comprobados a 360 y 1280 px. Cambiar de tema conserva las entradas y el informe abierto.
+- Persistencia del tema entre visitas, preferencia desconocida y almacenamiento bloqueado comprobados en navegador real.
+- **24 pares de contraste web** (8 por tema) cumplen 4.5:1 para los textos verificados. No equivale a una auditoría completa de accesibilidad.
+- Inspeccionadas capturas del inicio, las guías de Ishikawa y la distribución móvil. No se añadieron dependencias de ejecución.
+
+El empaquetado de Pages incluye `tema.js` y lo versiona junto al formulario, estilos y motor para renovar la caché. El despliegue se ejecuta desde `main` después de las pruebas del workflow web; las ejecuciones remotas están disponibles en [GitHub Actions](https://github.com/12FOCUS21/dirope-operaciones/actions).
+
+## Interfaz, fluidez y organización — 25 de diciembre de 2026
+
+Entorno local: Windows 11, Python 3.12.7 y Tcl/Tk 8.6, con Pillow y ReportLab disponibles en la suite general.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Suite completa | **194 pruebas aprobadas**, sin omisiones, en 277.212 s |
+| Regresión tras el ajuste visual final | **27 pruebas aprobadas** de Inicio y calidad; el texto de las tarjetas se ajusta a su ancho interior a 960 y 1280 px |
+| Calidad sin paquetes opcionales | **24 pruebas aprobadas** con `python -B -S -m unittest pruebas.test_calidad -v` |
+| Escritorio sin paquetes opcionales | Recorrido de **22 ejemplos** aprobado, con persistencia, borradores, informes, gráficos y tamaños 960×600 y 1280×760 |
+| Navegador real | **15 métodos** aprobados en Chrome mediante Playwright/Chromium; gráficos, HTML, CSV, validación, móvil y recuperación |
+| Cambio de área en web | Recupera el último método y los datos editados; las filas conservadas mantienen controles, etiquetas y validación al quitar otra |
+| Inspección visual | Inicio en Claro, Oscuro y Aurora; pantallas de calidad; Pareto, Ishikawa, X̄, R, p y modelo normal. Formulario web a 360 px sin desborde horizontal |
+| Contraste | **168 pares**, cero fallos |
+| Organización | 20 archivos locales trasladados y comprobados con SHA-256; 5 descargas duplicadas y 7 carpetas de caché retiradas |
+
+### Medición de fluidez
+
+Se comparó una carga de 300 filas de Pareto en la misma máquina, con `perf_counter`, una biblioteca temporal y la ventana retirada. No incluye el arranque ni garantiza el mismo tiempo en otros equipos.
+
+| Operación | Antes | Después |
+|---|---:|---:|
+| Cargar 300 filas en el editor | 6.617928 s | 1.357278 s |
+| Abrir directamente el resultado | 0.668417 s | 0.217348 s |
+| Controles de Identificación creados al ir directamente a Resultados | 303 | 0 |
+
+La carga coloca y vincula solo las filas nuevas. Identificación se prepara al visitarla; los gráficos reutilizan sus trazos mientras no cambien tamaño, precisión o tema.
+
+Las capturas, mediciones y registros de esta revisión se conservan en `local/verificacion/interfaz/`. `local/organizacion.json` registra el origen, destino y hash de los originales trasladados. El ZIP anterior se conserva en `local/entregas/528954c/`; no es una compilación de esta revisión.
+
+### Estado remoto y alcance
+
+En la revisión remota del commit anterior `528954c`, Windows, Linux, web e interfaz/exportación aprobaron. Las ejecuciones de macOS en Python 3.10 y 3.12, tanto en push como en pull request, agotaron sus 15 minutos. El [registro de Actions](https://github.com/12FOCUS21/dirope-operaciones/actions/runs/51065076996) no permite atribuir una causa confirmada; queda pendiente reproducir y resolver ese bloqueo en macOS. Esta entrega no lo da por corregido.
+
+Los resultados de esta sección corresponden a la copia local. La publicación de una rama no actualiza por sí sola `main`, GitHub Pages ni el ZIP de la release.
+
+## Integración de calidad — 22 de diciembre de 2026
+
+Entorno de esta revisión: Windows 11, Python 3.12.7, Tcl/Tk 8.6, Pillow 13.0.0 y ReportLab 4.5.1. Las pruebas usan bibliotecas temporales.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Suite completa | **187 pruebas aprobadas**, sin omisiones, en 243.851 s |
+| Calidad sin paquetes opcionales | **23 pruebas aprobadas** con `python -S`; 13 ejemplos y referencias numéricas independientes |
+| Escritorio sin paquetes opcionales | Recorrido aprobado de **22 ejemplos**, persistencia, borradores, navegación, gráficos y tamaños 960×600 y 1280×760 |
+| Edición y gráficos Tk | Añadir/quitar filas, errores por celda, cambio de tema, rueda sobre los gráficos, guardado, copia y reapertura aprobados en la suite completa |
+| Navegador real | **15 métodos** en Chrome mediante Playwright/Chromium; ancho de 360 px, gráficos, tablas, HTML, CSV y recuperación del motor aprobados |
+| Cálculo web local | Sin nuevas solicitudes HTTP al calcular después de cargar el motor |
+| Exportaciones | HTML y PDF reales de los 15 métodos y sus ejemplos; CSV sin redondeo visual y escrituras atómicas |
+| Fórmulas | Cobertura completa de símbolos, constantes, funciones y operadores en el banco y ejemplos |
+| Contraste | **162 pares**, cero fallos |
+| Sintaxis y diagnóstico | Compilación Python y diagnóstico local aprobados; revisión Ruff de errores de sintaxis y nombres indefinidos aprobada |
+
+La revisión corrigió falsas señales de la gráfica p en límites exactos, truncamiento de medias al usar una unidad editable como «casos», pérdida de probabilidades pequeñas próximas a la media, leyendas incompletas y foco incorrecto al añadir filas en la web. Los conteos de las tablas usan espacio sin salto para miles; el CSV conserva los valores numéricos.
+
+En ejecuciones previas aparecieron dos fallos intermitentes de visibilidad de controles Tk. Los recorridos aislados, la suite completa final y la comprobación general sin paquetes opcionales terminaron correctamente. Se mantienen las comprobaciones de visibilidad; no se omiten ni se atribuye una causa no confirmada.
+
+Comandos principales ejecutados desde la raíz:
+
+```text
+python -m unittest discover -s pruebas -v
+python -S -m unittest pruebas.test_calidad -v
+python -S iniciar.py --comprobar-interfaz
+python herramientas/verificar_contraste.py
+python -m compileall -q src pruebas herramientas iniciar.py preparar.py
+python iniciar.py --diagnostico
+python herramientas/preparar_web.py
+```
+
+Prueba web en este Windows:
+
+```powershell
+$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node pruebas/web/navegador.cjs
+```
+
+La integración continua comprueba también la web en los pull requests. Esta sección acredita las ejecuciones locales; los resultados remotos se consultan en GitHub Actions. Firefox, WebKit, macOS y Linux no se volvieron a validar localmente para esta integración. El alcance funcional y los requisitos pendientes siguen documentados en [Integración de calidad](INTEGRACION_CALIDAD.md) y [Viabilidad](VIABILIDAD.md).
+
+## Historial: revisión de estabilidad — 27 de noviembre de 2026
 
 Entorno local: Windows, Python 3.12.7, Tcl/Tk 8.6 y ReportLab 4.5.1.
 Los ensayos de biblioteca emplean carpetas temporales, no los ejercicios personales.

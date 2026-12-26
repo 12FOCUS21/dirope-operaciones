@@ -32,6 +32,7 @@ DESCRIPCIONES = {
     "un_factor": ("Productividad de un factor", "Rendimiento por recurso"),
     "multifactor": ("Productividad multifactor", "Costos y alternativas"),
     "capacidad": ("Capacidad y personal", "Demanda, horas y plantilla"),
+    "calidad": ("Gestión de calidad", "Causas, control y variación"),
 }
 
 
@@ -67,8 +68,8 @@ def habilitar_desplazamiento(widget, lienzo):
 
     if getattr(widget, "_lienzo_desplazamiento", None) is not lienzo:
         widget._lienzo_desplazamiento = lienzo
-        # Los selectores y el texto conservan sus comportamientos de rueda nativos.
-        if not isinstance(widget, (ttk.Combobox, tk.Text)):
+        # Selectores, texto y tablas conservan sus comportamientos de rueda nativos.
+        if not isinstance(widget, (ttk.Combobox, ttk.Treeview, tk.Text)):
             widget.bind("<MouseWheel>", rueda)
             widget.bind("<Button-4>", rueda)
             widget.bind("<Button-5>", rueda)
@@ -112,9 +113,34 @@ def configurar_estilos(raiz):
     estilo.configure("Card.TFrame", background=SUPERFICIE)
     estilo.configure("Header.TFrame", background=colores["cabecera"])
     estilo.configure(
-        "HeaderTitle.TLabel", background=colores["cabecera"], font=("Segoe UI", 15, "bold")
+        "HeaderTitle.TLabel", background=colores["cabecera"], font=(display, -20, "bold")
     )
     estilo.configure("HeaderMuted.TLabel", background=colores["cabecera"], foreground=SECUNDARIO)
+    estilo.configure("Welcome.TFrame", background=colores["cabecera"])
+    estilo.configure(
+        "WelcomeTitle.TLabel",
+        background=colores["cabecera"],
+        foreground=TEXTO,
+        font=(display, -29, "bold"),
+    )
+    estilo.configure(
+        "Welcome.TLabel",
+        background=colores["cabecera"],
+        foreground=SECUNDARIO,
+        font=(familia, -14),
+    )
+    estilo.configure(
+        "WelcomeTag.TLabel",
+        background=colores["cabecera"],
+        foreground=ACENTO,
+        font=(semibold, -12, "bold"),
+    )
+    estilo.configure(
+        "CardTag.TLabel",
+        background=SUPERFICIE,
+        foreground=ACENTO,
+        font=(semibold, -12, "bold"),
+    )
     estilo.configure("Data.TFrame", background=SUAVE)
     estilo.configure(
         "DataKey.TLabel", background=SUAVE, foreground=SECUNDARIO, font=("Segoe UI", 10)
@@ -125,7 +151,7 @@ def configurar_estilos(raiz):
         "NoteTitle.TLabel",
         background=colores["fondo_nota"],
         foreground=colores["nota"],
-        font=("Segoe UI", 12, "bold"),
+        font=(semibold, -16, "bold"),
     )
     estilo.configure(
         "Note.TLabel",
@@ -159,19 +185,19 @@ def configurar_estilos(raiz):
     estilo.configure("Muted.TLabel", foreground=SECUNDARIO)
     estilo.configure("CardMuted.TLabel", background=SUPERFICIE, foreground=SECUNDARIO)
     estilo.configure(
-        "InputHint.TLabel", background=SUPERFICIE, foreground=SECUNDARIO, font=(familia, -12)
+        "InputHint.TLabel", background=SUPERFICIE, foreground=SECUNDARIO, font=(familia, -13)
     )
     estilo.configure(
-        "InputError.TLabel", background=SUPERFICIE, foreground=ERROR, font=(familia, -12)
+        "InputError.TLabel", background=SUPERFICIE, foreground=ERROR, font=(familia, -13)
     )
-    estilo.configure("Title.TLabel", font=(display, -32, "bold"))
-    estilo.configure("Subtitle.TLabel", font=("Segoe UI", 16, "bold"))
-    estilo.configure("CardTitle.TLabel", background=SUPERFICIE, font=("Segoe UI", 15, "bold"))
-    estilo.configure("CardSection.TLabel", background=SUPERFICIE, font=("Segoe UI", 12, "bold"))
+    estilo.configure("Title.TLabel", font=(display, -29, "bold"))
+    estilo.configure("Subtitle.TLabel", font=(display, -22, "bold"))
+    estilo.configure("CardTitle.TLabel", background=SUPERFICIE, font=(display, -20, "bold"))
+    estilo.configure("CardSection.TLabel", background=SUPERFICIE, font=(semibold, -16, "bold"))
     estilo.configure("Kpi.TLabel", background=SUPERFICIE, foreground=enlace, font=(mono, -26))
     estilo.configure("ResultValue.TLabel", font=(mono, -26, "bold"))
     estilo.configure(
-        "Accent.TLabel", background=SUPERFICIE, foreground=ACENTO, font=("Segoe UI", 12, "bold")
+        "Accent.TLabel", background=SUPERFICIE, foreground=ACENTO, font=(semibold, -16, "bold")
     )
     estilo.configure(
         "TButton",
@@ -335,13 +361,13 @@ def configurar_estilos(raiz):
         background=SUPERFICIE,
         fieldbackground=SUPERFICIE,
         foreground=TEXTO,
-        rowheight=32,
+        rowheight=36,
         bordercolor=BORDE,
     )
     estilo.map(
         "Treeview", background=[("selected", PRIMARIO)], foreground=[("selected", destacado)]
     )
-    estilo.configure("Treeview.Heading", background=SUAVE, foreground=TEXTO, padding=8)
+    estilo.configure("Treeview.Heading", background=SUAVE, foreground=TEXTO, padding=8, font=boton)
     estilo.map("Treeview.Heading", background=[("active", BORDE)])
     estilo.configure(
         "TScrollbar",
@@ -401,7 +427,9 @@ def mostrar_informe(padre, titulo, informe, copiar=None):
     texto.pack(fill="both", expand=True)
     texto.tag_configure("titulo", font=("Segoe UI", 18, "bold"), spacing3=9)
     texto.tag_configure("seccion", font=("Segoe UI", 14, "bold"), spacing1=12, spacing3=6)
-    texto.tag_configure("paso", font=("Segoe UI", 12, "bold"), spacing1=7, spacing3=4)
+    texto.tag_configure(
+        "paso", font=ttk.Style(ventana).lookup("CardSection.TLabel", "font"), spacing1=7, spacing3=4
+    )
     texto.tag_configure("operacion", font=("Cambria", 12), lmargin1=14, lmargin2=14)
     texto.tag_configure("resultado", font=("Segoe UI", 11, "bold"), spacing1=5)
     texto.tag_configure("supuesto", font=("Segoe UI", 11, "italic"))
@@ -510,20 +538,34 @@ class Indicadores(ttk.Frame):
             valor = cifra_paso(paso, decimales)
             if simbolo:
                 valor = unir_unidad(valor, paso.unidad)
-            ttk.Label(tarjeta, text=paso.titulo, style="CardMuted.TLabel", wraplength=170).pack(
-                anchor="w"
-            )
-            ttk.Label(tarjeta, text=valor, style="Kpi.TLabel", wraplength=240).pack(
-                anchor="w", pady=(8, 2)
-            )
-            ttk.Label(
-                tarjeta,
-                text=f"Moneda: {paso.unidad}" if simbolo else paso.unidad,
-                style="CardMuted.TLabel",
-                wraplength=170,
-            ).pack(anchor="w")
+            unidad = f"Moneda: {paso.unidad}" if simbolo else paso.unidad
+            for texto, estilo, margen in (
+                (paso.titulo, "CardMuted.TLabel", 0),
+                (valor, "Kpi.TLabel", (8, 2)),
+                (unidad, "CardMuted.TLabel", 0),
+            ):
+                # El contenedor asigna el ancho. Si lo decide el texto, cada salto de
+                # línea puede volver a cambiar el número de columnas indefinidamente.
+                etiqueta = ttk.Label(
+                    tarjeta,
+                    text=texto,
+                    style=estilo,
+                    anchor="w",
+                    justify="left",
+                    width=1,
+                    wraplength=170,
+                )
+                etiqueta.pack(fill="x", pady=margen)
+                etiqueta.bind("<Configure>", self.ajustar_texto)
             self.tarjetas.append(tarjeta)
         self.organizar(self.winfo_width())
+
+    @staticmethod
+    def ajustar_texto(evento):
+        # El ancho de la etiqueta ya excluye los márgenes y el relleno de la tarjeta.
+        ancho = max(1, evento.width - 4)
+        if int(evento.widget.cget("wraplength")) != ancho:
+            evento.widget.configure(wraplength=ancho)
 
     def organizar(self, ancho):
         columnas = min(3, len(self.tarjetas), max(1, ancho // 225))

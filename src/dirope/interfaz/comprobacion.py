@@ -112,7 +112,9 @@ def _comprobar_ejemplos(app):
             assert panel.mostrar_etapa(4)
             total += 1
         # Un dato incorrecto muestra un mensaje dentro del formulario, sin cerrar la app.
-        panel.variables["unidad_salida"].set("")
+        panel.variables[
+            "unidad_medida" if panel.modulo.clave == "calidad" else "unidad_salida"
+        ].set("")
         assert panel.resultado is None and panel.analisis is None and panel.etapa == 1
         assert not panel.ver_resultado()
         assert not panel.avanzar()

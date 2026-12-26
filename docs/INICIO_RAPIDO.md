@@ -9,6 +9,8 @@
 3. Pulsa **Calcular** cuando se habilite. Si hay un aviso junto a un recuadro, corrígelo y vuelve a calcular.
 4. Descarga el informe HTML si lo quieres conservar. Puedes abrirlo para imprimir o guardar en PDF si tu navegador lo ofrece. La web no guarda la biblioteca al cerrar la página.
 
+En la cabecera puedes elegir **Claro, Oscuro o Aurora**. El navegador recuerda tu tema; cambiarlo conserva el formulario y el resultado abierto. Las tarjetas de área recuperan el último método usado y su borrador durante la sesión. Las herramientas de calidad incluyen las guías **Qué necesitas / Qué obtienes**.
+
 ## En el escritorio (sin conexión)
 
 **[Descargar DIROPE-Calc.zip](https://github.com/12FOCUS21/dirope-operaciones/releases/latest/download/DIROPE-Calc.zip)** · [Versiones publicadas](https://github.com/12FOCUS21/dirope-operaciones/releases)
@@ -20,6 +22,14 @@
 5. En **Inicio**, abre un caso numerado de **Práctica a desarrollar** o de **Ejercicios complementarios** y sigue las notas en **Datos**. También puedes usar tu propio ejercicio.
 
 En Windows x64 con CPython 3.10–3.14, el ZIP incluye los paquetes para instalar sin conexión. Si ya usas DIROPE, puedes extraer esta copia en otra carpeta: los ejercicios guardados residen en la carpeta de datos, no en la carpeta del programa.
+
+## Herramientas de calidad y gráficos
+
+En **Inicio → Gestión de calidad** elige Pareto, Ishikawa, medias y rangos, gráfica p o Cp/Cpk. Pulsa **Cargar ejemplo**, revisa sus campos y filas en **Datos** y usa **Ver resultado**. Hay 13 ejemplos de calidad también accesibles desde Inicio.
+
+Los resultados incluyen gráficos y tablas. Puedes añadir y quitar filas, cambiar la unidad física cuando corresponda y volver al desarrollo. **Exportar** ofrece HTML, PDF y CSV. En la web, **Ver gráficos y tablas** abre esa sección del informe. El CSV conserva las cifras del cálculo, independientemente de los decimales visibles.
+
+Para exponer la aplicación, consulta `GUIA_PRESENTACION.md`.
 
 ## Si algo no abre
 

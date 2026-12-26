@@ -7,6 +7,7 @@ from .modelos import Insumo, Resultado
 from .modulos import MODULOS
 from .modulos.campos import CAMPOS_COMUNES, grupos_datos
 from .nucleo import costo_total, validar_numero
+from .calidad_datos import AYUDAS, COLUMNAS, SUPUESTOS
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,14 @@ class PerfilProblema:
 
 
 PERFILES = {
+    "calidad": PerfilProblema(
+        "Gestión de calidad",
+        "Analizar variación y causas del proceso.",
+        "El método usa las observaciones registradas.",
+        (),
+        (),
+        (),
+    ),
     "un_factor": PerfilProblema(
         "Productividad de un factor con comparación",
         "Comparar productividad, diferencia unitaria y cambio porcentual entre dos escenarios.",
@@ -94,6 +103,41 @@ def analizar_datos(
     """Valida y documenta el método elegido a partir de datos estructurados."""
     if clave not in PERFILES:
         raise ValueError("Este tipo de problema todavía no está disponible.")
+    if clave == "calidad":
+        if resultado is None:
+            resultado = next(m for m in MODULOS if m.clave == clave).calcular(datos)
+        modo = datos["modo"]
+        perfil = PerfilProblema(
+            modo,
+            AYUDAS[modo],
+            "Método seleccionado con los datos registrados.",
+            tuple(p.titulo for p in resultado.indicadores),
+            tuple(dict.fromkeys(p.formula for p in resultado.pasos)),
+            SUPUESTOS[modo],
+        )
+        grupos = [
+            (
+                titulo,
+                tuple(
+                    (CAMPOS_COMUNES[c].etiqueta, str(datos.get(c, "")))
+                    for c in campos
+                    if str(datos.get(c, "")).strip()
+                ),
+            )
+            for titulo, campos in grupos_datos(clave, modo)
+        ]
+        filas = tuple(
+            (
+                f"Fila {i}",
+                " · ".join(f"{etiqueta}: {fila[c]}" for c, etiqueta, _, _ in COLUMNAS[modo]),
+            )
+            for i, fila in enumerate(datos.get("insumos", []), 1)
+        )
+        if filas:
+            grupos.append(("Observaciones registradas", filas))
+        return AnalisisProblema(
+            perfil, tuple(f for _, grupo in grupos for f in grupo), tuple(grupos)
+        )
     if "modo" in datos:
         if resultado is None:
             modulo = next(m for m in MODULOS if m.clave == clave)

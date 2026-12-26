@@ -18,6 +18,16 @@ from dirope.nucleo import validar_numero
 
 
 class Entradas(unittest.TestCase):
+    def test_objetos_y_textos_invalidos_se_senalan_sin_excepciones(self):
+        for datos in (None, [], "datos", True):
+            self.assertIn("modo", errores_entrada("un_factor", datos))
+        for modulo in (None, [], {}, "inexistente"):
+            self.assertIn("modo", errores_entrada(modulo, {}))
+        caso = generar_banco(1)[0]
+        for valor in (None, [], {}, True, 25):
+            datos = dict(caso["datos"], unidad_salida=valor)
+            self.assertIn("unidad_salida", errores_entrada(caso["modulo"], datos))
+
     @classmethod
     def setUpClass(cls):
         cls.casos = generar_banco()
@@ -180,6 +190,8 @@ class EntradasInterfaz(unittest.TestCase):
             self.skipTest(f"Tk no disponible: {error}")
         self.addCleanup(self.app.destroy)
         self.app.withdraw()
+        # Deja que Tk procese el cambio de tema incluso en pruebas que no abren la ventana.
+        self.app.update_idletasks()
         self.errores = []
         self.app.report_callback_exception = lambda tipo, error, traza: self.errores.append(error)
 

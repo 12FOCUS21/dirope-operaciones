@@ -1,0 +1,3 @@
+# Solo para construir portables en un entorno virtual, nunca para ejecutar desde fuentes.
+-r ../../requirements.txt
+PyInstaller==6.22.3

@@ -1,5 +1,6 @@
-"""Muestra el diagnóstico en un cuadro de diálogo cuando no hay consola en Windows."""
+"""Diagnóstico de Windows sin consola: archivo de pruebas o diálogo para el usuario."""
 
+import os
 import sys
 
 if (
@@ -26,8 +27,16 @@ if (
     def _mostrar_dialogo():
         texto = "".join(_partes).strip()
         if texto:
-            ctypes.windll.user32.MessageBoxW(
-                None, texto, "DIROPE Calc · Diagnóstico local", 0x40
-            )
+            ctypes.windll.user32.MessageBoxW(None, texto, "DIROPE Calc · Diagnóstico local", 0x40)
 
-    atexit.register(_mostrar_dialogo)
+    def _terminar():
+        # La verificación automatizada necesita terminar sin abrir un diálogo modal.
+        destino = os.environ.get("DIROPE_DIAGNOSTICO_ARCHIVO")
+        if destino:
+            from pathlib import Path
+
+            Path(destino).write_text("".join(_partes), encoding="utf-8")
+        else:
+            _mostrar_dialogo()
+
+    atexit.register(_terminar)

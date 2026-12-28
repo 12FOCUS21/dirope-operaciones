@@ -1,6 +1,7 @@
 """Regresión de degradados, ajuste de indicadores y copia de informes."""
 
 from pathlib import Path
+import os
 import sys
 import tkinter as tk
 import unittest
@@ -23,9 +24,7 @@ class PresentacionEscritorio(unittest.TestCase):
             ([i / 95 for i in range(96)], [j / 63 for j in range(64)]),
         ):
             esperada = b"".join(
-                bytes.fromhex(fondos.color_ambiental(x, y, esquinas)[1:])
-                for y in ys
-                for x in xs
+                bytes.fromhex(fondos.color_ambiental(x, y, esquinas)[1:]) for y in ys for x in xs
             )
             self.assertEqual(fondos.malla_ambiental(xs, ys, esquinas), esperada)
 
@@ -43,6 +42,9 @@ class PresentacionEscritorio(unittest.TestCase):
             copiar()
         panel.clipboard_append.assert_called_once_with("Informe del primer ejercicio")
 
+    @unittest.skipIf(
+        os.environ.get("DIROPE_SIN_INTERFAZ") == "1", "Interfaz gráfica separada del núcleo"
+    )
     def test_las_tarjetas_ajustan_el_texto_a_su_ancho_interior(self):
         try:
             raiz = tk.Tk()

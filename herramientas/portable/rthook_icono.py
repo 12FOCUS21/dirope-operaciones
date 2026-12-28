@@ -9,7 +9,9 @@ except Exception:  # pragma: no cover - el diagnóstico debe seguir funcionando 
     tk = None
 
 if tk is not None:
-    _ruta_icono = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "recursos" / "icono.png"
+    _ruta_icono = (
+        Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "recursos" / "icono.png"
+    )
     _iniciar_original = tk.Tk.__init__
 
     def _iniciar_con_icono(self, *args, **kwargs):

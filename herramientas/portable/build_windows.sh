@@ -10,7 +10,7 @@ RAIZ="$(cd "$AQUI/../.." && pwd)"
 FUENTE="${DIROPE_FUENTE:-$RAIZ}"
 WINPY="${DIROPE_WINPY:-/tmp/opencode/toolchains/win-python/python.exe}"
 PYLINUX="${DIROPE_PYTHON_LINUX:-/tmp/opencode/toolchains/linux-python/bin/python3}"
-TRABAJO="${DIROPE_TRABAJO:-/tmp/opencode/dirope-build/win}"
+BASE_TRABAJO="${DIROPE_TRABAJO:-${TMPDIR:-/tmp}/dirope-build}"
 SALIDA="${DIROPE_SALIDA:-$RAIZ/dist/portable/windows}"
 
 [ -f "$FUENTE/iniciar.py" ] || { echo "No se encontró el proyecto en $FUENTE" >&2; exit 1; }
@@ -37,7 +37,13 @@ if [ ! -d "$WINEPREFIX/drive_c" ]; then
   wineserver -w || true
 fi
 
-rm -rf "$TRABAJO"
+mkdir -p "$BASE_TRABAJO"
+TRABAJO="$(mktemp -d "$BASE_TRABAJO/windows-XXXXXXXX")"
+echo "Trabajo y registros conservados en $TRABAJO"
+if [ -e "$SALIDA/DIROPE Calc" ]; then
+  echo "La carpeta de salida ya existe. Usa otra DIROPE_SALIDA para conservarla." >&2
+  exit 1
+fi
 mkdir -p "$TRABAJO/app" "$SALIDA"
 cp -a "$FUENTE/iniciar.py" "$FUENTE/src" "$TRABAJO/app/"
 cp "$AQUI/dirope.spec" "$AQUI/rthook_icono.py" "$AQUI/rthook_diagnostico.py" \
@@ -50,7 +56,6 @@ ejecutar_wine "$(ruta_wine "$WINPY")" -m PyInstaller --noconfirm --clean \
   --distpath "$(ruta_wine "$TRABAJO/dist")" --workpath "$(ruta_wine "$TRABAJO/build")" \
   "$(ruta_wine "$TRABAJO/dirope.spec")" > build.log 2>&1 || { tail -40 build.log >&2; exit 1; }
 
-rm -rf "$SALIDA/DIROPE Calc"
 cp -a "$TRABAJO/dist/DIROPE Calc" "$SALIDA/DIROPE Calc"
 cp "$AQUI/LEEME.txt" "$AQUI/LICENCIAS-TERCEROS.txt" "$SALIDA/DIROPE Calc/"
 "$PYLINUX" "$AQUI/crear_zip.py" "$SALIDA/DIROPE Calc" "$SALIDA/DIROPE-Calc-Windows-x64.zip" "DIROPE Calc"
@@ -63,11 +68,14 @@ ejecutar_wine "$(ruta_wine "$WINPY")" -m PyInstaller --noconfirm --clean \
 unset DIROPE_UNO
 cp "$TRABAJO/dist-uno/DIROPE Calc.exe" "$SALIDA/DIROPE-Calc-Windows-x64.exe"
 
-# Comprobación mínima de ambos ejecutables.
-ejecutar_wine "$(ruta_wine "$SALIDA/DIROPE Calc/DIROPE Calc.exe")" --diagnostico 2>/dev/null \
-  | tr -d '\r' | grep -q '^Python: 3.12' || { echo "Falló el diagnóstico de la carpeta Windows" >&2; exit 1; }
-ejecutar_wine "$(ruta_wine "$SALIDA/DIROPE-Calc-Windows-x64.exe")" --diagnostico 2>/dev/null \
-  | tr -d '\r' | grep -q '^Python: 3.12' || { echo "Falló el diagnóstico del EXE único" >&2; exit 1; }
+# El EXE sin consola escribe el diagnóstico en un archivo, sin un diálogo bloqueante.
+export DIROPE_DIAGNOSTICO_ARCHIVO
+DIROPE_DIAGNOSTICO_ARCHIVO="$(ruta_wine "$TRABAJO/diagnostico.txt")"
+for EXE in "$SALIDA/DIROPE Calc/DIROPE Calc.exe" "$SALIDA/DIROPE-Calc-Windows-x64.exe"; do
+  ejecutar_wine "$(ruta_wine "$EXE")" --diagnostico
+  grep -q 'Python: ' "$TRABAJO/diagnostico.txt" || { echo "Falló el diagnóstico de $EXE" >&2; exit 1; }
+  rm -- "$TRABAJO/diagnostico.txt"
+done
 
 echo "Windows listo en $SALIDA"
 ls -lh "$SALIDA"

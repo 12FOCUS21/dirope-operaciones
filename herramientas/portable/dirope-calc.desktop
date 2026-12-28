@@ -2,7 +2,7 @@
 Type=Application
 Name=DIROPE Calc
 Comment=Calculadora de productividad, capacidad y gestión de calidad
-Exec=dirope-calc %F
+Exec=dirope-calc
 Icon=dirope-calc
 Terminal=false
 Categories=Education;Science;Math;

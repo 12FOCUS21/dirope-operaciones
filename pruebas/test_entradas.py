@@ -3,6 +3,7 @@
 from copy import deepcopy
 import os
 from pathlib import Path
+import os
 import sys
 from tempfile import TemporaryDirectory
 import tkinter as tk
@@ -178,6 +179,9 @@ class Entradas(unittest.TestCase):
             self.assertTrue(ayuda_insumo(columna))
 
 
+@unittest.skipIf(
+    os.environ.get("DIROPE_SIN_INTERFAZ") == "1", "Interfaz gráfica separada del núcleo"
+)
 class EntradasInterfaz(unittest.TestCase):
     def setUp(self):
         from dirope.interfaz.ventana import Aplicacion

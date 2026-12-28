@@ -8,13 +8,14 @@ set -euo pipefail
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RAIZ="$(cd "$AQUI/../.." && pwd)"
 FUENTE="${DIROPE_FUENTE:-$RAIZ}"
-PYTHON="${DIROPE_PYTHON:-/tmp/opencode/toolchains/linux-python/bin/python3}"
-TRABAJO="${DIROPE_TRABAJO:-/tmp/opencode/dirope-build/linux}"
+PYTHON="${DIROPE_PYTHON:-$(command -v python3)}"
+BASE_TRABAJO="${DIROPE_TRABAJO:-${TMPDIR:-/tmp}/dirope-build}"
 SALIDA="${DIROPE_SALIDA:-$RAIZ/dist/portable/linux}"
 APPIMAGETOOL="${DIROPE_APPIMAGETOOL:-/tmp/opencode/tools/appimagetool/AppRun}"
 
 [ -f "$FUENTE/iniciar.py" ] || { echo "No se encontró el proyecto en $FUENTE" >&2; exit 1; }
 [ -x "$PYTHON" ] || { echo "No se encontró el Python de compilación en $PYTHON" >&2; exit 1; }
+test "$(uname -m)" = x86_64 || { echo "Solo se admite Linux x86_64" >&2; exit 1; }
 command -v patchelf >/dev/null || { echo "Falta patchelf en PATH" >&2; exit 1; }
 "$PYTHON" -c 'import tkinter, PIL, reportlab, charset_normalizer, PyInstaller' \
   || { echo "Faltan dependencias en $PYTHON" >&2; exit 1; }
@@ -25,19 +26,22 @@ if [ -z "$LIBZ" ]; then
     LIBZ="$(nix-build '<nixpkgs>' -A zlib --no-out-link 2>/dev/null | tail -1)/lib/libz.so.1"
   fi
 fi
-[ -f "$LIBZ" ] || { echo "Indica DIROPE_LIBZ=/ruta/a/libz.so.1" >&2; exit 1; }
+[ -z "$LIBZ" ] || [ -f "$LIBZ" ] || { echo "DIROPE_LIBZ no apunta a un archivo" >&2; exit 1; }
 
-rm -rf "$TRABAJO"
+mkdir -p "$BASE_TRABAJO"
+TRABAJO="$(mktemp -d "$BASE_TRABAJO/linux-XXXXXXXX")"
+echo "Trabajo y registros conservados en $TRABAJO"
 mkdir -p "$TRABAJO/app" "$SALIDA"
 cp -a "$FUENTE/iniciar.py" "$FUENTE/src" "$TRABAJO/app/"
 cp "$AQUI/dirope.spec" "$AQUI/rthook_icono.py" "$AQUI/rthook_diagnostico.py" \
    "$AQUI/icono.ico" "$AQUI/icono.png" "$AQUI/icono-256.png" "$TRABAJO/"
-cp -L "$LIBZ" "$TRABAJO/libz.so.1"
+if [ -n "$LIBZ" ]; then cp -L "$LIBZ" "$TRABAJO/libz.so.1"; fi
 
 cd "$TRABAJO"
 "$PYTHON" -m PyInstaller --noconfirm --clean --distpath dist --workpath build dirope.spec \
   > build.log 2>&1 || { tail -40 build.log >&2; exit 1; }
 patchelf --set-rpath '$ORIGIN/_internal' dist/dirope-calc/dirope-calc
+"$PYTHON" "$AQUI/verificar.py" "$TRABAJO/dist/dirope-calc/dirope-calc"
 
 # Documentación y lanzador dentro de la carpeta portable.
 cp "$AQUI/LEEME.txt" "$AQUI/LICENCIAS-TERCEROS.txt" "$AQUI/dirope-calc.desktop" dist/dirope-calc/
@@ -45,7 +49,6 @@ cp -a "$AQUI/dirope-calc.desktop" "$SALIDA/dirope-calc.desktop"
 tar -C dist -czf "$SALIDA/DIROPE-Calc-Linux-x86_64.tar.gz" dirope-calc
 
 if [ -x "$APPIMAGETOOL" ] && command -v file >/dev/null 2>&1; then
-  rm -rf AppDir
   mkdir -p AppDir/usr/lib AppDir/usr/bin AppDir/usr/share/applications \
     AppDir/usr/share/icons/hicolor/256x256/apps AppDir/usr/share/icons/hicolor/512x512/apps \
     AppDir/usr/share/doc/dirope-calc
@@ -71,7 +74,5 @@ else
   echo "Aviso: no se generó el AppImage (revisa DIROPE_APPIMAGETOOL y el comando file)." >&2
 fi
 
-dist/dirope-calc/dirope-calc --diagnostico | grep -q '^Python: 3.12' \
-  || { echo "Falló el diagnóstico de la carpeta portable" >&2; exit 1; }
 echo "Linux listo en $SALIDA"
 ls -lh "$SALIDA"

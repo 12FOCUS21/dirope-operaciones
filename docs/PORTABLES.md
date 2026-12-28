@@ -1,9 +1,9 @@
 # Edición portable de DIROPE Calc (experimental)
 
 > **Estado experimental.** Los portables de DIROPE Calc para Windows x64 y Linux
-> x86_64 están en fase experimental. Se desarrollan en la rama `portable` y no
-> forman parte de la versión estable de `main`, de GitHub Pages ni del ZIP oficial
-> de escritorio. Los ejecutables no se guardan en el repositorio: los scripts de
+> x86_64 están en fase experimental. El aporte original procede de la rama `portable`.
+> Integrar los scripts no convierte los binarios en una versión estable ni cambia
+> GitHub Pages o el ZIP oficial de escritorio. Los ejecutables no se guardan en el repositorio: los scripts de
 > [`herramientas/portable/`](../herramientas/portable/) los generan y se
 > distribuyen aparte, por ejemplo en una publicación marcada como preliminar.
 
@@ -93,7 +93,12 @@ glibc 2.27 o posterior (Ubuntu 18.04+, Debian 10+, Fedora 28+).
   [`LICENCIAS-TERCEROS.txt`](../herramientas/portable/LICENCIAS-TERCEROS.txt),
   que se copia dentro de cada paquete.
 
-## Verificación realizada durante la construcción
+## Comprobaciones comunicadas por el autor para r1
+
+Los resultados de esta sección pertenecen a la construcción original de `r1`.
+La integración añade comprobaciones automatizadas independientes en Windows nativo
+y Linux/Xvfb mediante `.github/workflows/portables.yml`. Consulta sus checks antes
+de distribuir una compilación nueva; no se garantiza la ausencia total de errores.
 
 Todas las compilaciones finales se comprobaron con el recorrido oficial
 `--comprobar-interfaz`, que abre la aplicación real y valida 22 ejemplos, datos
@@ -159,7 +164,39 @@ Otras comprobaciones:
   desde Linux.
 - NixOS 26.11 como entorno anfitrión; no se instaló nada globalmente.
 
-## Reconstrucción
+## Revisión de integración y construcción nativa
+
+- Los directorios de trabajo son únicos y se conservan con sus registros. Los
+  scripts no borran recursivamente `DIROPE_TRABAJO` ni una entrega de Windows previa.
+- El diagnóstico de un EXE sin consola puede escribirse en el archivo temporal
+  `DIROPE_DIAGNOSTICO_ARCHIVO`. Evita el diálogo modal que impedía una prueba automática.
+- `verificar.py` exige diagnóstico, código de salida correcto y registro de errores
+  vacío tras `--comprobar-interfaz`, con datos aislados y tiempo limitado.
+- El ZIP se crea atómicamente y rechaza un destino dentro de la carpeta empaquetada.
+- El lanzador Linux no pasa archivos (`%F`) a una aplicación que no admite abrirlos.
+- La construcción en GitHub Actions no publica ni reemplaza ninguna release.
+
+En **Windows nativo**, usa un entorno de compilación propio:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r herramientas/portable/requirements-build.txt
+.\herramientas\portable\build_windows.ps1 -Python "$PWD\.venv\Scripts\python.exe"
+```
+
+PyInstaller es una dependencia de construcción, no de ejecución desde fuentes.
+El script genera carpeta, ZIP y EXE único y recorre ambos ejecutables. Si la carpeta
+de salida ya existe, usa `-Salida otra-carpeta`; no se borra automáticamente.
+
+En Linux, `DIROPE_PYTHON` usa `python3` de PATH si no se indica otro. `DIROPE_LIBZ`
+es opcional en distribuciones convencionales; en NixOS se obtiene con `nix-build`
+o se indica explícitamente. El AppImage sigue siendo opcional y necesita
+`DIROPE_APPIMAGETOOL`. La CI prueba el tar.gz desde su contenido onedir; no certifica
+un AppImage si no se construyó. Un binario creado con el Python del runner tiene
+los requisitos ABI de ese entorno; no hereda automáticamente el mínimo glibc 2.27
+del artefacto original.
+
+## Reconstrucción del entorno original con Wine
 
 Los scripts de [`herramientas/portable/`](../herramientas/portable/) son los
 usados para generar los artefactos. Se ejecutan desde la raíz del repositorio.

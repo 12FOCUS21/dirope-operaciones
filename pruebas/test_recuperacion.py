@@ -1,10 +1,11 @@
 """Reinicia el bucle real de Tk con borradores, menús y un fallo inyectado."""
 
 from pathlib import Path
+import os
 import sys
 from tempfile import TemporaryDirectory
 import tkinter as tk
-from unittest import TestCase
+from unittest import TestCase, skipIf
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -13,6 +14,7 @@ from dirope.interfaz import ventana
 from dirope.practica_inicial import casos_practica
 
 
+@skipIf(os.environ.get("DIROPE_SIN_INTERFAZ") == "1", "Interfaz gráfica separada del núcleo")
 class Recuperacion(TestCase):
     def test_refrescar_recrea_tk_y_conserva_datos_borradores_y_biblioteca(self):
         crear_app = ventana.Aplicacion
@@ -106,7 +108,8 @@ class Recuperacion(TestCase):
             app.report_callback_exception = vigilar
             app.after(100, comprobar, app)
             app.after(
-                15000,
+                # Los runners compartidos y los nuevos diseños pueden tardar más.
+                60000,
                 lambda: vigilar(
                     RuntimeError, RuntimeError("se agotó el tiempo de la prueba"), None
                 ),

@@ -8,7 +8,7 @@ Calculadora de productividad, capacidad y gestión de calidad, en el navegador o
 
 **Contexto:** proyecto universitario de Dirección de Operaciones, desarrollado como aplicación web y de escritorio para practicar cálculos de productividad y capacidad.
 
-[Recorrido del código en Visual Studio](#recorrido-del-código) · [Inicio rápido](#inicio-rápido) · [Verificación](#verificación)
+[Recorrido del código en Visual Studio](#recorrido-del-código) · [Inicio rápido](#inicio-rápido) · [Verificación](#verificación) · [Edición portable (experimental)](#edición-portable-experimental)
 
 ### 📌 Práctica a desarrollar
 
@@ -27,6 +27,14 @@ Calculadora de productividad, capacidad y gestión de calidad, en el navegador o
 En **Ejercicios complementarios**, fuera del Word del curso, están **8A: Placas — calidad y productividad laboral**, **8B: Placas — costos y productividad multifactor** y **9: Mesa de ayuda — conformidad**. El banco generado mantiene su propia numeración por método.
 
 **Recursos:** [Guía para empezar](docs/INICIO_RAPIDO.md) · [Versiones publicadas](https://github.com/12FOCUS21/dirope-operaciones/releases) · [Índice de documentación](docs/README.md) · [Contribuir](CONTRIBUTING.md)
+
+## Edición portable (experimental)
+
+> **Aviso:** los portables de DIROPE Calc para Windows x64 y Linux x86_64 están en **fase experimental**. Se desarrollan en la rama [`portable`](https://github.com/12FOCUS21/dirope-operaciones/tree/portable) y no forman parte de la versión estable de `main`, de GitHub Pages ni del ZIP oficial de escritorio. Los ejecutables no se guardan en este repositorio: los scripts de [`herramientas/portable/`](herramientas/portable/) los generan y se distribuyen aparte, por ejemplo en una publicación marcada como preliminar.
+
+Esta edición empaqueta la misma aplicación de escritorio (Tkinter/Tcl-Tk y motor Python 3.12) con PyInstaller para funcionar sin instalar Python, sin navegador y sin conexión. Conserva los 15 métodos, la biblioteca local, los informes HTML/PDF/CSV, los gráficos y los temas Claro, Oscuro y Aurora, sin modificar el código original de la aplicación.
+
+Consulta la [guía de portables experimentales](docs/PORTABLES.md) para conocer los artefactos, las instrucciones de uso, las limitaciones, la verificación realizada y los pasos para reconstruirlos.
 
 ## Inicio rápido
 

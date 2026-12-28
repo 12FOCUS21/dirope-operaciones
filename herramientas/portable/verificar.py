@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 
@@ -18,6 +19,8 @@ def verificar(ejecutable, *, prefijo=(), timeout=240):
             XDG_DATA_HOME=str(raiz / "datos"),
             LOCALAPPDATA=str(raiz / "datos"),
             DIROPE_DIAGNOSTICO_ARCHIVO=str(archivo),
+            PYTHONUTF8="1",
+            PYTHONIOENCODING="utf-8",
         )
         comando = [*prefijo, str(ejecutable)]
         diagnostico = subprocess.run(
@@ -55,6 +58,7 @@ def verificar(ejecutable, *, prefijo=(), timeout=240):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ejecutable", type=Path)
     args = parser.parse_args()

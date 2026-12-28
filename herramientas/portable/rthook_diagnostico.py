@@ -7,7 +7,7 @@ if (
     sys.platform == "win32"
     and getattr(sys, "frozen", False)
     and "--diagnostico" in sys.argv
-    and sys.stdout is None
+    and (sys.stdout is None or os.environ.get("DIROPE_DIAGNOSTICO_ARCHIVO"))
 ):
     import atexit
     import ctypes

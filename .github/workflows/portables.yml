@@ -41,7 +41,21 @@ jobs:
         run: xvfb-run -a bash herramientas/portable/build_linux.sh
       - name: Probar la interfaz desde fuentes en Linux
         if: runner.os == 'Linux'
-        run: xvfb-run -a python -B -m unittest discover -s pruebas -v
+        run: |
+          xvfb-run -a python -u -B - <<'PY'
+          import tkinter as tk
+          import unittest
+          original = tk.Tk.__init__
+          def iniciar(self, *args, **kwargs):
+              original(self, *args, **kwargs)
+              self.bind_all("<Configure>", lambda e: print(
+                  "Superficie extensa:", e.widget, e.width, e.height, flush=True
+              ) if max(e.width, e.height) >= 16000 else None, add="+")
+          tk.Tk.__init__ = iniciar
+          resultado = unittest.TextTestRunner(verbosity=2).run(
+              unittest.defaultTestLoader.discover("pruebas"))
+          raise SystemExit(not resultado.wasSuccessful())
+          PY
       - name: Compilar y recorrer los ejecutables Windows nativos
         if: runner.os == 'Windows'
         shell: pwsh

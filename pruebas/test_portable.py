@@ -96,3 +96,20 @@ class EmpaquetadoPortable(unittest.TestCase):
             programa.write_text("raise SystemExit(3)", encoding="utf-8")
             with self.assertRaises(subprocess.CalledProcessError):
                 verificar(programa, prefijo=(sys.executable,), timeout=10)
+
+    def test_verificador_conserva_unicode_independiente_de_la_terminal(self):
+        with TemporaryDirectory() as temporal:
+            programa = Path(temporal) / "unicode.py"
+            programa.write_text(
+                "import os,sys\nfrom pathlib import Path\n"
+                "if '--diagnostico' in sys.argv:\n"
+                "    print('DIROPE Calc · X̄\\nPython: 3.12')\n"
+                "else:\n"
+                "    p=Path(os.environ['LOCALAPPDATA'])/'registro.log'\n"
+                "    p.parent.mkdir(parents=True)\n"
+                "    p.write_text('',encoding='utf-8')\n",
+                encoding="utf-8",
+            )
+            # verificar() permite un prefijo para los ejecutables de prueba.
+            texto, _ = verificar(programa, prefijo=(sys.executable,))
+            self.assertIn("X̄", texto)

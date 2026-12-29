@@ -32,7 +32,7 @@ En **Ejercicios complementarios**, fuera del Word del curso, están **8A: Placas
 
 > **Aviso:** los portables de DIROPE Calc para Windows x64 y Linux x86_64 están en **fase experimental**. El aporte original de la rama `portable` se conserva en la etiqueta `r1`. Los scripts de [`herramientas/portable/`](herramientas/portable/) permiten construir y verificar nuevas copias; su integración no reemplaza GitHub Pages ni el ZIP oficial de escritorio. Los binarios se distribuyen aparte y no se guardan en Git.
 
-Esta edición empaqueta la misma aplicación de escritorio (Tkinter/Tcl-Tk y motor Python 3.12) con PyInstaller para funcionar sin instalar Python, sin navegador y sin conexión. Conserva los 15 métodos, la biblioteca local, los informes HTML/PDF/CSV, los gráficos y los temas Claro, Oscuro y Aurora, sin modificar el código original de la aplicación.
+Esta edición empaqueta la misma aplicación de escritorio (Tkinter/Tcl-Tk y motor Python 3.12) con PyInstaller para funcionar sin instalar Python, sin navegador y sin conexión. Conserva los 15 métodos, la biblioteca local, los informes HTML/PDF/CSV, los gráficos y los temas Claro, Oscuro y Aurora. Los cálculos auxiliares se consultan individualmente en Detalle para evitar superficies excesivas en Linux; el informe conserva todas las operaciones.
 
 Consulta la [guía de portables experimentales](docs/PORTABLES.md) para conocer los artefactos, las instrucciones de uso, las limitaciones, la verificación realizada y los pasos para reconstruirlos.
 

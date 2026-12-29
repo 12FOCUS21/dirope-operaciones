@@ -290,6 +290,36 @@ class EntradasInterfaz(unittest.TestCase):
         self.assertEqual(panel.paso_actual, 1)
         self.assertEqual(self.errores, [])
 
+    def test_detalles_consultables_sin_superficie_excesiva(self):
+        from dirope.practica_inicial import casos_practica
+        from dirope.interfaz.formula_explicada import FormulaExplicada
+
+        caso = next(c for c in casos_practica() if c["codigo"] == "T4")
+        self.app.geometry("960x600")
+        self.app.deiconify()
+        self.assertTrue(self.app.abrir_practica(caso))
+        panel = self.app.panel("multifactor")
+        self.assertTrue(panel.ver_resultado())
+        resultado = panel.resultado
+        panel.mostrar_etapa(3)
+        panel.mostrar_detalle()
+        self.app.update()
+        self.assertEqual(
+            list(panel.selector_detalle.cget("values")),
+            [f"{i}. {p.titulo}" for i, p in enumerate(resultado.detalles, 1)],
+        )
+        for indice in (0, len(resultado.detalles) - 1):
+            panel.selector_detalle.current(indice)
+            panel.selector_detalle.event_generate("<<ComboboxSelected>>")
+            self.app.update()
+            self.assertLess(panel.detalle.winfo_height(), 8000)
+            self.assertEqual(
+                sum(isinstance(c, FormulaExplicada) for c in panel.cuerpo_detalle.winfo_children()),
+                2,
+            )
+            self.assertIs(panel.resultado, resultado)
+        self.assertEqual(self.errores, [])
+
     def test_teclado_tras_cambios_rapidos_de_ejercicio_y_menus(self):
         from dirope.practica_inicial import casos_complementarios, casos_practica
 

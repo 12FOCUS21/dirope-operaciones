@@ -1,7 +1,7 @@
 name: Pruebas del núcleo y módulos
 on:
   push:
-    branches: [main, 'mejora/**', 'correccion/**', 'integracion/**', portable]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:

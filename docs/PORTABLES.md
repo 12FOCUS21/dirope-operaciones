@@ -19,9 +19,11 @@ dependencias pesadas.
 Se usó Python 3.12.16 de `python-build-standalone` (compilado para glibc antigua)
 en Linux y Windows, con las versiones fijadas del proyecto:
 `Pillow 13.0.0`, `ReportLab 4.5.1`, `charset-normalizer 3.5.3` y
-`PyInstaller 6.22.3`. No se modificó ningún archivo del código original:
-`src/`, `iniciar.py`, `web/` y `pruebas/` quedan intactos. Todo el proceso de
-empaquetado vive en `herramientas/portable/` y en esta guía.
+`PyInstaller 6.22.3`. El aporte original no modificaba el código de la aplicación.
+La revisión de integración añade pruebas y limita el panel de detalles a un cálculo
+auxiliar visible a la vez para no agotar superficies gráficas en X11. El motor,
+los resultados y los informes completos no cambian. El empaquetado vive en
+`herramientas/portable/` y en esta guía.
 
 ## Artefactos que generan los scripts
 

@@ -775,22 +775,48 @@ class Panel(FondoAmbiental):
         ttk.Label(self.detalle, text="Cálculos adicionales", style="CardTitle.TLabel").pack(
             anchor="w"
         )
-        for paso in self.resultado.detalles:
-            ttk.Label(self.detalle, text=paso.titulo, style="CardSection.TLabel").pack(
-                anchor="w", pady=(12, 6)
-            )
-            FormulaExplicada(self.detalle, paso.formula).pack(fill="x", pady=(0, 12))
-            FormulaExplicada(self.detalle, paso.sustitucion, sustitucion=True).pack(
-                fill="x", pady=(0, 8)
-            )
-            ttk.Label(
-                self.detalle, text=f"Resultado · {self.valor_mostrado(paso)}", style="Card.TLabel"
-            ).pack(anchor="w", pady=(0, 12))
-            if paso.explicacion:
-                ttk.Label(
-                    self.detalle, text=paso.explicacion, style="CardMuted.TLabel", wraplength=520
-                ).pack(anchor="w")
+        # Un panel con todas las fórmulas podía superar el límite de superficies
+        # de X11. Se consulta un cálculo a la vez; el informe conserva todos.
+        self.selector_detalle = SelectorRedondeado(
+            self.detalle,
+            state="readonly",
+            values=[f"{i}. {paso.titulo}" for i, paso in enumerate(self.resultado.detalles, 1)],
+        )
+        self.selector_detalle.pack(fill="x", pady=(12, 10))
+        self.cuerpo_detalle = ttk.Frame(self.detalle, style="Card.TFrame")
+        self.cuerpo_detalle.pack(fill="x")
+        self.selector_detalle.bind("<<ComboboxSelected>>", self.presentar_detalle)
+        if self.resultado.detalles:
+            self.selector_detalle.current(0)
+            self.presentar_detalle()
         habilitar_desplazamiento(self.detalle, self.lienzos[3])
+
+    def presentar_detalle(self, evento=None):
+        """Presenta una operación auxiliar sin recalcular ni crear un panel desmesurado."""
+        indice = self.selector_detalle.current()
+        if indice < 0 or not self.resultado:
+            return
+        paso = self.resultado.detalles[indice]
+        for hijo in self.cuerpo_detalle.winfo_children():
+            hijo.destroy()
+        ttk.Label(
+            self.cuerpo_detalle, text=paso.titulo, style="CardSection.TLabel", wraplength=520
+        ).pack(anchor="w", pady=(4, 10))
+        FormulaExplicada(self.cuerpo_detalle, paso.formula).pack(fill="x", pady=(0, 12))
+        FormulaExplicada(self.cuerpo_detalle, paso.sustitucion, sustitucion=True).pack(
+            fill="x", pady=(0, 8)
+        )
+        ttk.Label(
+            self.cuerpo_detalle,
+            text=f"Resultado · {self.valor_mostrado(paso)}",
+            style="Card.TLabel",
+            wraplength=520,
+        ).pack(anchor="w", pady=(0, 12))
+        if paso.explicacion:
+            ttk.Label(
+                self.cuerpo_detalle, text=paso.explicacion, style="CardMuted.TLabel", wraplength=520
+            ).pack(anchor="w")
+        habilitar_desplazamiento(self.cuerpo_detalle, self.lienzos[3])
 
     def construir_resultados(self):
         pagina = self.contenidos[4]

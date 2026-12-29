@@ -13,5 +13,6 @@
 | Recorrido breve para exponer la aplicación | [Guía de presentación](GUIA_PRESENTACION.md) |
 | Versiones, hashes y licencias de los paquetes | [Dependencias](../dependencias/README.md) |
 | Desarrollo y publicación de ZIP | [Contribuir](../CONTRIBUTING.md) |
+| Portables experimentales para Windows y Linux | [Guía de portables](PORTABLES.md) · [Empaquetado](../herramientas/portable/) |
 
 Los briefs, planes y especificaciones anteriores están en [Histórico de diseño](diseno/historico/). Los aportes y PDF locales se conservan en `local/`; el material del curso permanece en `curso/`. Esos materiales no se incluyen en el ZIP de instalación.

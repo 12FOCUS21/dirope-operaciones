@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import os
 import sys
 import tkinter as tk
 from tkinter import ttk
@@ -15,6 +16,9 @@ from dirope.interfaz.formula_explicada import FormulaExplicada
 from dirope.interfaz.temas import actualizar_controles, PALETAS
 
 
+@unittest.skipIf(
+    os.environ.get("DIROPE_SIN_INTERFAZ") == "1", "Interfaz gráfica separada del núcleo"
+)
 class RecuadrosFormula(unittest.TestCase):
     def setUp(self):
         try:

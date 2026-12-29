@@ -1,6 +1,7 @@
 """Integración de edición, gráficos y persistencia de calidad en el asistente común."""
 
 from pathlib import Path
+import os
 import sys
 from tempfile import TemporaryDirectory
 import tkinter as tk
@@ -16,6 +17,9 @@ from dirope.interfaz.ventana import Aplicacion
 from dirope.interfaz.temas import paleta
 
 
+@unittest.skipIf(
+    os.environ.get("DIROPE_SIN_INTERFAZ") == "1", "Interfaz gráfica separada del núcleo"
+)
 class CalidadInterfaz(unittest.TestCase):
     def setUp(self):
         self.temporal = TemporaryDirectory()

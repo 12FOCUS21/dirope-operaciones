@@ -1,6 +1,7 @@
 """Acceso a métodos y filtrado de la biblioteca sin tocar los datos personales."""
 
 from pathlib import Path
+import os
 import sys
 from tempfile import TemporaryDirectory
 import tkinter as tk
@@ -19,6 +20,9 @@ def descendientes(widget):
         yield from descendientes(hijo)
 
 
+@unittest.skipIf(
+    os.environ.get("DIROPE_SIN_INTERFAZ") == "1", "Interfaz gráfica separada del núcleo"
+)
 class Accesos(unittest.TestCase):
     def test_saltos_web_sin_recargar(self):
         html = (RAIZ / "web/index.html").read_text(encoding="utf-8")

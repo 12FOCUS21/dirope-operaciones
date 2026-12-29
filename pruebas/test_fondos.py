@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import os
 import sys
 import tkinter as tk
 from tkinter import ttk
@@ -43,6 +44,9 @@ class ColorAmbiental(unittest.TestCase):
                     self.assertGreaterEqual(contraste(aurora[control], fondo), 3)
 
 
+@unittest.skipIf(
+    os.environ.get("DIROPE_SIN_INTERFAZ") == "1", "Interfaz gráfica separada del núcleo"
+)
 class FondoTk(unittest.TestCase):
     def setUp(self):
         try:

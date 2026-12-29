@@ -1,0 +1,96 @@
+DIROPE Calc — edición portable para Windows y Linux
+===================================================
+
+Aplicación de escritorio de productividad, capacidad y gestión de calidad.
+Es la misma interfaz y el mismo motor de cálculo del proyecto original, ahora
+empaquetados con Python 3.12 y Tkinter/Tcl-Tk para funcionar sin instalar Python,
+sin navegador, sin servidor local y sin conexión a internet.
+No usa Electron, React, Vue ni frameworks web pesados.
+
+Contenido de esta carpeta
+-------------------------
+- windows/DIROPE Calc/                 Carpeta portable para Windows x64 (recomendada).
+- windows/DIROPE-Calc-Windows-x64.zip  La misma carpeta comprimida, lista para copiar.
+- windows/DIROPE-Calc-Windows-x64.exe  Ejecutable único para Windows x64 (cómodo, inicio algo más lento).
+- linux/DIROPE-Calc-Linux-x86_64.AppImage  Aplicación portable en un solo archivo para Linux x86_64.
+- linux/DIROPE-Calc-Linux-x86_64.tar.gz    Carpeta portable para Linux x86_64 (alternativa sin FUSE).
+- linux/dirope-calc.desktop             Acceso directo opcional para el menú del escritorio Linux.
+- SHA256SUMS.txt                        Sumas de verificación de los archivos distribuidos.
+
+Windows x64 (Windows 10 u 11)
+-----------------------------
+1. Descomprime DIROPE-Calc-Windows-x64.zip en una carpeta propia (por ejemplo
+   Documentos\DIROPE Calc) o usa directamente la carpeta windows/DIROPE Calc/.
+2. Ejecuta "DIROPE Calc.exe" con doble clic. No requiere instalación ni permisos
+   de administrador. No muevas el .exe fuera de su carpeta: necesita _internal/.
+
+Alternativa en un solo archivo: ejecuta DIROPE-Calc-Windows-x64.exe. Se descomprime
+en una carpeta temporal en cada inicio, por lo que tarda un poco más en abrir.
+Si Windows SmartScreen avisa de un programa sin firma comercial, pulsa
+"Más información" > "Ejecutar de todas formas" solo si confías en el archivo.
+
+Linux x86_64
+------------
+Opción 1 (AppImage, recomendada):
+  chmod +x DIROPE-Calc-Linux-x86_64.AppImage
+  ./DIROPE-Calc-Linux-x86_64.AppImage
+
+  En escritorios con FUSE puede abrirse con doble clic. Si FUSE no está disponible,
+  ejecútala así (sin instalar nada):
+  APPIMAGE_EXTRACT_AND_RUN=1 ./DIROPE-Calc-Linux-x86_64.AppImage
+  o bien:
+  ./DIROPE-Calc-Linux-x86_64.AppImage --appimage-extract-and-run
+
+Opción 2 (carpeta portable):
+  tar -xzf DIROPE-Calc-Linux-x86_64.tar.gz
+  ./dirope-calc/dirope-calc
+
+Requisitos de Linux: escritorio X11 o XWayland con bibliotecas gráficas básicas
+(X11/Xft y fuentes del sistema). El AppImage incluye Python, Tcl/Tk 9, Pillow,
+ReportLab y zlib; no requiere Python del sistema. Se probó en Linux x86_64 con
+glibc 2.44 y Xvfb; los binarios incluidos requieren glibc 2.27 o posterior
+(Ubuntu 18.04+, Debian 10+, Fedora 28+).
+
+Dónde se guardan los ejercicios
+-------------------------------
+La biblioteca personal, las preferencias y registro.log se guardan en la carpeta
+de datos del usuario, fuera de la carpeta del programa, para que no se pierdan al
+actualizar o mover la aplicación:
+  Windows: %LOCALAPPDATA%\DIROPE Calc
+  Linux:   $XDG_DATA_HOME/DIROPE Calc   (normalmente ~/.local/share/DIROPE Calc)
+
+Copia esa carpeta para respaldar tus ejercicios. La aplicación no envía datos por
+internet. Los informes se exportan a HTML, PDF y CSV en la ubicación que elijas.
+
+Qué incluye
+-----------
+- Ventana nativa de escritorio con 4 áreas y 15 métodos de productividad, capacidad
+  y gestión de calidad, biblioteca local, práctica del curso, banco de práctica,
+  informes HTML/PDF/CSV, gráficos y temas Claro, Oscuro y Aurora.
+- Motor Python 3.12.16 con Decimal/Fraction, Pillow 13.0.0, ReportLab 4.5.1 y
+  charset-normalizer 3.5.3. Todo queda incluido; no se descarga nada al ejecutar.
+- Icono propio en la ventana y en el ejecutable.
+
+Diagnóstico
+-----------
+- Desde la ventana: Ajustes > Información y diagnóstico.
+- Desde una terminal: añade --diagnostico al ejecutable.
+  En Windows, si se inicia sin consola, el diagnóstico se muestra en un cuadro de diálogo.
+  En Linux: ./DIROPE-Calc-Linux-x86_64.AppImage --diagnostico
+
+Verificación de integridad
+--------------------------
+Desde esta carpeta:
+  Linux/macOS:  sha256sum -c SHA256SUMS.txt
+  Windows:      certutil -hashfile <archivo> SHA256  (comparar con SHA256SUMS.txt)
+
+Notas
+-----
+- La huella de código del diagnóstico aparece como "No disponible" en las copias
+  empaquetadas porque el código fuente viaja compilado dentro del ejecutable.
+- Los datos se guardan locales sin cifrado; no publiques tu carpeta de datos si
+  contiene información privada.
+- Las licencias de los componentes de terceros están en LICENCIAS-TERCEROS.txt.
+- Esta edición portable es experimental. Los scripts, la especificación de
+  PyInstaller y las instrucciones para reconstruir estos paquetes están en el
+  repositorio, en herramientas/portable/ y docs/PORTABLES.md (rama portable).

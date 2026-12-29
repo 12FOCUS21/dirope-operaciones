@@ -1,7 +1,15 @@
 name: Pruebas del núcleo y módulos
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   pruebas:
     runs-on: ${{ matrix.sistema }}
@@ -17,6 +25,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Ejecutar pruebas sin dependencias externas
+        env:
+          # Tk nativo se valida en Windows y en Linux/Xvfb, no en macOS sin escritorio.
+          DIROPE_SIN_INTERFAZ: ${{ runner.os != 'Windows' && '1' || '0' }}
         run: python -m unittest discover -s pruebas -v
   interfaz-y-exportacion:
     runs-on: windows-latest
